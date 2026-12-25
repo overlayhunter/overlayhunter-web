@@ -56,8 +56,8 @@
     const pics = OH.slot('boardPics');
     return `<h1>현황판</h1>
       ${rs.length ? rs.map(({ t }) => `<div class="trow"><div class="n"><span><b>${OH.h.pubLink(t.펍)}</b> <span class="tag live" data-live="${t.id}" data-k="st"></span></span>
-          <span class="sub">${esc(t.시작 || '')} ${esc(t.이름)}</span>
-          <span class="sub" style="white-space:normal">${[OH.h.regEnd(t) && '레지 마감 ' + esc(OH.h.regEnd(t)), t.보장 && (/GTD|보장/i.test(t.보장) ? '' : '시상 ') + esc(t.보장)].filter(Boolean).join(' · ')}</span><span class="sub" data-live="${t.id}" data-k="bl" style="white-space:normal;font-weight:800"></span></div>
+          <span class="sub">${esc(t.시작 || '')} ${esc(OH.h.shown(t).이름)}</span>
+          <span class="sub" style="white-space:normal">${[OH.h.regEnd(t) && '레지 마감 ' + esc(OH.h.regEnd(t)), (g => g && (/GTD|보장/i.test(g) ? '' : '시상 ') + esc(g))(OH.h.shown(t).보장)].filter(Boolean).join(' · ')}</span><span class="sub" data-live="${t.id}" data-k="bl" style="white-space:normal;font-weight:800"></span></div>
         <div class="lvbox"><b data-live="${t.id}" data-k="lv"></b><span data-live="${t.id}" data-k="left"></span></div></div>`).join('')
         : /*개발>*/OH.DEV && !String(pics || '').trim() ? '<div class="st dim">지금 \'시작\'을 누른 펍이 없습니다.</div>' : /*<개발*/''}
       ${/*개발>*/OH.DEV ? `<div class="note">펍이 '시작'을 눌러야 여기에 나옵니다(누르지 않은 대회는 일정의 예정 시각만). 끝내기를 안 눌러도 구조가 끝나고 3시간 뒤·날이 바뀌면 저절로 내려갑니다.</div>` : /*<개발*/''}

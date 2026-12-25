@@ -105,7 +105,7 @@
     const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
     return `<div class="tpic"><h1>대회 표 그림</h1><div class="form" data-form="pic"><label>날짜<select data-f="date">${dates.map(d => opt(d, day(d) + (d === OH.TODAY ? ' 오늘' : ''), date)).join('')}</select></label>
       <label>지역<select data-f="region">${opt('', '전체', region)}${regs.map(x => opt(x.v, x.l, region)).join('')}</select></label></div>
-      <div class="note">고른 날·지역의 매장 대회를 모두 담습니다(시간·참가비 거르기는 빼고).</div>
+      <div class="note">고른 날·지역의 매장 대회를 모두 담습니다(${OH.h.shopMoney() ? '시간·참가비' : '다른'} 거르기는 빼고).</div>
       ${pages.length ? `<div class="tpic-row">${canShare() ? '<button class="main" data-b="pic.send">보내기</button>' : ''}<button data-b="pic.copy">글로 복사</button></div>
       <div class="sub" role="status">${esc(msg)}</div>${msg.startsWith('복사하지') ? `<textarea class="tpic-text" readonly aria-label="복사할 글">${esc(copyText)}</textarea>` : ''}
       <div class="note">그림마다 바로 아래에 ‘그림 저장’이 있습니다. 그림을 길게 눌러도 저장됩니다.</div>

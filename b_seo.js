@@ -24,7 +24,7 @@
   }
   function evText(t) {
     const H = OH.h, p = OH.base.pubById[t.펍];
-    return [p.이름 + ' · ' + (t.이름 || '대회'), `${H.md(t.날짜)}(${H.DOW[H.dOf(t.날짜).getDay()]}) ${t.시작 ? t.시작 + ' 시작' : '시작 시간 미정'}`, t.보장 ? H.gtdText(t) : '', evUrl(t), mapUrl(t, p)].filter(Boolean).join('\n');
+    return [p.이름 + ' · ' + (H.shown(t).이름 || '대회'), `${H.md(t.날짜)}(${H.DOW[H.dOf(t.날짜).getDay()]}) ${t.시작 ? t.시작 + ' 시작' : '시작 시간 미정'}`, t.보장 ? H.gtdText(t) : '', evUrl(t), mapUrl(t, p)].filter(Boolean).join('\n');
   }
 
   function hostText(d) {

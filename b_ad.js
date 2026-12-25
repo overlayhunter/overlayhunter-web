@@ -330,7 +330,7 @@
 
   const bigSeen = new Map(), rxS = s => { try { return s ? new RegExp(s, 'i') : null; } catch (e) { return null; } };
   function bigTour(v, t) {
-    const n = String(t && t.이름 || ''), S = window.OH_SAT || {}, 큰 = (window.OH_MONTH || {}).큰대회 || []; if (v || !n || t.새틀) return v;
+    const n = String(t && OH.h.raw(t).이름 || ''), S = window.OH_SAT || {}, 큰 = (window.OH_MONTH || {}).큰대회 || []; if (v || !n || t.새틀) return v;
     if (!bigSeen.has(n)) {
       const sat = rxS(S.새틀낱말), main = rxS(S.본대회낱말), has = x => MAIN.concat(ORGS).some(a => BASE_IDS.has(a.id) && [a.who].concat(a.al || []).some(w => named(x, w)));
       bigSeen.set(n, !(sat && sat.test(n)) && (큰.some(k => k.찾기 && new RegExp(k.찾기).test(n) && has(k.이름)) || !!main && main.test(n) && has(n)));

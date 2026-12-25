@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오사방 대회 일정</title>
-<meta name="description" content="홀덤 치는 사람이 오늘 갈 대회를 바로 찾는 대회 일정. 펍·시작 시각·참가비·길찾기.">
+<meta name="description" content="홀덤 치는 사람이 오늘 갈 대회를 바로 찾는 대회 일정. 펍·시작 시각·레지 마감·길찾기.">
 <link rel="canonical" href="https://overlayhunter.kr/">
 <link rel="alternate" type="application/rss+xml" title="오사방 대회 일정 새 대회" href="글페이지/rss.xml">
 <meta property="og:type" content="website"><meta property="og:title" content="오사방 대회 일정"><meta property="og:description" content="오늘 갈 홀덤 대회를 바로 찾기"><meta property="og:url" content="https://overlayhunter.kr/">
@@ -461,7 +461,7 @@ const endText = (t, all) => { const c = closeMin(t); if (c != null) return (c >=
 
 const eokMan = n => { const a = Math.floor(n / 1e8), m = Math.round(n % 1e8 / 1e4); return (a ? a.toLocaleString('ko-KR') + '억' : '') + (a && m ? ' ' : '') + (m || !a ? m.toLocaleString('ko-KR') + '만' : ''); };
 const man = g => String(g || '').replace(/\d{1,3}(?:,\d{3})+(?!만|억)/g, x => { const n = +x.replace(/,/g, ''); return n >= 1e5 && n % 1e4 === 0 ? eokMan(n) : x; });
-const gtdText = t => t.보장 ? (/GTD|KRW|Ticket Valued SEATS/i.test(t.보장) ? '' : 'GTD ') + man(t.보장).replace(/\s*GTD/gi, ' GTD').trim() : '';
+const gtdText = t => MONEY.noMoney(t) ? MONEY.shown(t).보장 || '' : t.보장 ? (/GTD|KRW|Ticket Valued SEATS/i.test(t.보장) ? '' : 'GTD ') + man(t.보장).replace(/\s*GTD/gi, ' GTD').trim() : '';
 const tLine = t => `${esc(t.시작 || (t.이벤트 ? '매장 이벤트' : '시간 미정'))} · <span class="tn">${esc(t.이름 || '대회')}</span>${endText(t, true) ? ' · ' + esc(endText(t, true)) : ''}`;
 
 const cardTours = (pid, day) => { const a = toursOf(pid, day).sort(byTime); return a.filter(canGo).concat(a.filter(t => !canGo(t))); };
@@ -561,7 +561,7 @@ const regOk = (t, r) => !r || (r === '서울' ? SEOUL.includes(pubById[t.펍].�
 const WON = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?\s*만)(?![\d,])(?:\s*원)?(?:\s*바인)?(?!(?:\s*\/\s*\d{1,3}(?:,\d{3})+)*\s*(?:(?!또는|or\b|VAT\b)(?:[A-Za-z]|[가-힣]*\s*(?:이용권|칩|포인트))))/;
 const wonOf = x => { const s = x.replace(/[,\s]/g, ''); return /만$/.test(s) ? Math.round(parseFloat(s) * 1e4) : +s; };
 const wonText = n => n >= 1e4 && n % 1e4 === 0 ? eokMan(n) + ' 원' : n.toLocaleString('ko-KR') + '원';
-const feeWon = t => { const m = WON.exec(String(t.참가비 || '')); return m ? wonOf(m[1]) : null; };
+const feeWon = t => { const m = WON.exec(String(MONEY.shown(t).참가비 || '')); return m ? wonOf(m[1]) : null; };
 
 const feeText = x => {
   let s = lvWord(String(x || '').replace(/\s+/g, ' ').trim()); if (!s) return '';
@@ -577,6 +577,7 @@ const feeText = x => {
 const manS = n => n % 1e4 === 0 && n >= 1e4 ? (n / 1e4).toLocaleString('ko-KR') + '만' : wonText(n);
 
 const feeOf = t => {
+  t = MONEY.shown(t);
   const c = t.조건 || {}, base = feeText(t.참가비), L = [];
   if (c.첫값 != null) L.push('첫 바인 ' + manS(c.첫값 * 1e4));
   if (c.첫값1 != null) L.push('1레벨 ' + manS(c.첫값1 * 1e4));
@@ -585,35 +586,146 @@ const feeOf = t => {
   if (w == null) { if (base) L.push('그 밖 ' + base); } else if (w !== (c.첫값 ?? c.첫값1) * 1e4) L.push('그 뒤 ' + manS(w));
   return L.join(' · ');
 };
-const tiered = t => !!t.조건 && (t.조건.첫값 != null || t.조건.첫값1 != null);
-const feeLine = t => tiered(t) ? feeOf(t) : '참가비 ' + (feeText(t.참가비) || '표기 없음');
+const tiered = t => { const c = MONEY.shown(t).조건; return !!c && (c.첫값 != null || c.첫값1 != null); };
+const feeLine = t => tiered(t) ? feeOf(t) : (x => x ? '참가비 ' + x : MONEY.noMoney(t) ? '' : '참가비 표기 없음')(feeText(MONEY.shown(t).참가비));
 
 const condChips = t => { const c = t.조건 || {}, re = [].concat(c.재칩 || []).filter(Boolean); return [c.칩 ? '시작칩 ' + won(c.칩) + (c.bb ? ' (' + c.bb + 'BB)' : '') : '', re.length ? '리엔트리 칩 ' + re.map(won).join(' / ') : '', c.애드온 ? '애드온 칩 ' + won(c.애드온) : ''].filter(Boolean).join(' · '); };
-const condPerks = t => [].concat(t.조건 && t.조건.혜택 || []).slice(0, 4).map(lvWord);
+const condPerks = t => [].concat((MONEY.shown(t).조건 || {}).혜택 || []).slice(0, 4).map(lvWord);
 const condHtml = t => { const a = condChips(t), b = condPerks(t); return (a ? `<div class="cd">${esc(a)}</div>` : '') + (b.length ? `<div class="cd">혜택: ${b.map(esc).join('<br>')}</div>` : ''); };
 const feeFix = x => String(x).replace(/^바인\s*\(([^()]+)\)$/, '$1');
 D.대회.forEach(t => { if (typeof t.참가비 === 'string') t.참가비 = feeFix(t.참가비); if (!t.참가비 && /프리롤|free\s*roll/i.test(t.이름 || '')) t.참가비 = '무료(프리롤)'; });
 
-const feeNote = t => feeWon(t) == null && /\d\s*[A-Z]|이용권|칩/i.test(String(t.참가비 || '')) && !/^free$/i.test(String(t.참가비).trim()) ? '매장에서 쓰는 이용권·포인트 단위입니다. 원으로 얼마인지는 매장에 확인해 주세요' : '';
 
-const gtdUnit = t => { const g = String(t.보장 || '').trim(); if (!g || t.GTD단위 === '원') return ''; if (t.GTD단위 === '이용권') return '이용권'; if (t.GTD단위 === '장') return /\d\s*T\b/i.test(g) ? '참가권' : ''; const m = /^(?:TOTAL\s*)?([\d,]+)\s*GTD$/i.exec(g); return m && +m[1].replace(/,/g, '') < 1e5 ? '단위 표기 없음' : ''; };
+
+
+
+const MONEY = (() => {
+  const RAW = new WeakMap(), COL = ['이름', '보장', '참가비', '조건', '자격'];
+  const show = () => (window.OHSW || {}).storeMoney === true;
+
+  const ORG = /에이피에스|(?:^|[^A-Za-z])APS(?![A-Za-z])|(?:^|[^A-Za-z])APL(?![A-Za-z])|ACE\s*POKER|WPL|HOLDEM\s*MASTERS|홀덤\s*마스터즈|(?:^|[^A-Za-z])UPT(?![A-Za-z])|CENTER[\s-]*P(?![A-Za-z])|센터\s*P(?![A-Za-z])|(?:^|[^A-Za-z])CPM(?![A-Za-z])|K\s*스타|KSTAR|RUNNER\s*ONE|러너\s*원|포커\s*룰루|POKER\s*LULU|(?:^|[^A-Za-z])AWS(?![A-Za-z])|AWESOME\s*SPORTS|GODS\s*AT\s*WAR|WINTER\s*GAMES/i;
+  const MAINW = /CHAMPIONSHIP|챔피언십|챔피언쉽|MAIN\s*EVENT|메인\s*이벤트/i, SATW = /새틀|SATELLI|티켓|TICKET|초대권|SEAT|참가권|시드/i;
+  const hostName = n => { n = String(n || ''); return /풀팟(?:홀덤)?\s*[X×]\s*(?:에이피에스|APS)\s+(?:CHAMPIONSHIP|챔피언[십쉽])/i.test(n) || ORG.test(n) && !SATW.test(n) && (MAINW.test(n) || /^\s*UPT(?![A-Za-z])|(?:^|[^A-Za-z])AWS\s*SERIES/i.test(n)); };
+  const raw = t => t && RAW.has(t) ? Object.assign({}, t, RAW.get(t)) : t;
+  const host = t => !!(t.대회사 || t.곳 || (pubById[t.펍] || {}).행사장) || hostName((RAW.get(t) || t).이름);
+  const noMoney = t => !show() && !host(t);
+
+
+  const NOT = '(?!\\s*(?:칩|CHIPS?(?![A-Za-z])|스택|STACK|명|BB|장(?!소)|매(?!장)))', N = '\\d[\\d,.]*', UK = '억(?:\\s*' + N + '\\s*[천백]?\\s*만)?';
+  const WON = '(?:₩\\s*|KRW\\s*)?' + N + '\\s*(?:(?:' + UK + '|[천백]?\\s*만)(?:\\s*(?:원|KRW))?|[천백]?\\s*원|[KMB]?\\s*KRW)' + NOT + '권?|₩\\s*' + N;
+  const COMMA = '\\d{1,3}(?:,\\d{3})+(?!\\d|[,.]\\d)' + NOT, UNIT = '(?:\\s*(?:원|포인트|POINTS?|[A-Z]{0,2}P)(?![A-Za-z]))?(?:\\s*(?:상당|규모)의?)?';
+  const re = (s, g) => new RegExp(s, g || 'gi');
+  const TKT = '\\d+\\s*(?:장|매|석|TICKETS?|SEATS?|캐럿|래빗|CARATS?|CARROTS?|RABBITS?)';
+  const TOT = '(?:(?:총\\s*)?(?:상금|시상금?|프라이즈|PRIZE(?:\\s*POOL)?)\\s*[:：]?\\s*(?:한화\\s*)?)?';
+  const G = '(?:GTD|GTV|GUARANTEED)(?![A-Za-z])';
+
+  const tidy = s => {
+    for (let i = 0; i < 3; i++) s = s.replace(/([([])(?:[\s+·,\/&|:-]|~(?=[\s)\]]))+/g, '$1').replace(/(?:[\s+·,\/&|:-]|\s~)+([)\]])/g, '$1').replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/([·|\/+,])(?:\s*[·|\/+,])+/g, '$1');
+    return s.replace(/\s+/g, ' ').replace(/^(?:[\s·|\/,+:&-]|~(?=\s|$))+|(?:[\s·|\/,+:&-]|\s~)+$/g, '').replace(/\s+([,)\]])/g, '$1');
+  };
+  const name = (n0, g0) => {
+    const n = String(n0 || ''), g = re(G).test(n);
+    let s = n.replace(re('ROAD\\s*TO\\s*' + N + '\\s*억(?:\\s*원)?\\s*[:·-]?\\s*'), ' ')
+      .replace(/\s*\+?\s*바운티\s*@(?=\s*(?:\)|$))/g, '')
+      .replace(re('(' + TKT + ')\\s*(?:GTD|GTV|GUARANTEED|보장)(?![A-Za-z])'), '$1')
+      .replace(re('(?:TOTAL\\s*)?(?:₩\\s*|KRW\\s*)?(?:' + N + '\\s*(?:' + UK + '|[천백]?\\s*만|[KMB])\\s*(?:원|KRW|포인트)?|\\d[\\d,.]+\\s*(?:원|KRW|포인트|[A-Z]{0,2}P)?)\\s*(?:GTD|GTV|GUARANTEED|보장)(?![A-Za-z])'), ' ')
+      .replace(re('(?:TOTAL\\s*)?(?:GTD|GTV|GUARANTEED)\\s*[:：]?\\s*(?:₩\\s*)?' + N + '\\s*(?:' + UK + '|[천백]?\\s*만|[KMB](?![A-Za-z]))?\\s*(?:원|KRW)?(?!\\d|[,.]\\d|\\s*(?:장|매|석|TICKET|SEAT|부|차|회|시|일|월|LV|레벨|인|명|칩|CHIP|RABBIT|래빗|캐럿|CARAT|CARROT|T(?![A-Za-z])))'), ' ')
+      .replace(re(TOT + '(?:' + WON + ')' + UNIT), ' ')
+      .replace(re(TOT + COMMA + UNIT), ' ')
+      .replace(re('(?:총\\s*)?\\d{3,}\\s*(?:포인트|POINTS?|[A-Z]?P)(?![A-Za-z])'), ' ')
+      .replace(/(?!20[23]\d(?!\d))\d{3,}(?=\s*(?:바운티|BOUNTY))/gi, ' ')
+      .replace(/(바운티|BOUNTY)\s*(?!20[23]\d(?!\d))\d{4,}(?!\d|\s*(?:칩|CHIP|년))/gi, '$1');
+
+    const m = /\d[\d,.]*/.exec(String(g0 || '')), v = m ? +m[0].replace(/,/g, '') : 0;
+    [v, v / 1e4].forEach(x => { if (Number.isInteger(x) && x >= 100) s = s.replace(re('(^|[^\\d,.A-Za-z])' + x + '(?![\\d,.A-Za-z]|\\s*(?:BB|칩|CHIP|장|매|명|인|LV|레벨|월|일|시|년|분|부|차|회))'), '$1'); });
+    if (g) s = s.replace(/\([^()]*\)/g, x => x.replace(/\d{3,}(?!(?:BB|LV|MIN|ST|ND|RD|TH)(?![A-Za-z]))[A-Za-z]{1,3}(?![A-Za-z\d])/gi, ''));
+    s = s.replace(re(G), ' ');
+    if (s === n) return n;
+    s = tidy(s);
+    return /[A-Za-z가-힣\d]/.test(s.replace(/\([^()]*\)/g, '')) ? s : ('토너먼트 ' + s).trim();
+  };
+
+  const prize = (g0, unit) => {
+    const g = String(g0 || '').trim(), t = unit === '장' && /^(\d+)\s*T(?:\s*GTD)?$/i.exec(g);
+    if (t) return '참가권 ' + t[1] + '장';
+    return g.split(/\s*[+·&\/]\s*/).map(x => tidy(x.replace(re(G), ' ').replace(re('(?:' + WON + ')' + UNIT), ' ').replace(re(COMMA + UNIT), ' '))).filter(x => re(TKT, 'i').test(x)).join(' + ');
+  };
+
+  const CASH = '^\\s*\\d[\\d,.]*\\s*$|(?!20[23]\\d(?!\\d))\\d{4,}(?!\\d|\\s*(?:칩|CHIP|BB))|' + WON + '|' + COMMA, cash = x => re(CASH, 'i').test(x);
+  const each = (x, sep, f) => { const a = x.split(sep); let out = ''; for (let i = 0; i < a.length; i += 2) { const y = f(a[i]); if (y) out += (out ? a[i - 1] : '') + y; } return out; };
+  const atom = x => { if (!cash(x)) return x.trim(); const y = tidy(x.replace(re('(?:' + WON + ')' + UNIT), ' ').replace(re(COMMA + UNIT), ' ')); return /\d+\s*(?:장|매)/.test(y) ? y : ''; };
+  const alt = x => each(x, /(\s+or\s+|\s*또는\s*|\s*\/\s*)/i, y => { y = atom(y); return /\d|무료|free|이용권|초대권/i.test(y) ? y : ''; });
+  const plus = x => { const a = x.split(/\s*\+\s*/).map(alt); return a.every(Boolean) ? a.join(' + ') : ''; };
+  const fee = f0 => {
+    const f = String(f0 || '').trim(); if (!f || !cash(f)) return f;
+    const keep = [], line = x => each(x, /(\s+·\s+|,\s+)/, plus);
+    const s = line(f.replace(/\(([^()]*)\)/g, (_, i) => { const r = cash(i) ? line(i) : i; if (!r) return ''; keep.push('(' + r + ')'); return String.fromCharCode(0xE000 + keep.length - 1); }));
+    return tidy(s.replace(/[\uE000-\uE0FF]/g, c => keep[c.charCodeAt(0) - 0xE000]));
+  };
+
+  const CHIPW = /칩|CHIP|얼리|EARLY|스택|STACK|\+\s*\d/i;
+
+  const PT = '(?:총\\s*)?(?:\\d{1,3}(?:,\\d{3})+|\\d{3,})\\s*(?:포인트|POINTS?|[A-Z]?P)(?![A-Za-z])';
+
+  const RANK = '^(?:\\d{1,2}\\s*(?:ST|ND|RD|TH|등|위)?\\s*[~-]\\s*)?\\d{1,2}\\s*(?:ST|ND|RD|TH|등|위)\\s*(?:각\\s*)?\\d[\\d,]*\\s*[A-Z]{0,2}(?:\\s*\\([^()]*\\))?$';
+  const badPerk = x => re(PT, 'i').test(x) || re(WON, 'i').test(x) || re(N + '\\s*' + G, 'i').test(x) || re(COMMA + '\\s*(?:원|[A-Z]{1,2}(?![A-Za-z]))', 'i').test(x) || (!CHIPW.test(x) && re(COMMA, 'i').test(x));
+
+  const has = x => /\d\s*(?:장(?!소)|매(?!장))/i.test(x), cut = x => {
+    const m = '(?:' + WON + (CHIPW.test(x) ? '' : '|' + COMMA) + '|' + PT + ')' + UNIT;
+    if (!has(x) || (/BUY|ENTRY|바이인|바인|엔트리/i.test(x) && re('(?:' + m + ')\\s*\\+|\\+\\s*(?:' + m + ')', 'i').test(x))) return '';
+    const y = tidy(x.replace(re('(?:\\s*=|\\s+(?:or|또는|약))\\s*' + m), ' ').replace(re(m + '\\s*(?:=|(?:or|또는)(?![A-Za-z]))'), ' ').replace(re(m), ' ').replace(re(N + '\\s*' + G), ' ')
+      .replace(/\d+\s*(?:등|위)\s*…\s*\d+\s*(?:등|위)\s*(?=\()/g, ''));
+    return badPerk(y) || !has(y) || /(?:^|[^A-Za-z])to(?![A-Za-z])/i.test(y) ? '' : y;
+  };
+  const perk = p0 => {
+    const p = String(p0 || '');
+    const s = p.replace(re('(?:' + WON + '|' + COMMA + '\\s*원?)\\s*(?:씩\\s*)?할인'), '할인').replace(re('할인\\s*(?:' + WON + ')'), '할인')
+      .replace(/(얼리(?:칩)?\s*\+?\s*\d[\d.]*\s*만)(?!\s*(?:원|칩|CHIP|할인|스택))/gi, '$1칩')
+      .replace(/\s*\(([^()]*)\)/g, (a, i) => badPerk(i) ? '' : a);
+    if (!badPerk(s) && !re(COMMA, 'i').test(s)) return s;
+    const pts = re(PT, 'i').test(p), r = each(s, /(\s+[·|\/]\s+|,\s+|\s*\n\s*)/, x => badPerk(x) ? cut(x) : pts && re(RANK, 'i').test(x.trim()) ? '' : x.trim());
+    return r === s.trim() ? s : tidy(r);
+  };
+  const wash = t => {
+    const o = { 이름: name(t.이름, t.보장), 보장: t.보장 && prize(t.보장, t.GTD단위), 참가비: t.참가비 && fee(t.참가비) }, c = t.조건;
+    if (t.자격) o.자격 = perk(t.자격);
+    if (c) { o.조건 = Object.assign({}, c); delete o.조건.첫값; delete o.조건.첫값1; if (c.혜택) o.조건.혜택 = [].concat(c.혜택).map(perk).filter(Boolean); }
+    return o;
+  };
+
+  const shown = t => !t || show() || RAW.has(t) || host(t) ? t : Object.assign({}, t, wash(t));
+  const apply = () => D.대회.forEach(t => {
+    const r = RAW.get(t);
+    if (show()) { if (r) { COL.forEach(k => { if (k in r) t[k] = r[k]; }); RAW.delete(t); } return; }
+    if (r || host(t)) return;
+    const o = {}; COL.forEach(k => { if (k in t) o[k] = t[k]; });
+    const w = wash(t); RAW.set(t, o); Object.assign(t, w);
+  });
+  let was = show(); apply();
+  window.addEventListener('ohsw', () => { if (show() === was) return; was = show(); apply(); if (window.OH) render(); });
+  return { show, noMoney, raw, shown, host, name: (n, g) => show() || hostName(n) ? String(n || '') : name(n, g), text: x => show() ? String(x || '') : perk(x), test: { name, prize, fee, perk, wash, hostName } };
+})();
+
+const feeNote = t => (f => feeWon(t) == null && /\d\s*[A-Z]|이용권|칩/i.test(f) && !/^free$/i.test(f.trim()) ? '매장에서 쓰는 이용권·포인트 단위입니다' + (MONEY.noMoney(t) ? '' : '. 원으로 얼마인지는 매장에 확인해 주세요') : '')(String(MONEY.shown(t).참가비 || ''));
+
+const gtdUnit = t => { t = MONEY.shown(t); const g = String(t.보장 || '').trim(); if (!g || t.GTD단위 === '원') return ''; if (t.GTD단위 === '이용권') return '이용권'; if (t.GTD단위 === '장') return /\d\s*T\b/i.test(g) ? '참가권' : ''; const m = /^(?:TOTAL\s*)?([\d,]+)\s*GTD$/i.exec(g); return m && +m[1].replace(/,/g, '') < 1e5 ? '단위 표기 없음' : ''; };
 const gtdNote = t => ({ '이용권': '매장 이용권 단위입니다', '참가권': 'T는 참가권(티켓) 장수입니다', '단위 표기 없음': /,/.test(t.보장) ? '포스터에 단위가 없습니다. 매장에 확인해 주세요' : '포스터에 단위가 없습니다. 보통 만 원 단위로 씁니다' })[gtdUnit(t)] || '';
 const FEES = [['won', '돈으로 낼 수 있는 곳'], ['w5', '5만 원 이하'], ['w10', '10만 원 이하']];
-const feeLow = t => { const c = t.조건 || {}, v = [c.첫값, c.첫값1].filter(x => x > 0).map(x => x * 1e4), w = feeWon(t); if (w != null) v.push(w); else if (/^(?:무료|free$)/i.test(String(t.참가비 || '').trim())) v.push(0); return v.length ? Math.min(...v) : null; };
-const feeOk = (t, k) => { if (!k) return true; const w = feeLow(t); return w != null && (k === 'w5' ? w <= 5e4 : k === 'w10' ? w <= 1e5 : true); };
+const feeLow = t => { t = MONEY.shown(t); const c = t.조건 || {}, v = [c.첫값, c.첫값1].filter(x => x > 0).map(x => x * 1e4), w = feeWon(t); if (w != null) v.push(w); else if (/^(?:무료|free$)/i.test(String(t.참가비 || '').trim())) v.push(0); return v.length ? Math.min(...v) : null; };
+const feeOk = (t, k) => { if (!k || !MONEY.show()) return true; const w = feeLow(t); return w != null && (k === 'w5' ? w <= 5e4 : k === 'w10' ? w <= 1e5 : true); };
 const fOk = t => regOk(t, S.fr) && timeOk(t, S.ft) && feeOk(t, S.fw);
 function filterBar(ts) {
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`;
   const nr = r => ts.filter(t => regOk(t, r) && timeOk(t, S.ft) && feeOk(t, S.fw)).length, nt = k => ts.filter(t => regOk(t, S.fr) && timeOk(t, k) && feeOk(t, S.fw)).length, nw = k => ts.filter(t => regOk(t, S.fr) && timeOk(t, S.ft) && feeOk(t, k)).length;
   const regs = (D.지역단추 || [...new Set(OH.base.pubs.map(p => p.지역))]).filter(r => nr(r) || S.fr === r);
   return `<div class="fbar"><select data-flt="fr" aria-label="지역">${opt('', S.fr ? '지역 전체 ' + nr('') : '지역 전체', S.fr)}${opt('서울', S.fr === '서울' ? '서울' : '서울 전체 ' + nr('서울'), S.fr)}${regs.map(r => opt(r, S.fr === r ? RS(r) : RS(r) + ' ' + nr(r), S.fr)).join('')}</select>
-    <select data-flt="ft" aria-label="시간">${opt('', '시간 전체', S.ft)}${TIMES.filter(([k]) => k[0] === 'a' ? S.ft === k || ts.length && ts.every(t => t.날짜 === TODAY) && k.slice(1) * 60 > nowMin() && nt(k) : k !== 'none' || nt(k) || S.ft === k).map(([k, l]) => opt(k, S.ft === k ? l.replace(/\(.*/, '').replace('지금 갈 수 있는 대회', '지금 가능').replace('해도 참가 가능', '') : l + ' ' + nt(k), S.ft)).join('')}</select>
-    <select data-flt="fw" aria-label="참가비">${opt('', '참가비 전체', S.fw)}${FEES.filter(([k]) => S.fw === k || nw(k)).map(([k, l]) => opt(k, S.fw === k ? (k === 'w5' ? '5만 이하' : k === 'w10' ? '10만 이하' : '돈으로') : l + ' ' + nw(k), S.fw)).join('')}</select></div>`;
+    <select data-flt="ft" aria-label="시간">${opt('', '시간 전체', S.ft)}${TIMES.filter(([k]) => k[0] === 'a' ? S.ft === k || ts.length && ts.every(t => t.날짜 === TODAY) && k.slice(1) * 60 > nowMin() && nt(k) : k !== 'none' || nt(k) || S.ft === k).map(([k, l]) => opt(k, S.ft === k ? l.replace(/\(.*/, '').replace('지금 갈 수 있는 대회', '지금 가능').replace('해도 참가 가능', '') : l + ' ' + nt(k), S.ft)).join('')}</select>${MONEY.show() ? `
+    <select data-flt="fw" aria-label="참가비">${opt('', '참가비 전체', S.fw)}${FEES.filter(([k]) => S.fw === k || nw(k)).map(([k, l]) => opt(k, S.fw === k ? (k === 'w5' ? '5만 이하' : k === 'w10' ? '10만 이하' : '돈으로') : l + ' ' + nw(k), S.fw)).join('')}</select>` : ''}</div>`;
 }
-const fltText = () => [S.fr && (S.fr === '서울' ? '서울' : RS(S.fr)), S.ft && (TIMES.find(x => x[0] === S.ft) || [])[1], S.fw && (FEES.find(x => x[0] === S.fw) || [])[1]].filter(Boolean).join(' · ');
+const fltText = () => [S.fr && (S.fr === '서울' ? '서울' : RS(S.fr)), S.ft && (TIMES.find(x => x[0] === S.ft) || [])[1], MONEY.show() && S.fw && (FEES.find(x => x[0] === S.fw) || [])[1]].filter(Boolean).join(' · ');
 const noMatch = all => `<div class="nom" role="status"><p><b>${esc(fltText())}</b><br>이렇게 고른 대회가 없습니다.${all && all.length ? ` 고른 것을 풀면 ${all.length}개가 보입니다.` : ''}</p><button data-fclear class="main">고른 것 풀고 전체 보기</button></div>`;
 
-const hiddenNote = (all, ts) => all.length > ts.length && ts.length ? `<div class="hid"><span>거르기(${esc([S.fr && (S.fr === '서울' ? '서울' : RS(S.fr)), S.ft && (TIMES.find(x => x[0] === S.ft) || [])[1], S.fw && '참가비 ' + (FEES.find(x => x[0] === S.fw) || [])[1]].filter(Boolean).join(' · '))}) 때문에 ${all.length - ts.length}개가 가려짐</span><button data-fclear class="sm">전체 보기</button></div>` : '';
+const hiddenNote = (all, ts) => all.length > ts.length && ts.length ? `<div class="hid"><span>거르기(${esc([S.fr && (S.fr === '서울' ? '서울' : RS(S.fr)), S.ft && (TIMES.find(x => x[0] === S.ft) || [])[1], MONEY.show() && S.fw && '참가비 ' + (FEES.find(x => x[0] === S.fw) || [])[1]].filter(Boolean).join(' · '))}) 때문에 ${all.length - ts.length}개가 가려짐</span><button data-fclear class="sm">전체 보기</button></div>` : '';
 function pubList() {
 
   const PB = OH.base.pubs, ORD = Array.isArray(D.지역단추) ? D.지역단추 : [...new Set(PB.map(p => p.지역))];
@@ -686,32 +798,32 @@ const gtdIn = (name, g) => {
   return false;
 };
 const more = (a, key, draw) => { const n = a.length <= 80 ? a.length : (S.more[key] || 30); return a.slice(0, n).map(x => draw(x)).join('') + (a.length > n ? `<button class="sm" data-more="${esc(key)}" data-n="${n + 60}" style="grid-column:1/-1;width:100%;margin:6px 0;min-height:48px">${a.length - n}개 더 보기</button>` : ''); };
-const tRow = t => `<div class="trow ${pipe('rowCls', '', t)}"><div class="t">${esc(t.시작 || '—')}</div><div class="n"><span><b>${esc(t.이름 || '대회')}</b> ${slot('tourBadge', t)}${closeTag(t)}</span>
-  <span class="sub">${pubLink(t.펍)}${endText(t) ? ' · ' + esc(endText(t)) : ''}${t.참가비 || tiered(t) ? ' · ' + esc(feeOf(t)) : ''}${t.보장 && !gtdIn(t.이름, t.보장) ? ' · ' + esc(gtdText(t)) : ''}</span></div>
+const tRow = t => `<div class="trow ${pipe('rowCls', '', t)}"><div class="t">${esc(t.시작 || '—')}</div><div class="n"><span><b>${esc(MONEY.shown(t).이름 || '대회')}</b> ${slot('tourBadge', t)}${closeTag(t)}</span>
+  <span class="sub">${pubLink(t.펍)}${endText(t) ? ' · ' + esc(endText(t)) : ''}${(f => f ? ' · ' + esc(f) : '')(feeOf(t))}${(g => g && !gtdIn(MONEY.shown(t).이름, MONEY.shown(t).보장) ? ' · ' + esc(g) : '')(gtdText(t))}</span></div>
   ${t.장소 || t.장소미정 ? '' : routeBtns(pubById[t.펍], true)}</div>`;
 const calUrl = (t, p) => {
   const m = /^(\d\d):(\d\d)$/.exec(t.시작 || ''); if (!m) return '';
   const s = t.날짜.replace(/-/g, '') + 'T' + m[1] + m[2] + '00';
 
     const e0 = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +m[1] + 1, +m[2])), e1 = e0.toISOString().replace(/[-:]/g, '').slice(0, 15);
-    const det = ['시작 시각만 확실합니다(끝나는 시각은 임의)', t.레지마감 && '레지 마감 ' + t.레지마감, (t.참가비 || tiered(t)) && feeLine(t)].filter(Boolean).join('\n');
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(p.이름 + ' ' + (t.이름 || '대회'))
+    const det = ['시작 시각만 확실합니다(끝나는 시각은 임의)', t.레지마감 && '레지 마감 ' + t.레지마감, feeOf(t) && feeLine(t)].filter(Boolean).join('\n');
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(p.이름 + ' ' + (MONEY.shown(t).이름 || '대회'))
     + '&dates=' + s + '/' + e1 + '&ctz=Asia/Seoul&details=' + encodeURIComponent(det) + (t.장소 || p.주소 && !t.장소미정 ? '&location=' + encodeURIComponent(t.장소 || p.주소) : ''); };
 const oRow = (t, o) => { o = o && typeof o === 'object' ? o : {};
-  const p = pubById[t.펍], open = (o.mine ? S.openM : S.openT) === t.id, cal = open && calUrl(t, p);
+  const p = pubById[t.펍], open = (o.mine ? S.openM : S.openT) === t.id, cal = open && calUrl(t, p), nm = MONEY.shown(t).이름 || '대회', fl = feeLine(t), gt = gtdText(t), gt1 = gt && !gtdIn(nm, MONEY.shown(t).보장) ? gt : '';
   const when = (o.date ? md(t.날짜) + '(' + DOW[dOf(t.날짜).getDay()] + ') ' : '');
   const end = open ? '' : endText(t);
   return `<div class="orow ${pipe('rowCls', '', t)} ${canGo(t) ? '' : 'past'}">
     <div class="ohead" data-orow="${esc(t.id)}"${o.mine ? ' data-mine="1"' : ''} role="button" tabindex="0" aria-expanded="${open}">
       <b class="t">${when ? `<small>${when}</small><br>` : ''}${esc(t.시작 || '미정')}</b>
-      <div class="n">${o.noPub ? `<div class="l2">${esc(t.이름 || '대회')}</div><div class="l1">${closeTag(t)}${slot('tourBadge', t)}</div>` : `<div class="l1"><b>${plg(p)}${esc(p.이름)}</b><span class="rg">${esc(RS(p.지역))}</span>${closeTag(t)}${slot('tourBadge', t)}</div>
-        <div class="l2">${esc(t.이름 || '대회')}</div>`}
+      <div class="n">${o.noPub ? `<div class="l2">${esc(nm)}</div><div class="l1">${closeTag(t)}${slot('tourBadge', t)}</div>` : `<div class="l1"><b>${plg(p)}${esc(p.이름)}</b><span class="rg">${esc(RS(p.지역))}</span>${closeTag(t)}${slot('tourBadge', t)}</div>
+        <div class="l2">${esc(nm)}</div>`}
         ${end ? `<div class="l2 en">${esc(end)}</div>` : ''}
-        <div class="l3"><span class="fe">${esc(feeLine(t))}</span>${t.보장 && !gtdIn(t.이름, t.보장) ? ` <span class="gt">· ${esc(gtdText(t))}</span>` : ''}</div>${o.noPub ? condHtml(t) : ''}</div></div>
+        ${fl || gt1 ? `<div class="l3">${fl ? `<span class="fe">${esc(fl)}</span>` : ''}${gt1 ? `${fl ? ' ' : ''}<span class="gt">${fl ? '· ' : ''}${esc(gt1)}</span>` : ''}</div>` : ''}${o.noPub ? condHtml(t) : ''}</div></div>
     ${open ? `<div class="obody">
-      <div><b>${plg(p)}${esc(p.이름)}</b></div><div>${esc(t.이름 || '대회')}</div><div>레지 마감 ${esc(lvText(regRaw(t)) || '표기 없음')}${closeMin(t) == null && guessClose(t) != null ? ` <span class="sub">(${esc(endText(t, true))})</span>` : ''}</div>
-      ${o.noPub ? '' : condHtml(t)}<div>${esc(feeLine(t))}${feeNote(t) ? `<br><span class="sub">${feeNote(t)}</span>` : ''}${t.보장 ? '<br>' + esc(gtdText(t)) : ''}${gtdNote(t) ? ` <span class="sub">(${gtdNote(t)})</span>` : ''}</div>
-      ${t.덧 ? '<div>' + esc(t.덧) + '</div>' : ''}${t.함께 ? '<div>여러 매장이 함께 여는 대회</div>' : ''}${t.자격 ? `<div>참가 자격 ${esc(t.자격)}</div>` : ''}<div>${t.장소미정 ? '장소 추후공지' : t.장소 ? '장소 ' + esc(t.장소) : esc(p.주소 ? p.주소 + (p.층 ? ' ' + p.층 : '') : '주소 확인 못 함')}</div>
+      <div><b>${plg(p)}${esc(p.이름)}</b></div><div>${esc(nm)}</div><div>레지 마감 ${esc(lvText(regRaw(t)) || '표기 없음')}${closeMin(t) == null && guessClose(t) != null ? ` <span class="sub">(${esc(endText(t, true))})</span>` : ''}</div>
+      ${o.noPub ? '' : condHtml(t)}${fl || gt ? `<div>${esc(fl)}${fl && feeNote(t) ? `<br><span class="sub">${feeNote(t)}</span>` : ''}${gt ? (fl ? '<br>' : '') + esc(gt) : ''}${gt && gtdNote(t) ? ` <span class="sub">(${gtdNote(t)})</span>` : ''}</div>` : ''}
+      ${t.덧 ? '<div>' + esc(t.덧) + '</div>' : ''}${t.함께 ? '<div>여러 매장이 함께 여는 대회</div>' : ''}${MONEY.shown(t).자격 ? `<div>참가 자격 ${esc(MONEY.shown(t).자격)}</div>` : ''}<div>${t.장소미정 ? '장소 추후공지' : t.장소 ? '장소 ' + esc(t.장소) : esc(p.주소 ? p.주소 + (p.층 ? ' ' + p.층 : '') : '주소 확인 못 함')}</div>
       <div class="obtn">${t.장소미정 || t.장소 ? '' : routeBtns(p, true)}${cal ? `<a class="btn" target="_blank" rel="noopener" href="${cal}">폰 달력에 담기</a>` : ''}${p.가상 ? '' : slot('pubMark', p)}${ON('pub') && !p.행사장 ? `<button data-pub="${p.id}">매장 보기</button>` : ''}${/^(https:\/\/|front\/m\/)/.test(t.사진 || '') ? `<a class="btn" target="_blank" rel="noopener" href="${esc(t.사진)}">포스터 보기</a>` : ''}</div>
     </div>` : ''}</div>`; };
 function pubDetail(p) {
@@ -1003,7 +1115,7 @@ const sizeRow = () => `<div class="szbox" role="group" aria-label="글자 크기
 applySize();
 window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS, S, ON, reg, need, render, slot, pipe, list, base, store, errs,
   slotAll: pipe,
-  h: { inOrder, isLate, isBig, isPast: past, lateUnknown, nowOf, lateTours, goList, numOf, hostsOn, hostRegOk, realDay, more, esc, md, DOW, dOf, iso, addDay, won, byTime, tRow, oRow, pubLink, cardTours, closeIn, closeMin, clock, started, startMin, nowMin, stateOf, canGo, isOver, closeTag, endText, guessClose, man, gtdText, hostGtd, gtdNote, gtdUnit, lvText, lvWord, feeText, feeLow, feeOf, feeLine, condChips, condPerks, condHtml, regRaw, pubThumb, plg, plgName, feeNote, feeWon, wonText, regEnd, routeBtns, hostBlock, filterBar, hiddenNote, noMatch, laterNote, dayLabel, fOk, oldToday: () => todayView() } };
+  h: { inOrder, isLate, isBig, isPast: past, lateUnknown, nowOf, lateTours, goList, numOf, hostsOn, hostRegOk, realDay, more, esc, md, DOW, dOf, iso, addDay, won, byTime, tRow, oRow, pubLink, cardTours, closeIn, closeMin, clock, started, startMin, nowMin, stateOf, canGo, isOver, closeTag, endText, guessClose, man, gtdText, hostGtd, gtdNote, gtdUnit, lvText, lvWord, feeText, feeLow, feeOf, feeLine, condChips, condPerks, condHtml, regRaw, pubThumb, plg, plgName, feeNote, feeWon, wonText, noMoney: MONEY.noMoney, raw: MONEY.raw, shown: MONEY.shown, shopMoney: MONEY.show, cleanName: MONEY.name, cleanText: MONEY.text, regEnd, routeBtns, hostBlock, filterBar, hiddenNote, noMatch, laterNote, dayLabel, fOk, oldToday: () => todayView() } };
 </script>
 
 <script src="map_data.js"></script>

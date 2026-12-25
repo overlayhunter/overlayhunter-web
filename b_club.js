@@ -117,7 +117,7 @@
 
   function askText(t) {
     const p = OH.base.pubById[t.펍] || {};
-    return ['같이 갈 사람?', [p.이름, t.이름 || '대회'].filter(Boolean).join(' · '), `${md(t.날짜)}(${DOW[dOf(t.날짜).getDay()]}) ${t.시작 ? t.시작 + ' 시작' : '시작 시간 미정'}`, t.장소 || p.주소 || ''].filter(Boolean).join('\n');
+    return ['같이 갈 사람?', [p.이름, OH.h.shown(t).이름 || '대회'].filter(Boolean).join(' · '), `${md(t.날짜)}(${DOW[dOf(t.날짜).getDay()]}) ${t.시작 ? t.시작 + ' 시작' : '시작 시간 미정'}`, t.장소 || p.주소 || ''].filter(Boolean).join('\n');
   }
   function ask(t, el) {
     const s = noLink(askText(t)), done = x => { if (el) el.textContent = x; };

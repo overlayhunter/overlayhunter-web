@@ -240,7 +240,7 @@
 
 
   function specOf(cv) {
-    const d = cv.dataset, t = B.tourById(d.pc); if (!t) return null;
+    const d = cv.dataset, t = OH.h.raw(B.tourById(d.pc)); if (!t) return null;
     if (d.saved) { const m = made[t.id]; return m ? { t, opt: m } : null; }
     return { t, opt: Object.assign({}, cur, { l: +d.l, g: d.g === 'photo' ? 'photo' : +d.g }) };
   }
@@ -279,7 +279,7 @@
     if (cur.l == null) { const m = made[t.id]; if (m) Object.assign(cur, { l: m.l, g: m.g, size: m.size, sat: !!m.sat, satName: m.satName || '', photo: m.photo || null, logo: m.logo || null, hideEntry: !!m.hideEntry }); else Object.assign(cur, recommend(t), { hideEntry: false }); }
     if (cur.g === 'photo' && !cur.photo) cur.g = 0;
     const rec = recommend(t), gs = BGS.map((_, i) => i).concat(cur.photo ? ['photo'] : []);
-    const miss = ['레지마감:레지 마감', '참가비:바이인', '기준엔트리:기준 엔트리', '보장:프라이즈'].map(s => s.split(':')).filter(([k]) => !t[k]).map(x => x[1]);
+    const miss = ['레지마감:레지 마감', '참가비:바이인', '기준엔트리:기준 엔트리', '보장:프라이즈'].map(s => s.split(':')).filter(([k]) => !OH.h.raw(t)[k]).map(x => x[1]);
     const isRec = cur.l === rec.l && cur.g === rec.g;
     return `${flow(0)}<div class="two" data-form="poster"><div>
         <canvas class="pv" id="pv_main" data-pc="${t.id}" data-l="${cur.l}" data-g="${cur.g}" data-s="0.5"></canvas>

@@ -20,7 +20,7 @@
     bar.style.bottom = (nav.top > innerHeight / 2 ? innerHeight - nav.top + 8 : 12) + 'px';
   }
   const num = v => v ? Number(v).toLocaleString('ko-KR') : '';
-  const c = t => t.조건 || {};
+  const c = t => OH.h.shown(t).조건 || {};
   const lv = t => { const v = t.레벨; if (!v || !v.분) return ''; const [a, b] = v.분; if (Array.isArray(v.표)) return v.표.map(([k, w], i) => i ? `${k}레벨부터 ${w}분` : w + '분').join(' · '); return a === b ? a + '분' : v.바뀜 ? `${a}분 (${v.바뀜}레벨부터 ${b}분)` : `앞 ${a}분, 뒤 ${b}분`; };
   const first = t => [c(t).첫값 ? c(t).첫값 + '만 원' : '', c(t).첫값1 ? `1레벨 바인 ${c(t).첫값1}만 원` : ''].filter(Boolean).join(' · ');
   const ROWS = [
@@ -28,7 +28,7 @@
     ['레지(참가 신청) 마감', closeText],
     ['참가비', t => OH.h.feeOf(t)],
     ['첫 바인 값', first, () => '<span class="sub">따로 적힌 값 없음</span>'],
-    ['GTD', t => t.보장 ? OH.h.gtdText(t) : ''],
+    [() => OH.h.shopMoney() ? 'GTD' : '걸린 것', t => t.보장 ? OH.h.gtdText(t) : ''],
     ['시작칩', t => num(c(t).칩)],
     ['시작 BB (1레벨 기준)', t => c(t).bb ? c(t).bb + 'BB' : ''],
     ['리엔트리(다시 참가) 칩', t => [].concat(c(t).재칩 || []).map(num).join(' · ')],
@@ -40,8 +40,8 @@
     const ts = list().map(tour);
     if (!ts.length) return '<h1>대회 비교</h1><div class="st dim">담은 대회가 없습니다. 대회를 눌러 ‘다른 대회와 비교’를 고르면 3개까지 나란히 볼 수 있습니다.</div><button class="main" data-tab="today" style="width:100%;min-height:48px;margin-top:10px">오늘 대회 보기 ›</button>';
     const grid = cells => `<div class="cmp-g" style="grid-template-columns:repeat(${ts.length},minmax(0,1fr))">${cells.map(x => `<div>${x}</div>`).join('')}</div>`;
-    return '<h1>대회 비교</h1>' + grid(ts.map(t => `<b>${OH.h.plg(B.pubById[t.펍])}${esc(B.pubById[t.펍].이름)}</b><small>${esc(t.이름 || '대회')}</small>${btn(t.id)}`)) +
-      ROWS.filter(([, f]) => ts.some(t => f(t))).map(([n, f, empty = none]) => `<h3 class="cmp-h">${n}</h3>` + grid(ts.map(t => { const v = f(t); return v ? esc(v).replace(/\n/g, '<br>') : empty(t); }))).join('') +
+    return '<h1>대회 비교</h1>' + grid(ts.map(t => `<b>${OH.h.plg(B.pubById[t.펍])}${esc(B.pubById[t.펍].이름)}</b><small>${esc(OH.h.shown(t).이름 || '대회')}</small>${btn(t.id)}`)) +
+      ROWS.filter(([, f]) => ts.some(t => f(t))).map(([n, f, empty = none]) => `<h3 class="cmp-h">${typeof n === 'function' ? n() : n}</h3>` + grid(ts.map(t => { const v = f(t); return v ? esc(v).replace(/\n/g, '<br>') : empty(t); }))).join('') +
       '<h3 class="cmp-h">길찾기</h3>' + grid(ts.map(t => (!t.장소미정 && !t.장소 && OH.h.routeBtns(B.pubById[t.펍], true)) || '<span class="sub">장소 확인 필요</span>')) +
       '<div class="note">담은 대회는 이 폰에만 적어 둡니다. 날짜가 지난 대회는 저절로 빠집니다. \'포스터 확인\'은 포스터에는 적혀 있을 수 있다는 뜻입니다.</div>';
   }

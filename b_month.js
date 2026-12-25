@@ -129,20 +129,20 @@
 
   const amt = s => { s = String(s || ''); const m = /(\d+)\s*억/.exec(s); if (m) return m[1] * 1e8; const n = /\d{1,3}(?:,\d{3}){2,}/.exec(s); return n ? +n[0].replace(/,/g, '') : 0; };
   const AUTO = ['#5C7C2E', '#8D5A2B', '#5F3DC4', '#495057'];
-  let SR = null, SRk = null;
+  let SR = null, SRk = null, SRm = null;
   function series() {
-    if (SR && SRk === D.대회사일정) return SR;
-    SRk = D.대회사일정;
-    const out = C.큰대회.map(r => ({ ...r, 날: {} })), put = (s, d, x) => (s.날[d] = s.날[d] || []).push(x), etc = {};
+    if (SR && SRk === D.대회사일정 && SRm === H.shopMoney()) return SR;
+    SRk = D.대회사일정; SRm = H.shopMoney();
+    const out = C.큰대회.map(r => ({ ...r, 왜: r.대회사 || /WPL|APL|APS|UPT|CENTER|CPM|에이피에스/i.test(r.이름) ? r.왜 : H.cleanText(r.왜), 날: {} })), put = (s, d, x) => (s.날[d] = s.날[d] || []).push(x), etc = {};
     for (const h of D.대회사일정) {
       let s = out.find(r => r.대회사 === h.이름 || (h.큰대회 && r.키 === h.큰대회)); if (!s) out.push(s = { 키: 'h' + out.length, 이름: h.이름, 색: AUTO[out.length % 4], 왜: h.왜 ? h.왜 : h.장소 ? h.장소 + '에서 열리는 대회사 일정입니다.' : '날마다 여는 곳이 다릅니다. 가기 전에 대회사에 확인하세요.', 날: {} });
       if (h.장소) s.곳 = h.장소; h.일정.forEach(r => { if (r && r.날짜 && r.이름) put(s, r.날짜, { 시작: r.시작, 이름: r.이름, 핵심: !s.핵심 || new RegExp(s.핵심, 'i').test(r.이름) && !/satellite/i.test(r.이름), 보장: r.보장 }); });
     }
     for (const t of OH.base.all()) {
       const p = OH.base.pubById[t.펍], s = out.find(r => r.찾기 && new RegExp(r.찾기, 'i').test(t.이름 || ''));
-      const x = { 시작: t.시작, 이름: t.이름, 펍: p.이름, 핵심: true, 보장: t.보장 };
+      const nm = H.shown(t).이름, r0 = H.raw(t), x = { 시작: t.시작, 이름: nm, 펍: p.이름, 핵심: true, 보장: H.shown(t).보장 };
       if (s) { if (!(s.대회사 && (s.날[t.날짜] || []).some(y => y.시작 === x.시작 && y.이름 === x.이름))) put(s, t.날짜, x); }
-      else if (amt(t.보장) >= 1e7) { const k = t.이름; if (!etc[k]) out.push(etc[k] = { 키: 'e' + out.length, 이름: k.length > 24 ? short(k) : k, 색: AUTO[out.length % 4], 왜: '', 곳: p.이름, 돈: H.gtdText(t), 날: {} }); put(etc[k], t.날짜, x); }
+      else if (amt(r0.보장) >= 1e7) { const k = r0.이름; if (!etc[k]) out.push(etc[k] = { 키: 'e' + out.length, 이름: nm.length > 24 ? short(nm) : nm, 색: AUTO[out.length % 4], 왜: '', 곳: p.이름, 돈: H.gtdText(t), 날: {} }); put(etc[k], t.날짜, x); }
     }
     out.forEach(s => { if (!s.곳) return; const d = Object.keys(s.날).sort(); s.왜 = s.곳 + ' · ' + md(d[0]) + (d.length > 1 ? '~' + md(d[d.length - 1]) : '') + (s.돈 ? ' · ' + s.돈 : ''); });
     return SR = out.filter(s => Object.keys(s.날).length);
@@ -161,14 +161,15 @@
   }
   let wk = null, day = null, jump = false, favOnly = false, restOpen = false, perk = false, newb = false;
 
+  const feeW = t => tier(t) || H.feeText(H.shown(t).참가비);
   const tier = t => { const c = t.조건 || {}; return c.첫값 != null || c.첫값1 != null ? (H.feeOf ? H.feeOf(t) : C.참가비(t, H.feeWon)) : ''; };
   const favs = () => OH.ON('mine') && OH.BLOCKS.mine.favs ? OH.BLOCKS.mine.favs() : [];
   const isOld = () => !OH.PIN && !!D.기준 && D.기준 < OH.TODAY;
-  const hasPerk = t => !!(t.조건 && t.조건.혜택 && t.조건.혜택.length) && !H.isOver(t);
+  const hasPerk = t => H.condPerks(t).length > 0 && !H.isOver(t);
 
 
   const NEWB = /신규|첫\s*방문|처음\s*(?:오|방문)|첫\s*바(?:이)?인?(?:\s*은)?\s*무료|프리\s*롤(?!\s*칩)/;
-  const newWhy = t => { const a = [].concat(t.조건 && t.조건.혜택 || []).filter(x => NEWB.test(x) && !/제외|불가/.test(x)); if (H.feeLow(t) === 0 && /^(?:무료|free)/i.test(String(t.참가비 || '').trim())) a.unshift('참가비 ' + H.feeText(t.참가비)); return a; };
+  const newWhy = t0 => { const t = H.shown(t0), a = [].concat(t.조건 && t.조건.혜택 || []).filter(x => NEWB.test(x) && !/제외|불가/.test(x)); if (H.feeLow(t) === 0 && /^(?:무료|free)/i.test(String(t.참가비 || '').trim())) a.unshift('참가비 ' + H.feeText(t.참가비)); return a; };
   const isNew = t => !H.isOver(t) && newWhy(t).length > 0;
 
 
@@ -201,14 +202,14 @@
         if (/크리스마스|X-?MAS|CHRISTMAS|\d{1,2}\/\d{1,2}|\d{1,2}월\s*\d{1,2}일/i.test(n)) return false;
         if (t.새틀 || /새틀|SATELLITE/i.test(n)) { const l = link(n), h = l && D.대회사일정.find(h => h.이름 === l.이름); if (h && h.기간.끝 <= d) return false; }
         return true;
-      }).filter((t, i, L) => !L.some((o, j) => o.펍 === t.펍 && (j < i && t.시작 && ['시작', '참가비', '보장', '레지마감'].every(k => o[k] === t[k]) || !t.시작 && o.시작 && o.이름 === t.이름))).sort(H.byTime);
+      }).filter((t, i, L) => !L.some((o, j) => o.펍 === t.펍 && (j < i && t.시작 && ['시작', '참가비', '보장', '레지마감'].every(k => H.raw(o)[k] === H.raw(t)[k]) || !t.시작 && o.시작 && H.raw(o).이름 === H.raw(t).이름))).sort(H.byTime);
   }
   function repeatBox(d) {
     if (d === OH.TODAY && !isOld()) return '';
     let a = repeats(d); if (favOnly && favs().length) { const f = favs(); a = a.filter(t => f.includes(t.펍)); }
     if (!a.length) return '';
-    const row = t => `<button class="mw-rr" data-pub="${esc(t.펍)}"><b>${esc(t.시작 || (t.이벤트 ? '이벤트' : '미정'))}</b><span><b>${OH.h.plg(OH.base.pubById[t.펍])}${esc(OH.base.pubById[t.펍].이름)}</b>${esc(t.이름 || '대회')}<small>참가비 ${esc(tier(t) || H.feeText(t.참가비) || '표기 없음')}${t.보장 ? ' · ' + esc(H.gtdText(t)) : ''}</small><small>${md(t.날짜)} 포스터에 '${esc(t.반복)}'</small></span></button>`;
-    return `<div class="mw-r"><h4>매일 여는 대회 · ${d === OH.TODAY ? '오늘' : md(d)} 포스터 전 ${a.length}개</h4><p>지난 포스터에 요일이 적힌 대회입니다. <b>확정이 아닙니다.</b> 시간과 참가비가 바뀔 수 있으니 가기 전에 매장에 확인해 주세요.</p>${/-12-31$/.test(d) || ((window.OH_MONTH || {}).공휴일 || []).includes(d) ? '<p><b>연휴라 평소와 다를 수 있음</b></p>' : ''}${H.more(a, 'rp' + d, row)}</div>`;
+    const row = t => `<button class="mw-rr" data-pub="${esc(t.펍)}"><b>${esc(t.시작 || (t.이벤트 ? '이벤트' : '미정'))}</b><span><b>${OH.h.plg(OH.base.pubById[t.펍])}${esc(OH.base.pubById[t.펍].이름)}</b>${esc(H.shown(t).이름 || '대회')}${(a => a ? `<small>${esc(a)}</small>` : '')([feeW(t) ? '참가비 ' + feeW(t) : H.noMoney(t) ? '' : '참가비 표기 없음', H.gtdText(t)].filter(Boolean).join(' · '))}<small>${md(t.날짜)} 포스터에 '${esc(t.반복)}'</small></span></button>`;
+    return `<div class="mw-r"><h4>매일 여는 대회 · ${d === OH.TODAY ? '오늘' : md(d)} 포스터 전 ${a.length}개</h4><p>지난 포스터에 요일이 적힌 대회입니다. <b>확정이 아닙니다.</b> ${H.shopMoney() ? '시간과 참가비가' : '시간과 참가 조건이'} 바뀔 수 있으니 가기 전에 매장에 확인해 주세요.</p>${/-12-31$/.test(d) || ((window.OH_MONTH || {}).공휴일 || []).includes(d) ? '<p><b>연휴라 평소와 다를 수 있음</b></p>' : ''}${H.more(a, 'rp' + d, row)}</div>`;
   }
   function dayBody(d) {
     const f = favs(), only = favOnly && f.length;
@@ -225,7 +226,7 @@
     const ds = [0, 1, 2, 3, 4, 5, 6].map(i => addDay(w, i)), ss = series().filter(s => ds.some(d => s.날[d])), T = OH.TODAY;
     const top = ss.slice(0, 2).map(s => s.이름).join(' · ');
     const rows = ds.map(d => {
-      const n = OH.base.toursOf(null, d).length, my = ss.filter(s => s.날[d]), open = day === d;
+      const n = H.numOf(OH.base.toursOf(null, d)), my = ss.filter(s => s.날[d]), open = day === d;
       const li = my.map(s => {
         const all = s.날[d].slice().sort((a, b) => (a.시작 || '99').localeCompare(b.시작 || '99')), key = all.filter(x => x.핵심), use = key.length ? key : all;
         const pubs = [...new Set(all.map(x => x.펍).filter(Boolean))], ti = [...new Set(use.map(x => x.시작).filter(Boolean))];
@@ -262,7 +263,7 @@
     }).join('');
     return `${quickDays()}<div class="mo"><div class="mo-h"><button data-b="month.move" data-n="-1" aria-label="앞 달">‹</button><h1>${+ym.slice(0, 4)}년 ${+ym.slice(5)}월</h1><button class="mo-t" data-b="month.move" data-n="0">이번 달</button><button data-b="month.move" data-n="1" aria-label="다음 달">›</button></div>
       <div class="mo-g mo-dw"><span></span>${['월', '화', '수', '목', '금', '토', '일'].map((x, i) => `<span class="${i === 5 ? 'mo-sat' : i === 6 ? 'mo-sun' : ''}">${x}</span>`).join('')}</div>${body}</div>
-      ${weekPanel(wk, ORD[weeks.indexOf(wk)])}<div class="note">막대 = 여러 날 이어지는 대회나 GTD 1,000만 이상 대회 · 숫자 = 지금까지 올라온 대회 수 · 가기 전에 주최 측에 확인해 주세요</div>${OH.slot('calEnd')}`;
+      ${weekPanel(wk, ORD[weeks.indexOf(wk)])}<div class="note">막대 = 여러 날 이어지는 대회나 ${H.shopMoney() ? 'GTD 1,000만 이상' : '규모가 큰'} 대회 · 숫자 = 지금까지 올라온 대회 수 · 가기 전에 주최 측에 확인해 주세요</div>${OH.slot('calEnd')}`;
   }
 
 
@@ -302,18 +303,18 @@
     if (rcSeen) fill(box);
     const o = P0[at]; if (o && o.앞) { box.querySelector('.rc-c').innerHTML = `<span class="rc-k" style="background:#5F7189">대회사</span><b>${esc(o.이름)}</b><div class="rc-n">${esc(o.x.곳)}</div><div class="rc-n">${fDays(o.x)}</div>${o.x.글 ? `<div class="rc-n rc-f">${esc(o.x.글)}</div>` : ''}`; return; }
     const t = OH.base.tourById(b[at].dataset.id), l = link(t.이름), s = state(t);
-    box.querySelector('.rc-c').innerHTML = `<span class="rc-k" style="background:${l ? l.색 : '#5F7189'}">${l ? esc(l.이름) + ' 연동' : '펍 대회'}</span><b>${OH.h.plg(OH.base.pubById[t.펍])}${esc(OH.base.pubById[t.펍].이름)}</b><div class="rc-n">${esc(t.이름)}</div><div class="rc-n">${t.시작 ? esc(t.시작) + ' 시작' : '시작 시간 미정'}${s ? ' · ' + s : ''}</div>${t.참가비 ? `<div class="rc-n rc-f">참가비 ${esc(tier(t) || H.feeText(t.참가비))}</div>` : ''}`;
+    box.querySelector('.rc-c').innerHTML = `<span class="rc-k" style="background:${l ? l.색 : '#5F7189'}">${l ? esc(l.이름) + ' 연동' : '펍 대회'}</span><b>${OH.h.plg(OH.base.pubById[t.펍])}${esc(OH.base.pubById[t.펍].이름)}</b><div class="rc-n">${esc(H.shown(t).이름)}</div><div class="rc-n">${t.시작 ? esc(t.시작) + ' 시작' : '시작 시간 미정'}${s ? ' · ' + s : ''}</div>${feeW(t) ? `<div class="rc-n rc-f">참가비 ${esc(feeW(t))}</div>` : ''}`;
   }
   setInterval(() => { const b = document.getElementById('rc'); if (!b || document.hidden || b.matches(':hover') || (pop.classList.contains('pin'))) return; if (innerWidth < 600 && ++auto > 12) return; at++; turn(); }, 3500);
 
 
   const man = H.man, bare = (x, l) => l && x.toUpperCase().startsWith(l.이름.toUpperCase() + ' ') ? x.slice(l.이름.length + 1) : l ? x.replace(/^(?:\d+\s*(?:TH|회)\s*)?(?:THE HOLDEM MASTERS|더 홀덤 마스터즈)\s+(?=\S)/i, '') : x;
-  const feeS = t => { if (H.feeWon(t) != null && !/첫\s*바|리바/.test(t.참가비)) return H.wonText(H.feeWon(t)); if (/^free$/i.test(String(t.참가비 || '').trim())) return '무료'; const x = String(t.참가비 || '').replace(/\(.*?\)/g, '').split(/\s+(?:or|\/)\s+/i)[0].replace(/\b(\d{1,3}),?0000?\b(?!\d)/g, (a, n) => { const v = +a.replace(/,/g, ''); return v >= 1e4 && v % 1e4 === 0 ? v / 1e4 + '만' : a; }).replace(/^매장\s*시설\s*이용료\s*/, '').replace(/\s+/g, ' ').trim(); const y = x.replace(/^매장\s*이용권/, '이용권'); return y && y.length <= 9 ? y : ''; };
+  const feeS = t0 => { const t = H.shown(t0); if (H.feeWon(t) != null && !/첫\s*바|리바/.test(t.참가비)) return H.wonText(H.feeWon(t)); if (/^free$/i.test(String(t.참가비 || '').trim())) return '무료'; const x = String(t.참가비 || '').replace(/\(.*?\)/g, '').split(/\s+(?:or|\/)\s+/i)[0].replace(/\b(\d{1,3}),?0000?\b(?!\d)/g, (a, n) => { const v = +a.replace(/,/g, ''); return v >= 1e4 && v % 1e4 === 0 ? v / 1e4 + '만' : a; }).replace(/^매장\s*시설\s*이용료\s*/, '').replace(/\s+/g, ' ').trim(); const y = x.replace(/^(?:매장|야자수)\s*이용권/, '이용권'); return y && y.length <= 9 ? y : ''; };
   const gtdFirst = t => { const n = String(t.이름 || '대회'), g0 = String(t.보장 || '').trim(), g = man(g0); if (!g || g.length > 18) return n; const rest = n.replace(g0, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim(); return rest ? g + ' · ' + rest : g; };
   const st2 = t => { return state(t); };
   let dup = {};
-  const chip = t => { const l = link(t.이름), s = st2(t), p = OH.base.pubById[t.펍], done = !H.canGo(t), left = C.남음(t, H), g = man(t.보장).replace(/TOTAL|GTD/gi, '').trim(), first = tier(t);
-    return `<button class="tt-c ${done ? 'done' : p.등급 === '가맹' ? 'ga' : ''}" data-b="month.show" data-id="${esc(t.id)}" style="${l ? '--c:' + l.색 : ''}"><b>${esc(t.시작 || (t.이벤트 ? '이벤트' : '미정'))}${s ? `<u class="${{ '참가 가능': 'ok', '참가 가능 예상': 'ok', '마감 임박': 'hu' }[s] || ''}" title="${s}">${{ '참가 가능': '가능', '참가 가능 예상': '가능 예상', '마감 임박': '임박', '레지 마감': '마감', '마감 예상': '마감 예상', '시작함': '시작함' }[s]}</u>` : ''}</b><span><b>${OH.h.plg(p)}${esc(p.이름)}</b><small>${((c, g) => done || left ? '' : c != null ? `<i class="tt-dl">마감 ${H.clock(c)}</i> ` : g != null ? `<i class="tt-dl">마감 예상 ${H.clock(Math.round(g / 5) * 5)}쯤</i> ` : '')(H.closeMin(t), H.guessClose(t))}${(f => first ? `<em>${first}</em> ` : f ? `<em>참가 ${esc(f)}</em> ` : `<em class="tt-nf">${t.참가비 ? '참가비는 눌러서 보기' : '참가비 표기 없음'}</em> `)(feeS(t))}${l && !(t.대회사 && String(p.이름).toUpperCase().includes(l.이름.toUpperCase())) ? `<i>${esc(l.이름)}</i> ` : ''}<span class="tt-nm ${t.대회사 ? 'host' : ''} ${dup[t.펍 + t.시작] > 1 ? 'dup' : ''}">${esc(gtdFirst({ 이름: bare(String(t.이름 || '대회'), l), 보장: t.보장 }))}</span></small>${perk && hasPerk(t) ? `<small class="tt-pk">${t.조건.혜택.map(esc).join('<br>')}</small>` : newb ? `<small class="tt-pk">${newWhy(t).map(x => esc(H.lvWord(x))).join('<br>')}</small>` : ''}${left ? `<em class="tt-left">${left}</em>` : ''}${OH.slot('chipLine', t)}</span>${g ? `<strong class="tt-gt${String(g).length > 12 ? ' long' : ''}">${esc(g)}<small>${(u => /KRW|Ticket Valued SEATS/i.test(g) ? '' : u === '단위 표기 없음' ? 'GTD<br>' + u : u ? u + ' GTD' : 'GTD')(H.gtdUnit(t))}</small></strong>` : ''}</button>`; };
+  const chip = t => { const l = link(t.이름), v = H.shown(t), s = st2(t), p = OH.base.pubById[t.펍], done = !H.canGo(t), left = C.남음(t, H), g = man(v.보장).replace(/TOTAL|GTD/gi, '').trim(), first = tier(t);
+    return `<button class="tt-c ${done ? 'done' : p.등급 === '가맹' ? 'ga' : ''}" data-b="month.show" data-id="${esc(t.id)}" style="${l ? '--c:' + l.색 : ''}"><b>${esc(t.시작 || (t.이벤트 ? '이벤트' : '미정'))}${s ? `<u class="${{ '참가 가능': 'ok', '참가 가능 예상': 'ok', '마감 임박': 'hu' }[s] || ''}" title="${s}">${{ '참가 가능': '가능', '참가 가능 예상': '가능 예상', '마감 임박': '임박', '레지 마감': '마감', '마감 예상': '마감 예상', '시작함': '시작함' }[s]}</u>` : ''}</b><span><b>${OH.h.plg(p)}${esc(p.이름)}</b><small>${((c, g) => done || left ? '' : c != null ? `<i class="tt-dl">마감 ${H.clock(c)}</i> ` : g != null ? `<i class="tt-dl">마감 예상 ${H.clock(Math.round(g / 5) * 5)}쯤</i> ` : '')(H.closeMin(t), H.guessClose(t))}${(f => first ? `<em>${first}</em> ` : f ? `<em>참가 ${esc(f)}</em> ` : v.참가비 ? '<em class="tt-nf">참가비는 눌러서 보기</em> ' : H.noMoney(t) ? '' : '<em class="tt-nf">참가비 표기 없음</em> ')(feeS(t))}${l && !(t.대회사 && String(p.이름).toUpperCase().includes(l.이름.toUpperCase())) ? `<i>${esc(l.이름)}</i> ` : ''}<span class="tt-nm ${t.대회사 ? 'host' : ''} ${dup[t.펍 + t.시작] > 1 ? 'dup' : ''}">${esc(gtdFirst({ 이름: bare(String(v.이름 || '대회'), l), 보장: v.보장 }))}</span></small>${perk && hasPerk(t) ? `<small class="tt-pk">${v.조건.혜택.map(esc).join('<br>')}</small>` : newb ? `<small class="tt-pk">${newWhy(t).map(x => esc(H.lvWord(x))).join('<br>')}</small>` : ''}${left ? `<em class="tt-left">${left}</em>` : ''}${OH.slot('chipLine', t)}</span>${g ? `<strong class="tt-gt${String(g).length > 12 ? ' long' : ''}">${esc(g)}${H.noMoney(t) ? '' : `<small>${(u => /KRW|Ticket Valued SEATS/i.test(g) ? '' : u === '단위 표기 없음' ? 'GTD<br>' + u : u ? u + ' GTD' : 'GTD')(H.gtdUnit(t))}</small>`}</strong>` : ''}</button>`; };
   let pastOpen = false;
   document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tt-past')) pastOpen = e.target.open; }, true);
   function table(ts, mid) {
@@ -326,10 +327,10 @@
     let c = 0; const at0 = Math.max(0, R.findIndex(r => (c += r[2].length) >= 4));
     const grid = (n, a) => `<div class="tt-g">${ts.length > 150 ? H.more(a, 'tt' + n, chip) : a.map(chip).join('')}</div>`;
     return `<section class="tt" id="tt">${R.map(([n, s, a], i) => { if (!a.length) return ''; const head = `${n} ${a.length}개 <small>${s}</small>`; return (n === '지난 대회' ? `<details class="tt-past"${pastOpen || R.length === 1 ? ' open' : ''}><summary>${head}</summary>${grid(n, a)}</details>` : `<h3>${head}</h3>${grid(n, a)}`) + (i === at0 ? mid || '' : ''); }).join('')}
-      <div class="tt-l">${ls.map(l => `<span><i style="background:${l.색}"></i>${esc(l.이름)}</span>`).join('')}<span><i style="background:#A9B8CC"></i>펍 자체 대회</span>${ts.some(t => OH.base.pubById[t.펍].등급 === '가맹') ? '<span><i style="background:#EAF4FF;border:1px solid #A9B8CC"></i>오사방 제휴 펍</span>' : ''}</div><div class="tt-l"><span><b>GTD</b> 주최 측이 최소한 이만큼은 시상하겠다고 약속한 크기</span><span><b>가능</b> 시작했지만 아직 참가할 수 있음</span><span><b>임박</b> 레지 마감 1시간 안</span><span><b>가능 예상</b> 마감이 레벨로만 적혀 시각을 셈한 것(시각 뒤에 '쯤')</span>${ts.some(t => /\d\s*[A-Z]{1,4}\b/.test(feeS(t))) ? '<span><b>참가 5T·6BTT</b> 매장마다 따로 쓰는 이용권·포인트 단위. 값은 매장에 확인</span>' : ''}</div></section>`;
+      <div class="tt-l">${ls.map(l => `<span><i style="background:${l.색}"></i>${esc(l.이름)}</span>`).join('')}<span><i style="background:#A9B8CC"></i>펍 자체 대회</span>${ts.some(t => OH.base.pubById[t.펍].등급 === '가맹') ? '<span><i style="background:#EAF4FF;border:1px solid #A9B8CC"></i>오사방 제휴 펍</span>' : ''}</div><div class="tt-l">${H.shopMoney() || ts.some(t => H.gtdText(t) && (!H.noMoney(t) || /GTD/i.test(H.gtdText(t)))) ? '<span><b>GTD</b> 주최 측이 최소한 이만큼은 시상하겠다고 약속한 크기</span>' : ''}<span><b>가능</b> 시작했지만 아직 참가할 수 있음</span><span><b>임박</b> 레지 마감 1시간 안</span><span><b>가능 예상</b> 마감이 레벨로만 적혀 시각을 셈한 것(시각 뒤에 '쯤')</span>${ts.some(t => /\d\s*[A-Z]{1,4}\b/.test(feeS(t))) ? '<span><b>참가 5T·6BTT</b> 매장마다 따로 쓰는 이용권·포인트 단위. 값은 매장에 확인</span>' : ''}</div></section>`;
   }
 
-  function nextDay() { const d = addDay(OH.TODAY, 1), k = OH.base.toursOf(null, d).length; return `<button class="tt-nx" data-b="month.go" data-d="${d}">${md(d)}(${DOW[dOf(d).getDay()]}) 대회 ${k ? k + '개 ' : ''}보기 ›</button>`; }
+  function nextDay() { const d = addDay(OH.TODAY, 1), k = H.numOf(OH.base.toursOf(null, d)); return `<button class="tt-nx" data-b="month.go" data-d="${d}">${md(d)}(${DOW[dOf(d).getDay()]}) 대회 ${k ? k + '개 ' : ''}보기 ›</button>`; }
 
   function answer(ts, all, brief) {
     const open = H.goList(ts), n = open.length, old = isOld(), T = OH.TODAY;
@@ -368,7 +369,7 @@
 
     const top = perk || newb || !ts.length, help = OH.slot('firstTop') + OH.slot('firstCard');
     return (hero || '') + band + spon + OH.slot('todayNow') + answer(ts, all, !!spon) + runLine + OH.slot('todayMine', all) + (top ? news(all) : '') + `
-      ${H.filterBar(all)}${H.hiddenNote(all, ok)}${ts.length ? table(ts, '<p class="tt-tip">대회를 누르면 포스터·참가비·길찾기가 나옵니다</p>' + (top ? '' : news(all)) + help + OH.slot('todayMid') + reco()) + big : perk || newb ? `<div class="st dim">지금 ${perk ? '혜택이 적힌' : '처음 가기 좋은'} 대회가 없습니다</div>` : all.length ? H.noMatch(all) : reco() + `<div class="st dim">${old ? '오늘 포스터는 아직 안 올라왔습니다' : '오늘 올라온 대회 없음'}</div>`}${ts.length ? '' : help + OH.slot('todayMid') + big}
+      ${H.filterBar(all)}${H.hiddenNote(all, ok)}${ts.length ? table(ts, '<p class="tt-tip">대회를 누르면 포스터·' + (H.shopMoney() ? '참가비·' : '') + '길찾기가 나옵니다</p>' + (top ? '' : news(all)) + help + OH.slot('todayMid') + reco()) + big : perk || newb ? `<div class="st dim">지금 ${perk ? '혜택이 적힌' : '처음 가기 좋은'} 대회가 없습니다</div>` : all.length ? H.noMatch(all) : reco() + `<div class="st dim">${old ? '오늘 포스터는 아직 안 올라왔습니다' : '오늘 올라온 대회 없음'}</div>`}${ts.length ? '' : help + OH.slot('todayMid') + big}
       ${OH.slot('terms', 'today')}<div class="note">자료 ${esc((D.만든때 || D.기준).slice(5))}${picLine()} · 가기 전에 매장에 확인해 주세요</div>${OH.slot('todayEnd')}
       ${(m => m ? '<h2>동네로 찾는 펍 지도</h2>' + m : '')(OH.slot('todayTop', true))}`;
   }
@@ -388,7 +389,7 @@
     pop.className = 'on pin fr'; mid(); }
   function mid() { pop.style.left = Math.max(8, (innerWidth - pop.offsetWidth) / 2) + 'px'; pop.style.top = Math.max(8, (innerHeight - pop.offsetHeight) / 2) + 'px'; }
   const regLine = t => { const r = H.regEnd(t), e = H.endText(t, true), lv = /레벨|lv/i.test(r) ? r.replace(/\s*[/(]?\s*\d{1,2}:\d{2}\)?/g, '') : ''; return H.closeMin(t) != null ? `<p><strong>${esc(e)}</strong>${lv ? ` <small>${esc(lv)}</small>` : ''}</p>` : r ? `<p>레지 마감 ${esc(r)}${H.guessClose(t) != null ? ` <small>${esc(e)}</small>` : ''}</p>` : e ? `<p>${esc(e)}</p>` : ''; };
-  const nmOnly = t => { const n = String(t.이름 || ''), g = String(t.보장 || '').trim(); return g && n.replace(g, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim() || n; };
+  const nmOnly = t => { const n = String(H.shown(t).이름 || ''), g = String(H.shown(t).보장 || '').trim(); return g && n.replace(g, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim() || n; };
 
   const dayText = t => { const d = t.날짜, n = d === OH.TODAY ? '오늘 ' : d === addDay(OH.TODAY, 1) ? '내일 ' : d === addDay(OH.TODAY, -1) ? '어제 ' : ''; return n + md(d) + '(' + DOW[dOf(d).getDay()] + ')'; };
   const dayLine = (t, p) => !t.날짜 ? '' : H.isPast(t) ? `<div class="tt-dt old"><b>${dayText(t)} 대회입니다. 이미 끝났습니다.</b>${p.가상 ? '' : `<button data-b="month.pub" data-p="${esc(p.id)}">이 매장 오늘 일정 보기 ›</button>`}</div>` : `<p class="tt-dt">${dayText(t)}</p>`;
@@ -402,7 +403,7 @@
     const q = x => String(x).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([;,])/g, '\\$1');
     const fold = line => { let out = '', n = 0; for (const c of line) { const k = new TextEncoder().encode(c).length; if (n + k > 73) { out += '\r\n '; n = 1; } out += c; n += k; } return out; };
     const cm = H.closeMin(t), alarm = (trig, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + q(text), trig, 'END:VALARM'];
-    const r = H.regEnd(t), det = [r && '레지 마감 ' + r, t.참가비 && H.feeLine(t), '끝나는 시각은 자료에 없어 1시간으로 넣었습니다', '가기 전에 매장에 확인해 주세요'].filter(Boolean).join('\n'), name = p.이름 + ' ' + (t.이름 || '대회'), where = placeOf(t, p);
+    const r = H.regEnd(t), det = [r && '레지 마감 ' + r, H.feeOf(t) && H.feeLine(t), '끝나는 시각은 자료에 없어 1시간으로 넣었습니다', '가기 전에 매장에 확인해 주세요'].filter(Boolean).join('\n'), name = p.이름 + ' ' + (H.shown(t).이름 || '대회'), where = placeOf(t, p);
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//overlayhunter//KR', 'BEGIN:VEVENT', 'UID:' + t.id + '-' + t.날짜 + '@overlayhunter', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(at), 'DTEND:' + z(at + 36e5),
       'SUMMARY:' + q(name), where && 'LOCATION:' + q(where), 'DESCRIPTION:' + q(det), ...alarm('TRIGGER:-PT1H', name), ...(cm != null ? alarm('TRIGGER;VALUE=DATE-TIME:' + z(Date.UTC(y, mo - 1, d, -9, cm - 30)), '레지 마감 30분 전 · ' + name) : []), 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).map(fold).join('\r\n') + '\r\n';
   }
@@ -449,8 +450,8 @@
     const picNote = same.length > 1 && okPic(t) ? `<p class="tt-pic">이 포스터에는 ${same.sort((a, b) => H.startMin({ 시작: a }) - H.startMin({ 시작: b })).map(esc).join('·')} 대회가 함께 적혀 있습니다. 지금 보는 것은 <b>${esc(t.시작)}</b> 대회입니다.</p>` : '';
     const route = t.장소 || t.장소미정 ? '' : H.routeBtns(p, true), pubBtn = `data-b="month.pub" data-p="${esc(p.id)}"`;
     const [endRest, send, cal, askRow] = shareParts(t), go = route.replace(/class="btn"/, 'class="btn go"').replace(/>(카카오맵 길찾기|네이버지도|카카오맵에서 이름으로 찾기|구글 지도에서 보기)</, (m, x) => `>길찾기<small>${x.startsWith('카카오') ? '카카오맵' : x.startsWith('네이버') ? '네이버지도' : '구글 지도'}</small><`), tourBtns = OH.slot('tourAct', t).replace('>내 기록 시작<', '>지금 치기 시작<');
-    pop.innerHTML = `<button class="x" data-b="month.close" aria-label="닫기">×</button>${okPic(t) ? `<img data-b="month.big" src="${esc(t.사진)}" alt="${esc(p.이름)} 포스터"><p class="fx" style="order:-1"><b>${OH.h.plg(p)}${esc(p.이름)}</b><span>${dayText(t)}</span><span>${t.시작 ? esc(t.시작) + ' 시작' : '시작 시간 미정'}</span>${H.closeMin(t) != null ? `<span>${esc(H.endText(t, true))}</span>` : H.regEnd(t) ? `<span>레지 마감 ${esc(H.regEnd(t))}</span>` : ''}${t.참가비 ? `<span>참가비 ${esc(tier(t) || H.feeText(t.참가비))}</span>` : ''}${t.보장 ? `<span>${esc(H.gtdText(t))}</span>` : ''}</p>` : t.대회포스터 ? `<img data-b="month.big" src="${esc(t.대회포스터)}" alt="${esc(t.대회사)} 대회 전체 안내 포스터">` : '<div class="in nop0">' + (t.출처 === '사장님 입력' ? '매장이 직접 적은 대회입니다' : '포스터가 아직 없습니다') + '</div>'}
-      <div class="in"><b>${OH.h.plg(p)}${esc(p.이름)}</b>${l ? `<span class="rc-k" style="background:${l.색}">${esc(l.이름)} 연동</span>` : ''}${dayLine(t, p)}${(a => a ? `<p class="tt-wh">${esc(a)}</p>` : '')(t.장소미정 ? '장소 추후 공지' : t.장소 ? '장소 ' + t.장소 : [p.역 ? p.역[0] + ' 직선 ' + p.역[1] + 'm' : '', p.주소 ? p.주소 + (p.층 && !p.주소.includes(p.층) ? ' ' + p.층 : '') : ''].filter(Boolean).join(' · '))}<p>${esc(nmOnly(t))}</p><p><strong>${t.시작 ? esc(t.시작) + ' 시작' : t.이벤트 ? '매장 이벤트' : '시작 시간 미정'}</strong>${s ? ' · ' + s : ''}${H.lateUnknown(t) ? ` · 마감 시각은 ${t.대회사 ? '주최' : '매장'} 확인` : ''}</p>${late3 ? '<p><strong style="color:#C62828">마감 시각을 모르고, 시작한 지 3시간이 넘었습니다. 가기 전에 매장에 확인해 주세요.</strong></p>' : ''}${picNote}${(x => x ? `<p><strong style="color:#C62828">${x}</strong></p>` : '')(C.남음(t, H))}${regLine(t)}<p>참가비 ${(f => f ? `<b>${f}</b><br><small>포스터 표기: ${esc(t.참가비 || '없음')}</small>` : esc(H.feeText(t.참가비) || '표기 없음').replace(/ (?=\d+장)/g, '&nbsp;'))(tier(t))}${H.feeNote(t) ? `<br><small>${H.feeNote(t)}</small>` : ''}</p>${t.보장 ? `<p>${esc(H.gtdText(t))}${H.gtdNote(t) ? ` <small>(${H.gtdNote(t)})</small>` : ''}</p>` : ''}${hours(OH.slot('popLine', t))}${t.덧 ? `<p>${esc(t.덧)}</p>` : ''}${C.조건줄(t, esc)}${!past && OH.ON('help') ? '<p class="tt-first"><button type="button" data-b="help.go">처음 가세요? 가는 날 순서 ›</button></p>' : ''}${(t.사진더 || []).length ? `<div class="tt-more">${t.사진더.map((u, i) => `<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">포스터 ${i + 2}장째</a>`).join('')}</div>` : ''}<div class="bt2">${endRest}</div>
+    pop.innerHTML = `<button class="x" data-b="month.close" aria-label="닫기">×</button>${okPic(t) ? `<img data-b="month.big" src="${esc(t.사진)}" alt="${esc(p.이름)} 포스터"><p class="fx" style="order:-1"><b>${OH.h.plg(p)}${esc(p.이름)}</b><span>${dayText(t)}</span><span>${t.시작 ? esc(t.시작) + ' 시작' : '시작 시간 미정'}</span>${H.closeMin(t) != null ? `<span>${esc(H.endText(t, true))}</span>` : H.regEnd(t) ? `<span>레지 마감 ${esc(H.regEnd(t))}</span>` : ''}${feeW(t) ? `<span>참가비 ${esc(feeW(t))}</span>` : ''}${H.gtdText(t) ? `<span>${esc(H.gtdText(t))}</span>` : ''}</p>` : t.대회포스터 ? `<img data-b="month.big" src="${esc(t.대회포스터)}" alt="${esc(t.대회사)} 대회 전체 안내 포스터">` : '<div class="in nop0">' + (t.출처 === '사장님 입력' ? '매장이 직접 적은 대회입니다' : '포스터가 아직 없습니다') + '</div>'}
+      <div class="in"><b>${OH.h.plg(p)}${esc(p.이름)}</b>${l ? `<span class="rc-k" style="background:${l.색}">${esc(l.이름)} 연동</span>` : ''}${dayLine(t, p)}${(a => a ? `<p class="tt-wh">${esc(a)}</p>` : '')(t.장소미정 ? '장소 추후 공지' : t.장소 ? '장소 ' + t.장소 : [p.역 ? p.역[0] + ' 직선 ' + p.역[1] + 'm' : '', p.주소 ? p.주소 + (p.층 && !p.주소.includes(p.층) ? ' ' + p.층 : '') : ''].filter(Boolean).join(' · '))}<p>${esc(nmOnly(t))}</p><p><strong>${t.시작 ? esc(t.시작) + ' 시작' : t.이벤트 ? '매장 이벤트' : '시작 시간 미정'}</strong>${s ? ' · ' + s : ''}${H.lateUnknown(t) ? ` · 마감 시각은 ${t.대회사 ? '주최' : '매장'} 확인` : ''}</p>${late3 ? '<p><strong style="color:#C62828">마감 시각을 모르고, 시작한 지 3시간이 넘었습니다. 가기 전에 매장에 확인해 주세요.</strong></p>' : ''}${picNote}${(x => x ? `<p><strong style="color:#C62828">${x}</strong></p>` : '')(C.남음(t, H))}${regLine(t)}${feeW(t) || !H.noMoney(t) ? `<p>참가비 ${(f => f ? `<b>${f}</b><br><small>포스터 표기: ${esc(t.참가비 || '없음')}</small>` : esc(feeW(t) || '표기 없음').replace(/ (?=\d+장)/g, '&nbsp;'))(tier(t))}${H.feeNote(t) ? `<br><small>${H.feeNote(t)}</small>` : ''}</p>` : ''}${H.gtdText(t) ? `<p>${esc(H.gtdText(t))}${H.gtdNote(t) ? ` <small>(${H.gtdNote(t)})</small>` : ''}</p>` : ''}${hours(OH.slot('popLine', t))}${t.덧 ? `<p>${esc(t.덧)}</p>` : ''}${C.조건줄(H.shown(t), esc)}${!past && OH.ON('help') ? '<p class="tt-first"><button type="button" data-b="help.go">처음 가세요? 가는 날 순서 ›</button></p>' : ''}${(t.사진더 || []).length ? `<div class="tt-more">${t.사진더.map((u, i) => `<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">포스터 ${i + 2}장째</a>`).join('')}</div>` : ''}<div class="bt2">${endRest}</div>
       ${past ? barHtml(`${p.가상 ? go : `<button class="go" ${pubBtn}>이 매장 오늘 일정 보기</button>${go.replace('btn go', 'btn')}`}`, tourBtns + send + cal, askRow) : barHtml(`${go}${p.가상 ? '' : `<button ${pubBtn}>매장 보기</button>`}${send}`, tourBtns + cal, askRow)}${OH.ON('opin') && OH.BLOCKS.opin ? '' : `<p class="rep"><small>정보가 틀렸으면 <a href="mailto:battalions5533@gmail.com?subject=${encodeURIComponent('대회 정보 고쳐 주세요 - ' + p.이름 + ' ' + md(t.날짜) + ' ' + nmOnly(t))}" style="color:inherit;display:inline-block;padding:8px 0">메일로 알려 주세요</a></small></p>`}</div>`;
     const home = pop.querySelector('.es-homep'), bar = pop.querySelector('.bt');
     if (home && past) home.remove(); else if (home && bar) { home.className = 'tt-home'; bar.before(home); }

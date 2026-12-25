@@ -27,7 +27,7 @@
   const byDay = (a, b) => a.날짜.localeCompare(b.날짜) || byTime(a, b);
   const dd = d => `${md(d)}(${DOW[dOf(d).getDay()]})`;
 
-  const tkey = t => [t.펍, t.날짜, t.시작 || '', t.이름 || ''].join('|');
+  const tkey = t => [t.펍, t.날짜, t.시작 || '', OH.h.raw(t).이름 || ''].join('|');
   const ahead = () => B.all().filter(t => isFav(t.펍) && t.날짜 >= OH.TODAY);
   const seenMark = () => OH.store.set('본대회', { p: favs.slice(), k: ahead().map(tkey) });
   let fresh = (() => { const s = OH.store.get('본대회', null); if (!s || !Array.isArray(s.p) || !Array.isArray(s.k)) return []; const had = new Set(s.k); return ahead().filter(t => s.p.includes(t.펍) && !had.has(tkey(t))).map(tkey); })();
@@ -57,7 +57,7 @@
   function sample() {
     const t = B.all().filter(t => isFav(t.펍) && t.날짜 >= OH.TODAY && t.시작).sort((a, b) => a.날짜.localeCompare(b.날짜) || byTime(a, b))[0];
     if (!t) return '';
-    return `${B.pubById[t.펍].이름} — ${md(t.날짜)}(${DOW[dOf(t.날짜).getDay()]}) ${t.시작} ${t.이름}${t.레지마감 ? ' · 레지 마감 ' + t.레지마감 : ''}`;
+    return `${B.pubById[t.펍].이름} — ${md(t.날짜)}(${DOW[dOf(t.날짜).getDay()]}) ${t.시작} ${OH.h.shown(t).이름}${t.레지마감 ? ' · 레지 마감 ' + t.레지마감 : ''}`;
   }
   const popStar = p => `<button type="button" class="fav ${isFav(p.id) ? 'on' : ''}" data-pop="1" data-b="mine.star" data-id="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${esc(p.이름)} 즐겨찾기${isFav(p.id) ? ' 빼기' : ''}">${isFav(p.id) ? '★ 즐겨찾음' : '☆ 즐겨찾기'}</button>`;
   function panelHtml() {
@@ -101,7 +101,7 @@ button.fav.on{color:var(--point);border-color:var(--point)}
 
 
   const WHAT = { 시작: ['시작', '시간'], 레지마감: ['레지 마감', '시간'], 참가비: ['참가비', '참가비'], 보장: ['GTD', 'GTD'] };
-  const changes = t => (Array.isArray(OH.D.바뀜) ? OH.D.바뀜 : []).filter(c => c && WHAT[c.칸] && c.펍 === t.펍 && c.날짜 === t.날짜 && c.대회 === t.이름 && typeof c.새 === 'string');
+  const changes = t => (Array.isArray(OH.D.바뀜) ? OH.D.바뀜 : []).filter(c => c && WHAT[c.칸] && c.펍 === t.펍 && c.날짜 === t.날짜 && c.대회 === OH.h.raw(t).이름 && !(OH.h.noMoney(t) && (c.칸 === '참가비' || c.칸 === '보장')) && typeof c.새 === 'string');
   const diff = c => `${WHAT[c.칸][0]} ${OH.h.esc(c.옛 || '표기 없음')} → ${OH.h.esc(c.새 || '표기 없음')}`;
   const marks = t => [...new Set(changes(t).map(c => WHAT[c.칸][1] + ' 바뀜'))].map(x => ` <span class="st hot">${x}</span>`).join('');
   function changeLines() {
@@ -129,7 +129,7 @@ button.fav.on{color:var(--point);border-color:var(--point)}
     },
     act(a, d, el) {
       if (a === 'star') { if (!B.pubById[d.id]) return false; const n = favs.length; favs = isFav(d.id) ? favs.filter(x => x !== d.id) : favs.concat(d.id); const ok = save(); seenMark(); if (ok && !n && favs.length) say('즐겨찾기했습니다. 첫 화면 맨 위에 먼저 나옵니다. 이 기기에만 저장됩니다.', 'band soft'); if (el && el.dataset.pop) el.outerHTML = popStar(B.pubById[d.id]); }
-      else if (a === 'pin') { const t = B.tourById(d.id); if (!t) return false; pins = pinned(d.id) ? pins.filter(x => x.id !== d.id) : [{ id: t.id, 펍: t.펍, 매장: (B.pubById[t.펍] || {}).이름 || '', 날짜: t.날짜, 시작: t.시작 || '', 이름: t.이름 || '' }].concat(pins).slice(0, 10); if (!OH.store.set('갈래', pins)) say('저장이 안 됐습니다. 이 기기의 저장 공간을 확인해 주세요.', 'band'); if (el && el.dataset.pop) el.outerHTML = pinBtn(t); }
+      else if (a === 'pin') { const t = B.tourById(d.id); if (!t) return false; pins = pinned(d.id) ? pins.filter(x => x.id !== d.id) : [{ id: t.id, 펍: t.펍, 매장: (B.pubById[t.펍] || {}).이름 || '', 날짜: t.날짜, 시작: t.시작 || '', 이름: OH.h.shown(t).이름 || '' }].concat(pins).slice(0, 10); if (!OH.store.set('갈래', pins)) say('저장이 안 됐습니다. 이 기기의 저장 공간을 확인해 주세요.', 'band'); if (el && el.dataset.pop) el.outerHTML = pinBtn(t); }
       else if (a === 'unpin') { pins = pins.filter(x => x.id !== d.id); OH.store.set('갈래', pins); }
       else if (a === 'went') { const x = pins.find(x => x.id === d.id), k = OH.BLOCKS.bank; if (!x || !k) return false; return B.tourById(x.id) ? k.act('log', { id: x.id }, el) : k.act('add', { d: x.날짜 }, el); }
       else if (a === 'only') only = !only;

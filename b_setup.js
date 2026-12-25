@@ -226,7 +226,7 @@
 
   function act(a, d) { const r = act1(a, d); remember(); return r; }
   function act1(a, d) {
-    if (a === 'pick') { const t = B.tourById(d.id); if (!t) return; src = clone(t); pic = ''; f = read(src); base = Object.assign({}, f); own = load1(src); view = 'main'; said = ''; undo = []; lit = ''; top(); }
+    if (a === 'pick') { const t = OH.h.raw(B.tourById(d.id)); if (!t) return; src = clone(t); pic = ''; f = read(src); base = Object.assign({}, f); own = load1(src); view = 'main'; said = ''; undo = []; lit = ''; top(); }
     else if (a === 'other') { view = 'pick'; src = f = base = null; pic = ''; said = ''; undo = []; top(); }
     else if (a === 'mode') { if (d.v === 'hand' && conf().mode !== 'hand') own.손때 = Date.now(); own.mode = d.v; said = ''; push(); }
     else if (a === 'use') { own.on = Object.assign({}, own.on, { [d.k]: !isOn(d.k) }); said = ''; push(); }

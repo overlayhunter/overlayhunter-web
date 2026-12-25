@@ -73,7 +73,7 @@
     now[id] = s; all = now; OH.store.set('리모컨', all); OH.pipe('deskSaved', null, id);
   }
 
-  function pack(t) { const s = st(t.id), r = { ev: s.ev, del: s.del || [], at: s.at || 0 }; if (s.at) { KEEP.forEach(k => { if (s[k] != null) r[k] = s[k]; }); if (conf[t.펍]) r.설정 = cf(t.펍); const U = uses()[t.펍]; if (U) r.세팅 = U; } if (!(OH.D.대회 || []).some(x => x.id === t.id)) r.대회 = t; return r; }
+  function pack(t) { const s = st(t.id), r = { ev: s.ev, del: s.del || [], at: s.at || 0 }; if (s.at) { KEEP.forEach(k => { if (s[k] != null) r[k] = s[k]; }); if (conf[t.펍]) r.설정 = cf(t.펍); const U = uses()[t.펍]; if (U) r.세팅 = U; } if (!(OH.D.대회 || []).some(x => x.id === t.id)) r.대회 = RW(t); return r; }
   function take(t, r) {
     if (!r || !Array.isArray(r.ev)) return false; const s = st(t.id), b = JSON.stringify([s.ev.map(e => e.i), s.at || 0]); mix(s, r);
     if ((r.at || 0) > (s.at || 0)) { KEEP.forEach(k => { if (r[k] != null) s[k] = r[k]; else if (k === 'posted') s.posted = {}; else if (k === 'adj') s.adj = 0; else if (k !== '원') s[k] = null; }); s.at = r.at; if (r.설정) { conf[t.펍] = r.설정; OH.store.set('리모컨_설정', conf); } if (r.세팅) { const a = uses(); a[t.펍] = r.세팅; OH.store.set(UKEY, a); } }
@@ -94,10 +94,12 @@
 
 
   const NUM = v => +String(v == null ? '' : v).replace(/[^\d.]/g, '') || 0;
-  const feeWon = t => { const s = String(t.참가비 || ''), a = /(\d+(?:\.\d+)?)\s*만(?!\s*(?:칩|GTD|P))/i.exec(s), b = /(\d{1,3}(?:,\d{3})+)(?![\d,])(?!\s*(?:[A-Za-z]|매장|이용권|칩|포인트))/.exec(s); return +t.바이인원 || (a ? Math.round(+a[1] * 1e4) : b ? NUM(b[1]) : 0); };
-  const gtdWon = t => { const m = /(\d[\d,]*)\s*(만)?\s*GTD/i.exec(String(t.보장 || '')); if (!m || /장|P\b|매|AT/.test(String(t.보장))) return 0; const n = NUM(m[1]); return n >= 1e5 ? n : n <= 2e4 ? n * 1e4 : 0; };
+
+  const RW = t => OH.h.raw(t), TK = a => a.length > 0 && a.every(x => (String(x[1]).match(/\d[\d,.]*\s*\S?/g) || []).every(m => /[장매석]$/.test(m)));
+  const feeWon = t => { t = RW(t); const s = String(t.참가비 || ''), a = /(\d+(?:\.\d+)?)\s*만(?!\s*(?:칩|GTD|P))/i.exec(s), b = /(\d{1,3}(?:,\d{3})+)(?![\d,])(?!\s*(?:[A-Za-z]|매장|이용권|칩|포인트))/.exec(s); return +t.바이인원 || (a ? Math.round(+a[1] * 1e4) : b ? NUM(b[1]) : 0); };
+  const gtdWon = t => { t = RW(t); const m = /(\d[\d,]*)\s*(만)?\s*GTD/i.exec(String(t.보장 || '')); if (!m || /장|P\b|매|AT/.test(String(t.보장))) return 0; const n = NUM(m[1]); return n >= 1e5 ? n : n <= 2e4 ? n * 1e4 : 0; };
   const over = t => { const O = window.OH_OVER; return O && O.날 === t.날짜 && (O.판 || []).find(g => g.펍.length === 1 && g.펍[0] === t.펍 && Math.abs(NUM(g.보장) * 1e4 - gtdWon(t)) < 1) || null; };
-  const eng = t => { const x = OH.ON('engine') && OH.BLOCKS.engine.test, id = x && x.map[t.펍]; if (!id) return null; if (!window.EN_PUBS) { load(); return null; } const p = window.EN_PUBS.find(p => p.id === id); return p && p.games.find(g => g.start === t.시작 && NUM(g.name) === NUM(/(\d[\d,]*)\s*GTD/i.exec(t.보장 || t.이름 || '') || '')) ? { g: p.games.find(g => g.start === t.시작), E: x.E } : null; };
+  const eng = t => { t = RW(t); const x = OH.ON('engine') && OH.BLOCKS.engine.test, id = x && x.map[t.펍]; if (!id) return null; if (!window.EN_PUBS) { load(); return null; } const p = window.EN_PUBS.find(p => p.id === id); return p && p.games.find(g => g.start === t.시작 && NUM(g.name) === NUM(/(\d[\d,]*)\s*GTD/i.exec(t.보장 || t.이름 || '') || '')) ? { g: p.games.find(g => g.start === t.시작), E: x.E } : null; };
   function load() { if (need) return; need = 1; const s = document.createElement('script'); s.src = '엔진재료/매장.js'; s.onload = () => { redraw(); if (document.querySelector('.su')) OH.render(); }; document.head.appendChild(s); }
   const own = t => (t.구조 || []).some(x => x && (+x.분 || +x.까지));
   const toMin = (v, a0) => { const r = /(\d{1,2}):(\d\d)/.exec(v || ''); return r && a0 != null ? (+r[1] * 60 + +r[2] - a0 + 1440) % 1440 || null : null; };
@@ -213,14 +215,16 @@
   }
 
 
+  const outX = t => OH.h.noMoney(t) ? extra(t).map(e => { const v = OH.h.cleanText(e[1]).trim(); return v || e[0] ? [e[0], v || '있음', e[2]] : null; }).filter(Boolean) : extra(t);
+
   function text(t) {
-    const p = B.pubById[t.펍], q = pos(t), s = st(t.id), c = count(s), P = plan(t), L = [`[${p.이름}] ${t.이름 || '대회'}`];
+    const p = B.pubById[t.펍], q = pos(t), s = st(t.id), c = count(s), P = plan(t), V = OH.h.shown(t), L = [`[${p.이름}] ${V.이름 || '대회'}`];
     if (ended(t)) L.push('대회가 끝났습니다. 함께해 주셔서 고맙습니다'); else if (q && q.before != null) L.push(`${t.시작} 시작`); else if (q && q.cur) L.push(q.cur.brk ? `휴식 중 · ${mmss(q.left)} 남음` : `${q.lv}레벨 · ${mmss(q.left)} 남음${q.cur.bb ? ` · ${blind(q.cur)}` : ''}`);
     if (c.엔) L.push(`엔트리 ${c.엔} (바인 ${c.바} · 리엔트리 ${c.리})${c.남 != null ? ` · 남은 ${c.남}명` : ''}`);
     const tc = chips(t, c, P); if (tc && c.남) L.push(`평균 스택 ${chip(tc / c.남)}`);
     if (q && q.regAt != null) L.push(q.toReg > 0 ? `레지 마감 ${hm(q.regAt)}${P.regLv ? ` (${P.regLv}레벨까지)` : ''}` : '레지 마감됨');
-    if (t.보장) L.push(t.보장);
-    extra(t).forEach(x => L.push(x.filter(Boolean).join(' ')));
+    if (V.보장) L.push(V.보장);
+    outX(t).forEach(x => L.push(x.filter(Boolean).join(' ')));
     L.push('※ 19세 이상'); return L.join('\n');
   }
 
@@ -231,24 +235,25 @@
   function draw(cv, t, tall, tv) {
     const fee = tv || !tall;
     const w = cv.width = tall ? 1080 : 1600, h = cv.height = tall ? 1350 : 900, x = cv.getContext('2d');
-    const p = B.pubById[t.펍], q = pos(t), s = st(t.id), c = count(s), P = plan(t), tc = chips(t, c, P), EX = extra(t);
+    const hid = !tv && OH.h.noMoney(t), V = tv ? RW(t) : OH.h.shown(t), P0 = plan(t), P = hid && !TK(P0.상) ? Object.assign({}, P0, { 상: [] }) : P0;
+    const p = B.pubById[t.펍], q = pos(t), s = st(t.id), c = count(s), tc = chips(t, c, P), EX = hid ? outX(t) : extra(t);
     const T = (v, X, Yy, z, o) => { o = o || {}; v = String(v); const f = o.b ? 'OHTitle,"Malgun Gothic",sans-serif' : 'OHBold,"Malgun Gothic",sans-serif'; x.textAlign = o.a || 'left'; x.textBaseline = 'middle'; x.fillStyle = o.c || W; let k = z; do { x.font = k + 'px ' + f; } while (o.m && x.measureText(v).width > o.m && (k -= 2) > 14); x.fillText(v, X, Yy); };
     const R = (X, Yy, a, b, c) => { x.fillStyle = c; x.beginPath(); if (x.roundRect) x.roundRect(X, Yy, a, b, 18); else x.rect(X, Yy, a, b); x.fill(); };
     const done = !!s.끝;
     const label = done ? '수고하셨습니다' : q == null ? '' : q.hold ? '시작 전' : q.before != null ? '시작까지' : q.over ? '시간표 끝' : q.none ? '진행 중' : q.cur.brk ? '휴식' : 'LEVEL ' + q.lv;
     const clock = done ? '대회 끝' : q == null || q.hold ? '--:--' : q.before != null ? mmss(q.before) : q.cur ? mmss(q.left) : '';
     const bl = !done && q && q.cur && q.cur.bb ? blind(q.cur) : '', nx = !done && q && q.next && q.next.bb ? `다음 ${blind(q.next)}` : '';
-    const use = cft(t).쓰기, hasPz = use.상 !== false && !!(P.상.length || t.보장);
+    const use = cft(t).쓰기, hasPz = use.상 !== false && !!(P.상.length || V.보장);
     const reg = done ? ['레지', '마감'] : !q || q.regAt == null ? ['레지 마감', t.레지마감 ? String(t.레지마감) : '매장 문의'] : q.toReg > 0 ? ['레지 마감까지', mmss(q.toReg)] : ['레지', '마감'];
     const stat = [['엔트리', c.엔 || '-', Y]]; if (c.남 != null) stat.push(['남은 사람', c.남, W]); if (tc && c.남) stat.push(['평균 스택', chip(tc / c.남), W]); if (tc) stat.push(['전체 칩', chip(tc), W]);
     if (use.남 === false) for (let i = stat.length - 1; i > 0; i--) if (/남은 사람|평균 스택/.test(stat[i][0])) stat.splice(i, 1);
     x.fillStyle = BG; x.fillRect(0, 0, w, h); x.fillStyle = Y; x.fillRect(0, 0, w, tall ? 150 : 110);
-    if (tall) { T(p.이름, 40, 48, 40, { c: '#0C2240', m: 1000 }); T(t.이름 || '대회', 40, 105, 54, { b: 1, c: '#0C2240', m: 1000 }); }
-    else { T(p.이름, 40, 57, 46, { c: '#0C2240', m: 420 }); T(t.이름 || '대회', w / 2, 57, 60, { b: 1, c: '#0C2240', a: 'center', m: 640 }); T([fee && t.참가비 && '참가 ' + feeS(t.참가비), t.보장].filter(Boolean).join(' · '), w - 40, 57, 40, { c: '#0C2240', a: 'right', m: 420 }); }
+    if (tall) { T(p.이름, 40, 48, 40, { c: '#0C2240', m: 1000 }); T(V.이름 || '대회', 40, 105, 54, { b: 1, c: '#0C2240', m: 1000 }); }
+    else { T(p.이름, 40, 57, 46, { c: '#0C2240', m: 420 }); T(V.이름 || '대회', w / 2, 57, 60, { b: 1, c: '#0C2240', a: 'center', m: 640 }); T([fee && V.참가비 && '참가 ' + feeS(V.참가비), V.보장].filter(Boolean).join(' · '), w - 40, 57, 40, { c: '#0C2240', a: 'right', m: 420 }); }
     const fit = (vs, z, m) => { for (; z > 15; z -= 1) { x.font = z + 'px OHBold,"Malgun Gothic",sans-serif'; if (vs.every(v => x.measureText(v).width <= m)) break; } return z; };
     const prize = (X, Yy, a, b, max) => {
       R(X, Yy, a, b, CD); T('프라이즈 풀', X + 26, Yy + 42, 34, { c: Y, m: a - 52 }); const rs = tie(P.상), y0 = Yy + 76, H = b - 90;
-      if (!rs.length) { T(t.보장, X + 26, Yy + 110, 44, { m: a - 52 }); return; }
+      if (!rs.length) { T(V.보장, X + 26, Yy + 110, 44, { m: a - 52 }); return; }
       const line = (g, cx, cw, yy, hh, z, zk, gold) => g.forEach((r, i) => { const Y0 = yy + hh * (i + .5); T(r[0], cx, Y0, zk, { c: gold(i) ? Y : G, m: cw * .42 }); T(r[1], cx + cw, Y0, z, { a: 'right', m: cw * .6 }); });
       const vs = g => g.map(r => r[1]), ks = g => g.map(r => r[0]), cw = a - 52;
       if (rs.length <= max) { const hh = Math.min(62, H / rs.length); line(rs, X + 26, cw, y0, hh, fit(vs(rs), Math.min(38, hh * .68), cw * .6), fit(ks(rs), Math.min(34, hh * .62), cw * .38), i => i < 3); return; }
@@ -262,7 +267,7 @@
       const up = hasPz ? 0 : 160, sh0 = hasPz ? 190 : 230;
       cen(30, 180, 1020, 430 + up, hasPz ? 1 : 1.3);
       const n = Math.max(stat.length, 1), sw = (1020 - (n - 1) * 16) / n; stat.forEach((r, i) => { const X = 30 + i * (sw + 16), Ys = 630 + up; R(X, Ys, sw, sh0, CD); T(r[0], X + sw / 2, Ys + 42, 32, { c: G, a: 'center', m: sw - 20 }); T(r[1], X + sw / 2, Ys + (hasPz ? 112 : 130), hasPz ? 84 : 112, { c: r[2], a: 'center', m: sw - 24 }); if (!i) T(`바인 ${c.바} · 리 ${c.리}`, X + sw / 2, Ys + sh0 - 22, 26, { c: G, a: 'center', m: sw - 16 }); });
-      const rows = [[reg[0], reg[1], Y], fee && t.참가비 && ['참가', feeS(t.참가비), W], t.보장 && ['GTD', t.보장, W], P.칩 && ['시작 칩', won(P.칩), W]].filter(Boolean).concat(EX.map(e => [e[0], e[1] + (e[2] ? ' · ' + e[2] : ''), W])).slice(0, hasPz ? 7 : 8);
+      const rows = [[reg[0], reg[1], Y], fee && V.참가비 && ['참가', feeS(V.참가비), W], V.보장 && [hid ? '걸린 것' : 'GTD', V.보장, W], P.칩 && ['시작 칩', won(P.칩), W]].filter(Boolean).concat(EX.map(e => [e[0], e[1] + (e[2] ? ' · ' + e[2] : ''), W])).slice(0, hasPz ? 7 : 8);
       if (hasPz) {
         prize(30, 840, 502, 440, 9); R(548, 840, 502, 440, CD);
         const z = Math.min(98, 400 / rows.length), big = z > 80;
@@ -318,7 +323,7 @@
     const ts = toursOf(pid), t = pick(pid), nm = names(ts), old = Object.keys(all).some(id => all[id] && all[id].제 && all[id].제.p === pid && all[id].제.d !== OH.TODAY);
     const lg = OH.ON('login') && OH.BLOCKS.login, off = !t && lg && lg.resting && lg.resting(pid);
     if (!t) return `<div class="box"><b class="dk-t">${off ? '오늘은 쉬는 날로 해 두셨습니다' : '오늘 잡힌 대회가 없습니다'}</b>${off ? (can('post') ? '<p>문을 여시면 쉼을 풀어 주세요. 치워 둔 오늘 대회가 다시 나옵니다.</p><button class="main" data-b="login.unrest">오늘 쉼 풀기</button>' : '<p>문을 여시면 사장님이 쉼을 풀어 주셔야 합니다.</p>') : can('post') ? `<p>‘대회 입력’에서 오늘 대회를 하나 넣으면, 시작 시각에 이 화면이 저절로 켜집니다.</p>${btn('tour', '대회 입력으로', 'main')}` : '<p>사장님이 오늘 대회를 넣으시면 이 화면에 바인 단추가 나옵니다.</p>'} ${btn('sheet', '같이 쓰는 사람', '', 'data-v="who"')}${old ? ' ' + btn('sheet', '지난 기록', '', 'data-v="past"') : ''}</div>`;
-    const tw = twin(pid, t); if (tw) { const n2 = names(tw); return `<div class="box"><b class="dk-t">${esc(t.시작)}에 대회가 ${tw.length}개 있습니다</b><p>어느 대회 바인을 받으시나요? 한 번만 고르시면 됩니다.</p><div class="dk-two">${tw.map((x, i) => btn('sel', esc(n2[i]) + (x.참가비 ? `<small>${esc(feeS(x.참가비))}</small>` : ''), 'main dk-big', `data-id="${esc(x.id)}"`)).join('')}</div></div>`; }
+    const tw = twin(pid, t); if (tw) { const n2 = names(tw); return `<div class="box"><b class="dk-t">${esc(t.시작)}에 대회가 ${tw.length}개 있습니다</b><p>어느 대회 바인을 받으시나요? 한 번만 고르시면 됩니다.</p><div class="dk-two">${tw.map((x, i) => btn('sel', esc(n2[i]) + (RW(x).참가비 ? `<small>${esc(feeS(RW(x).참가비))}</small>` : ''), 'main dk-big', `data-id="${esc(x.id)}"`)).join('')}</div></div>`; }
     lastDue = sig(pid, t); const auto = OH.pipe('deskOn', false, pid), s = st(t.id), c = count(s), P = plan(t), k = cft(t), md_ = k.방식, f = face(t), D = auto ? [] : dues(t), q = pos(t), tc = chips(t, c, P), mo = can('money') && c.엔 ? money(t, c, P) : null, shut = q && q.toReg != null && q.toReg <= 0;
     const early = [k.얼리칩.on && inWin(t, k.얼리칩.lv) && '얼리칩', k.얼리할인.on && inWin(t, k.얼리할인.lv) && '얼리 할인'].filter(Boolean).join(' · ');
     const regDone = x => { const r = pos(x); return !!(r && r.toReg != null && r.toReg <= 0); };
@@ -335,7 +340,7 @@
       ${can('post') ? `<div class="box ${D.length ? 'dk-due' : ''}"><b class="dk-t">${D.length ? `지금 올릴 때입니다 · ${D[0].name}` : auto ? '때가 되면 저절로 올라갑니다' : '우리 방에 올리기'}</b><p>${auto ? OH.pipe('deskLast', '', pid) : `그림과 글은 이미 만들어져 있습니다. 누르고 ${k.방 ? `‘${esc(k.방)}’ 방` : '우리 매장 방'}만 고르시면 됩니다.`}</p>
         ${btn('share', auto ? '지금 한 번 더 올리기' : '우리 방에 올리기', auto ? 'dk-big' : 'main dk-big')}<div class="row dk-2">${btn('sheet', '그림 먼저 보기', '', 'data-v="pic"')}${btn('tv', '매장 TV에 띄우기')}</div>${said ? `<p class="dk-ok" role="status">${esc(said)}</p>` : ''}</div>` : `<div class="row dk-2">${btn('tv', '매장 TV에 띄우기')}</div>`}
       ${can('money') && c.엔 ? `<div class="box ${ended(t) && !s.끝 ? 'dk-due' : ''}">${s.끝 ? btn('sheet', '오늘 장부 보기', 'main dk-big', 'data-v="book"') : btn('close', '대회 끝내기 · 오늘 장부', ended(t) ? 'main dk-big' : 'dk-big')}</div>` : ''}
-      ${mo ? `<div class="box"><b class="dk-t">사장님만 보입니다</b><div class="dk-sum"><span>참가비 합계 <b>${won(mo.w)}원</b></span>${mo.모 != null ? `<span>${mo.모 ? `${esc(t.보장)}까지 <b>${won(mo.모)}원</b> 모자람${shut ? '' : ` (${won(mo.한)}원씩 ${mo.더}명)`}` : `<b>${esc(t.보장)} 채움</b>`}</span>` : ''}</div><p class="note">${mo.셈}. 금액이 다르면 고급에서 고쳐 주세요.</p></div>` : ''}
+      ${mo ? `<div class="box"><b class="dk-t">사장님만 보입니다</b><div class="dk-sum"><span>참가비 합계 <b>${won(mo.w)}원</b></span>${mo.모 != null ? `<span>${mo.모 ? `${esc(RW(t).보장)}까지 <b>${won(mo.모)}원</b> 모자람${shut ? '' : ` (${won(mo.한)}원씩 ${mo.더}명)`}` : `<b>${esc(RW(t).보장)} 채움</b>`}</span>` : ''}</div><p class="note">${mo.셈}. 금액이 다르면 고급에서 고쳐 주세요.</p></div>` : ''}
       <div class="row dk-3">${q && md_ !== 'auto' ? btn('sheet', '시계와 레지 시간', '', 'data-v="clock"') : ''}${btn('sheet', '저절로 되는 것', '', 'data-v="auto"')}${can('adv') ? btn('sheet', '고급', '', 'data-v="adv"') : ''}${btn('sheet', '같이 쓰는 사람', '', 'data-v="who"')}${old ? btn('sheet', '지난 기록', '', 'data-v="past"') : ''}</div><button class="dk-out2" data-b="quick.tab" data-id="today">손님 화면으로 나가기</button>`;
   }
   const MODE = { auto: '자동', semi: '반자동', hand: '손으로' };
@@ -551,7 +556,7 @@
     onTourEdit(from, to) {
       if (from && to) copyUse(from, to);
       if (!from || !to || from.id === to.id) return; const s = all[from.id], n = all[to.id]; if (n && n.ev && n.ev.length) return;
-      all[to.id] = Object.assign({ ev: [], adj: 0, pause: null, posted: {} }, s, { 원: JSON.parse(JSON.stringify(from)) }); if (sel[from.펍] === from.id) hold(from.펍, to.id); save(to.id);
+      all[to.id] = Object.assign({ ev: [], adj: 0, pause: null, posted: {} }, s, { 원: JSON.parse(JSON.stringify(RW(from))) }); if (sel[from.펍] === from.id) hold(from.펍, to.id); save(to.id);
     },
     onTourDel() {},
     can, say: v => { said = v; redraw(); }, redraw, pack, take, pickNow: () => { const p = pidNow(); return p ? pick(p) : null; }, png: t => draw(document.createElement('canvas'), t, true).toDataURL('image/png'),

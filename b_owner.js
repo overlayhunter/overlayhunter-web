@@ -17,15 +17,15 @@
 
   function ownLines(t) {
     if (t.출처 !== '사장님 입력') return [];
-    const add = [+t.애드온원 > 0 && won(t.애드온원) + '원', +t.애드온칩 > 0 && '칩 ' + num(t.애드온칩)].filter(Boolean).join(' · ');
+    const add = [+t.애드온원 > 0 && !OH.h.noMoney(t) && won(t.애드온원) + '원', +t.애드온칩 > 0 && '칩 ' + num(t.애드온칩)].filter(Boolean).join(' · ');
     const early = +t.얼리칩 > 0 ? '+' + num(t.얼리칩) + (+t.얼리레벨 > 0 ? ` (${+t.얼리레벨}레벨까지)` : '') : '';
     const re = String(t.리바인 ?? '') === '' ? '' : +t.리바인 > 0 ? +t.리바인 + '번까지' : '없음';
     return [['얼리칩', early], ['애드온', add], ['리바인', re], ['블라인드', structText(t)], ['휴식', +t.휴식n && +t.휴식분 ? `${+t.휴식n}레벨마다 ${+t.휴식분}분` : ''],
-      ['기준 엔트리', +t.기준엔트리 ? +t.기준엔트리 + '명' : ''], ['안내', String(t.기타 || '').trim()]].filter(x => x[1]);
+      ['기준 엔트리', +t.기준엔트리 ? +t.기준엔트리 + '명' : ''], ['안내', (x => OH.h.noMoney(t) ? OH.h.cleanText(x) : x)(String(t.기타 || '').trim())]].filter(x => x[1]);
   }
   const ownHtml = t => ownLines(t).map(([k, v]) => `<p class="ow-x">${k} ${esc(v)}</p>`).join('');
   const ownDetail = p => B.all().filter(t => t.펍 === p.id && t.날짜 >= OH.TODAY && t.날짜 <= addDay(OH.TODAY, 6) && ownLines(t).length).sort((a, b) => a.날짜.localeCompare(b.날짜) || OH.h.byTime(a, b))
-    .map(t => `<div class="box"><b>${md(t.날짜)} ${esc(t.시작 || '')} ${esc(t.이름 || '대회')}</b><div class="sub">매장이 적은 안내</div>${ownHtml(t)}</div>`).join('');
+    .map(t => `<div class="box"><b>${md(t.날짜)} ${esc(t.시작 || '')} ${esc(OH.h.shown(t).이름 || '대회')}</b><div class="sub">매장이 적은 안내</div>${ownHtml(t)}</div>`).join('');
 
   const regTxt = s => OH.h.lvText(s).replace(/(\d+레벨)\s*마감/g, '$1까지');
   const dow = s => /^\d{4}-\d\d-\d\d$/.test(s || '') ? DOW[dOf(s).getDay()] + '요일' : '';
@@ -33,7 +33,8 @@
 
 
   const ORIG = OH.D.대회.slice(), OFF = OH.D.휴무.slice();
-  const keyOf = t => [t.펍, t.날짜, t.시작 || '', t.이름 || ''].join('|');
+  const RW = t => OH.h.raw(t);
+  const keyOf = t => [t.펍, t.날짜, t.시작 || '', RW(t).이름 || ''].join('|');
   const norm = s => String(s || '').replace(/\s/g, '').toLowerCase();
   const cancels = () => OH.store.arr('바탕_취소'), rests = () => OH.store.arr('바탕_쉼');
   const owns = () => B.all().filter(t => t.출처 === '사장님 입력');
@@ -41,8 +42,8 @@
   const can = w => { const d = OH.ON('desk') && OH.BLOCKS.desk; return !d || !d.can || d.can(w); };
   const restOn = (pid, day) => rests().find(r => r.펍 === pid && r.날짜 === day);
 
-  const covers = (o, t) => o.펍 === t.펍 && ((o.대신 || []).includes(keyOf(t)) || (o.날짜 === t.날짜 && norm(o.이름) === norm(t.이름)
-    && (o.시작 === t.시작 || ORIG.filter(x => x.펍 === t.펍 && x.날짜 === t.날짜 && norm(x.이름) === norm(t.이름)).length === 1)));
+  const covers = (o, t) => o.펍 === t.펍 && ((o.대신 || []).includes(keyOf(t)) || (o.날짜 === t.날짜 && norm(o.이름) === norm(RW(t).이름)
+    && (o.시작 === t.시작 || ORIG.filter(x => x.펍 === t.펍 && x.날짜 === t.날짜 && norm(RW(x).이름) === norm(RW(t).이름)).length === 1)));
   function apply() {
     const own = owns(), rs = rests(), gone = new Set();
     cancels().forEach(c => { gone.add(c.k); (c.대신 || []).forEach(k => gone.add(k)); });
@@ -50,7 +51,7 @@
     OH.D.휴무 = OFF.concat(rs.map(r => ({ 펍: r.펍, 종류: '임시', 날짜: r.날짜 })));
   }
   const addCancel = rec => OH.store.set('바탕_취소', cancels().filter(c => c.k !== rec.k).concat([rec]));
-  const cancelRec = t => ({ k: keyOf(t), 펍: t.펍, 날짜: t.날짜, 시작: t.시작 || '', 이름: t.이름 || '' });
+  const cancelRec = t => ({ k: keyOf(t), 펍: t.펍, 날짜: t.날짜, 시작: t.시작 || '', 이름: RW(t).이름 || '' });
   function unrest(pid, day) {
     const r = restOn(pid, day); if (!r) return false;
     (r.own || []).forEach(t => B.saveTour(t));
@@ -59,7 +60,7 @@
   }
 
   const goneToday = pid => cancels().filter(c => !c.지움 && c.날짜 === OH.TODAY && (!pid || c.펍 === pid) && B.pubById[c.펍] && !restOn(c.펍, c.날짜));
-  const goneHtml = (pid, withPub) => goneToday(pid).map(c => `<div class="st cx-line"><span class="tag off">오늘 취소됨</span> ${withPub ? esc(B.pubById[c.펍].이름) + ' · ' : ''}${esc(c.시작)} ${esc(c.이름)}</div>`).join('');
+  const goneHtml = (pid, withPub) => goneToday(pid).map(c => `<div class="st cx-line"><span class="tag off">오늘 취소됨</span> ${withPub ? esc(B.pubById[c.펍].이름) + ' · ' : ''}${esc(c.시작)} ${esc(OH.h.cleanName(c.이름))}</div>`).join('');
 
 
   function money(v) {
@@ -116,6 +117,7 @@
     return a.slice(i + (a.length === b.length ? 1 : 0)) === b.slice(i + 1);
   };
   function sameTour(a, b) {
+    a = RW(a); b = RW(b);
     const x = nameKey(a.이름), y = nameKey(b.이름);
     if (!x || !y) return false;
     if (x === y) return true;
@@ -261,7 +263,7 @@
     else if (a === 'new') { draft = blank(); msg = null; }
     else if (a === 'cancel') { draft = null; msg = null; }
     else if (a === 'edit' || a === 'copy' || a === 'again') {
-      const t = B.tourById(d.id) || ORIG.find(x => x.id === d.id); if (!t) return;
+      const t = RW(B.tourById(d.id) || ORIG.find(x => x.id === d.id)); if (!t) return;
       sub = 'tour';
       draft = Object.assign(blank(), JSON.parse(JSON.stringify(t)));
       if (!Array.isArray(draft.구조) || !draft.구조.length) draft.구조 = blank().구조;
@@ -360,7 +362,7 @@
 
   function nextDay(id) {
     if (!me || !can('post')) return '대회를 만들 권한이 없는 폰입니다.';
-    const t = B.tourById(id) || ORIG.find(x => x.id === id); if (!t) return '대회를 찾지 못했습니다.';
+    const t = RW(B.tourById(id) || ORIG.find(x => x.id === id)); if (!t) return '대회를 찾지 못했습니다.';
     const day = addDay(t.날짜, 1), label = `${md(day)} ${t.시작 || ''}`;
     if (restOn(me, day)) return `${md(day)}은 쉬는 날로 되어 있어 만들지 않았습니다.`;
     if (B.all().some(x => x.펍 === me && x.날짜 === day && sameTour(x, t))) return `${label} 대회가 이미 있습니다.`;

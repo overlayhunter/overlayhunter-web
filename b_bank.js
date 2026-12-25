@@ -311,13 +311,13 @@
   const earlyOver = () => !!f.얼리받음 && !tk(f) && num(f.얼리) > num(f.바이인);
 
   const needFee = () => !!f.참가비필요 && !tk(f) && !num(f.바이인) && !f.바이인적음;
-  const nofee = () => f && f.참가비글 ? '이용권·포인트로 내는 곳입니다. 실제로 쓴 돈을 원으로 적어 주세요' : '참가비가 포스터에 없습니다. 실제로 쓴 돈을 원으로 적어 주세요';
+  const nofee = () => f && f.참가비글 ? '이용권·포인트로 내는 곳입니다. 실제로 쓴 돈을 원으로 적어 주세요' : (OH.h.shopMoney() ? '참가비가 포스터에 없습니다. ' : '') + '실제로 쓴 돈을 원으로 적어 주세요';
   const goField = key => setTimeout(() => { const e = document.querySelector(`#list [data-f="${key}"]`); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } }, 0);
   const yday = () => OH.h.addDay(OH.TODAY, -1), morning = () => { const h = new Date().getHours(); return h >= 6 && h < 12; };
   const picks = () => !isDay(f.날짜) ? [] : B.toursOf(null, f.날짜).concat(isNew() && f.날짜 === OH.TODAY && morning() ? B.toursOf(null, yday()) : []).sort(OH.h.byTime);
   const favs = () => { const a = OH.store.get('즐겨찾기', []); return Array.isArray(a) ? a : []; };
   const options = all => { const fv = favs(), now = all.filter(t => t.날짜 === f.날짜 || t.id === f.고른), ts = now.filter(t => !fv.includes(t.펍)); return '<option value="">직접 적기</option>' + [['★ 즐겨찾기', now.filter(t => fv.includes(t.펍))], ['본 대회', ts.filter(t => !isSat(t))], ['새틀라이트 (참가권 따는 대회)', ts.filter(isSat)], ['어제 대회', all.filter(t => !now.includes(t))]].map(([l, a]) => a.length ? `<optgroup label="${l}">${opt(a)}</optgroup>` : '').join(''); };
-  const opt = ts => ts.map(t => `<option value="${esc(t.id)}"${f && f.고른 === t.id ? ' selected' : ''}>${esc([t.시작, (B.pubById[t.펍] || {}).이름, t.이름].filter(Boolean).join(' '))}</option>`).join('');
+  const opt = ts => ts.map(t => `<option value="${esc(t.id)}"${f && f.고른 === t.id ? ' selected' : ''}>${esc([t.시작, (B.pubById[t.펍] || {}).이름, OH.h.shown(t).이름].filter(Boolean).join(' '))}</option>`).join('');
   const isNew = () => !f.id && !f.끝냄, hideIf = x => x ? ' style="display:none"' : '';
   function byDate() {
     const ts = picks(), box = document.getElementById('bk_pick');
@@ -334,7 +334,7 @@
       <div class="chips">${['대회', '새틀'].map(x => `<button data-b="bank.kind" data-v="${x}" class="${f.종류 === x ? 'on' : ''}" aria-pressed="${f.종류 === x}">${x === '새틀' ? '새틀라이트' : '본 대회'}</button>`).join('')}</div>
       <div class="note" style="margin:-4px 0 10px">${f.종류 === '새틀' ? '새틀라이트 = 큰 대회 <b>참가권을 따려고</b> 치는 대회입니다.' : '본 대회 = <b>상금을 놓고</b> 치는 대회입니다. 참가권을 따는 대회면 새틀라이트를 눌러 주세요.'}</div>
       <div class="form" data-form="bank"><div class="wide bk-day"><label>날짜<input type="date" data-f="날짜" min="2000-01-01" max="2099-12-31" value="${esc(f.날짜)}"></label><button type="button" data-b="bank.yday" class="${f.날짜 === yday() ? 'on' : ''}" aria-pressed="${f.날짜 === yday()}">어제 ${md(yday())}</button></div>
-        <label class="wide" id="bk_pick"${hideIf(!ts.length)}>이날 대회에서 고르기 <span class="sub">펍·이름·참가비가 저절로 들어갑니다</span><select data-f="고르기">${options(ts)}</select></label>
+        <label class="wide" id="bk_pick"${hideIf(!ts.length)}>이날 대회에서 고르기 <span class="sub">${OH.h.shopMoney() ? '펍·이름·참가비가' : '펍·이름이'} 저절로 들어갑니다</span><select data-f="고르기">${options(ts)}</select></label>
         <label>펍·장소<input data-f="장소" maxlength="40" list="bk_places" value="${esc(f.장소)}"></label><datalist id="bk_places">${places.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
         <label>대회 이름<input data-f="이름" maxlength="60" value="${esc(f.이름)}"></label>
         <div class="wide"><div class="sub" style="margin-bottom:6px">무엇으로 참가했나요?${f.참가비글 ? ` · 적힌 참가비: <b>${esc(OH.h.feeText ? OH.h.feeText(f.참가비글) : f.참가비글)}</b>` : ''}</div><div class="chips" style="margin:0">${[['티켓', '🎫 참가권·티켓'], ['돈', '💵 돈']].map(([x, l]) => `<button type="button" data-b="bank.how" data-v="${x}" class="${(tk(f) ? '티켓' : '돈') === x ? 'on' : ''}" aria-pressed="${(tk(f) ? '티켓' : '돈') === x}">${l}</button>`).join('')}<button type="button" data-b="bank.early" class="${f.얼리받음 ? 'on' : ''}" aria-pressed="${!!f.얼리받음}">${f.얼리받음 ? '✔ ' : ''}얼리 할인 받음</button></div></div>
@@ -492,8 +492,9 @@
   }
 
   const manT = n => n % 1e4 === 0 ? n / 1e4 + '만' : won(n);
-  const lv1 = (r, what) => { const t = B.tourById(r.고른 || r.대회id), x = num((t && t.조건 || {}).첫값1 * 1e4); if (t && /1\s*(?:LV|레벨)[^,()]{0,8}무료/i.test(String(t.참가비 || '')) && r.바이인) return `1레벨에 들어가 무료였으면 ${what} 0으로 고쳐 주세요.`; return x && x !== r.바이인 ? `1레벨 안에 들어갔으면 ${manT(x)} 원입니다. ${what} ${won(x)}으로 고쳐 주세요.` : ''; };
+  const lv1 = (r, what) => { const t = OH.h.shown(B.tourById(r.고른 || r.대회id)), x = num((t && t.조건 || {}).첫값1 * 1e4); if (t && /1\s*(?:LV|레벨)[^,()]{0,8}무료/i.test(String(t.참가비 || '')) && r.바이인) return `1레벨에 들어가 무료였으면 ${what} 0으로 고쳐 주세요.`; return x && x !== r.바이인 ? `1레벨 안에 들어갔으면 ${manT(x)} 원입니다. ${what} ${won(x)}으로 고쳐 주세요.` : ''; };
   function pickInto(f, t) {
+      if (OH.h.noMoney(t)) t = Object.assign({}, OH.h.shown(t), { 바이인원: 0 });
       f.장소 = String((B.pubById[t.펍] || {}).이름 || '').slice(0, 40); f.이름 = String(t.이름 || '').slice(0, 60);
       const p = fee(t.참가비), cash = num(t.바이인원) || p.돈;
       f.참가비글 = String(t.참가비 || '').slice(0, 60); f.바이인 = cash; f.티켓이름 = p.이름; f.티켓 = p.장; f.방식 = !num(t.바이인원) && p.먼저 === '티켓' ? '티켓' : '돈'; f.얼리받음 = false; f.얼리 = f.얼리장 = 0; f.티켓값 = null; f.참가비필요 = !cash && !p.무료; f.바이인적음 = !cash && !!p.무료; f.리바인글 = p.리글; f.리바인값 = f.방식 === '티켓' ? p.리장 : p.리돈; if (f.못읽음) delete f.못읽음.리바인값;

@@ -23,7 +23,7 @@
       cardExtra(p) {
         if (!up(p)) return '';
         const ts = OH.h.cardTours(p.id, OH.TODAY).slice(1, 3);
-        return ts.map(t => `<div class="sub nx">${OH.h.esc(t.시작 || '시간 미정')} · ${OH.h.esc(t.이름 || '대회')}</div>`).join('');
+        return ts.map(t => `<div class="sub nx">${OH.h.esc(t.시작 || '시간 미정')} · ${OH.h.esc(OH.h.shown(t).이름 || '대회')}</div>`).join('');
       },
       pubListFoot: () => `<div class="note" style="margin-top:14px"><b>제휴</b> = 오사방 제휴 매장이라 카드를 크게 보여 드립니다.</div><div style="margin-top:8px"><button class="sm" data-b="boost.rule">보이는 순서 기준 ${open ? '닫기' : '보기'}</button>
         ${open ? `<div class="box"><b>제휴 펍을 먼저 보여 드리는 규칙</b>${RULE.map((r, i) => `<div class="sub" style="margin-top:6px">${i + 1}. ${r}</div>`).join('')}</div>` : ''}</div>`,

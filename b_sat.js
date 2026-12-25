@@ -24,7 +24,7 @@
 
   const asTour = x => x && typeof x === 'object' ? x : { 이름: x };
   function match(x) {
-    const t = asTour(x), n = String(t.이름 || '');
+    const t = OH.h.raw(asTour(x)), n = String(t.이름 || '');
     if (t.새틀) return SERIES.find(s => s.id === t.새틀) || null;
     if (!SAT || !SAT.test(n)) return null;
     const hit = SERIES.filter(s => s.re.test(n));
@@ -32,7 +32,7 @@
   }
 
   function isMain(x, s) {
-    const t = asTour(x), n = String(t.이름 || '');
+    const t = OH.h.raw(asTour(x)), n = String(t.이름 || '');
     return !t.새틀 && !!MAIN && MAIN.test(n) && !(SAT && SAT.test(n)) && s.re.test(n) && SERIES.filter(x => x.re.test(n)).length === 1;
   }
   const ORD = () => Array.isArray(OH.D.지역단추) ? OH.D.지역단추 : [];
@@ -106,7 +106,7 @@
         ${onl(x)}
         ${hall(host(x))}${x.pubs.length ? '<h2 style="margin-top:12px">이 대회 새틀 여는 펍</h2>' : x.run.length ? '' : `<div class="note" style="margin-top:12px">${inHall(host(x)).length ? '펍에서 여는 새틀은 아직 올라오지 않았습니다' : '아직 올라온 새틀이 없습니다'}</div>`}
         ${OH.h.more(x.pubs, 'sat' + x.s.id, g => `<div class="sat-pub"><div class="row" style="justify-content:space-between"><b>${pubA(g.p)}</b>${g.p.등급 === '가맹' ? '<span class="tag ga">제휴</span>' : ''}</div>
-          ${g.ts.map(t => `<div class="sub${go(t) ? '' : ' sat-x'}">${day(t.날짜)} ${esc(t.시작 || '시간 미정')}${OH.h.closeTag(t)} · ${esc(t.이름)}<div class="sat-ln">낼 것 <b>${esc(OH.h.feeOf(t) || '포스터에 표기 없음')}</b> → 걸린 것 <b>${esc(t.보장 ? OH.h.gtdText(t) : '포스터에 표기 없음')}</b></div>${OH.h.endText(t, true) ? esc(OH.h.endText(t, true)) : ''}</div>`).join('')}</div>`)}</div>`;
+          ${g.ts.map(t => `<div class="sub${go(t) ? '' : ' sat-x'}">${day(t.날짜)} ${esc(t.시작 || '시간 미정')}${OH.h.closeTag(t)} · ${esc(t.이름)}${((f, g) => !OH.h.noMoney(t) ? `<div class="sat-ln">낼 것 <b>${esc(f || '포스터에 표기 없음')}</b> → 걸린 것 <b>${esc(g || '포스터에 표기 없음')}</b></div>` : f || g ? `<div class="sat-ln">${[f && `낼 것 <b>${esc(f)}</b>`, g && `걸린 것 <b>${esc(g)}</b>`].filter(Boolean).join(' → ')}</div>` : '')(OH.h.feeOf(t), OH.h.gtdText(t))}${OH.h.endText(t, true) ? esc(OH.h.endText(t, true)) : ''}</div>`).join('')}</div>`)}</div>`;
     return `<h1>대회사 새틀 · 따면 가는 대회</h1>
       <div class="note" style="margin:0 0 8px">새틀 = 큰 대회 참가권이 걸린 작은 대회. 어느 새틀을 따면 어느 대회에 가는지 대회사별로 모았습니다. 오늘부터 올라온 것만.</div>
       ${rest.length ? `<div class="box sat-box">${chosenHtml(rest)}</div>` : ''}

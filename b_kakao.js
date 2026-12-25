@@ -9,6 +9,7 @@
 
   const struct = t => (t.구조 || []).filter(r => +r.부터 && +r.까지 && +r.분).map(r => `${r.부터}~${r.까지}레벨 ${r.분}분`).join(' · ');
   function make(t, p) {
+    t = OH.h.shown(t);
     const L = [];
     L.push(`[${p.이름}] ${md(t.날짜)}(${DOW[dOf(t.날짜).getDay()]}) ${t.이름 || '대회'}`);
     const time = [t.시작 && '시작 ' + t.시작, t.레지마감 && '레지 마감 ' + OH.h.lvText(t.레지마감).replace(/(\d+레벨)\s*마감/g, '$1까지')].filter(Boolean).join(' · ');

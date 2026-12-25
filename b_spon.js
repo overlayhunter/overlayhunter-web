@@ -51,11 +51,11 @@
     const hosts = (OH.D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= OH.TODAY && o.host(h)), sid = hosts.map(h => h.큰대회).filter(Boolean);
     const mine = hosts.flatMap(h => (h.일정 || []).filter(r => r && r.이름).map(r => ({ 날짜: r.날짜, 시작: r.시작, 이름: r.이름, 보장: r.보장, 본대회: r.본대회, 펍: r.펍, 시차분: h.시차분 || 0, 해외: !!h.시차분 || h.지역 === '해외', 곳: h.이름, 대회: h.큰대회 })));
     const key = r => [r.날짜, r.시작, r.펍].join(), have = new Set(mine.filter(r => r.펍).map(key));
-    const pub = OH.base.all().filter(t => t.날짜 >= OH.TODAY && OH.base.pubById[t.펍] && (o.hit(t.이름) || (t.새틀 && (sid.includes(t.새틀) || (s => !!s && o.hit(s.이름))(match(t))))) && !have.has(key(t)));
+    const pub = OH.base.all().filter(t => t.날짜 >= OH.TODAY && OH.base.pubById[t.펍] && (o.hit(H.raw(t).이름) || (t.새틀 && (sid.includes(t.새틀) || (s => !!s && o.hit(s.이름))(match(t))))) && !have.has(key(t)));
     const ok = pub.filter(proof), cut = pub.filter(left).length > ok.filter(left).length;
     return { hosts, cut, rows: mine.concat(ok).filter(left).sort(byAt) };
   }
-  const isSat = r => !!r.새틀 || SATW.test(r.이름 || '') || !!match(r);
+  const isSat = r => !!r.새틀 || SATW.test(H.raw(r).이름 || '') || !!match(r);
 
   const r1N = o => { const s = o.who === '러너1' ? satBlock() : null, x = s && s.test.links().find(x => x.s.id === 'r1'); return x ? x.sats.filter(H.canGo).length : 0; };
   const shown = who => who === '러너1' ? '러너원' : who;

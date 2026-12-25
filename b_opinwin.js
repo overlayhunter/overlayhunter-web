@@ -86,7 +86,7 @@
       <p class="op-msg" role="alert" hidden></p>
       <p class="op-with">같이 가는 것: ${esc(withText())}<br>홈페이지를 고치는 데만 씁니다. 홈페이지 저장 칸의 글은 60일 뒤 지워지고, 운영자 컴퓨터에 받아 둔 사본은 남습니다.</p></div>`;
   }
-  const hint = () => kind === 'wrong' ? '예: 참가비가 달라요' : kind === 'broken' ? '예: 길찾기가 안 눌려요' : kind === 'hard' ? '예: 글씨가 작아요' : kind === 'wish' ? '예: 참가비 순으로 보고 싶어요' : '한 줄만 적어 주세요';
+  const hint = () => kind === 'wrong' ? OH.h.shopMoney() ? '예: 참가비가 달라요' : '예: 시작 시각이 달라요' : kind === 'broken' ? '예: 길찾기가 안 눌려요' : kind === 'hard' ? '예: 글씨가 작아요' : kind === 'wish' ? OH.h.shopMoney() ? '예: 참가비 순으로 보고 싶어요' : '예: 가까운 순으로 보고 싶어요' : '한 줄만 적어 주세요';
   const msg = t => { const m = win.querySelector('.op-msg'); if (m) { m.textContent = t; m.hidden = !t; } };
 
   const app = () => d.getElementById('app');

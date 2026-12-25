@@ -166,7 +166,7 @@ with sync_playwright() as p:
         seen = lambda: p2.evaluate(f"()=>({A}.cnt().top||{{}}).보임||0")
         p2.hover('#ad_top .ad-run'); tick(); a0 = cur(); p2.mouse.move(600, 600); tick(); a1 = cur()
         ok(a0 == 0 and a1 == 1, f'진짜 마우스: 올려 두면 안 넘어감({a0}) · 치우면 넘어감({a1})')
-        p2.click('#ad_top .ad-slide >> nth=1'); p2.mouse.move(600, 600); tick(); a2 = cur()
+        p2.click('#ad_top .ad-slide >> nth=1'); p2.locator(B('ad.close')).first.click() if p2.locator(B('ad.close')).count() else None; p2.mouse.move(600, 600); tick(); a2 = cur()
         ok(a2 == 2, f'광고 칸을 누른 뒤에도 띠가 멈춰 있지 않음(다음 칸 {a2})')
         p2.click(B('ad.pause')); tick(); a3 = cur(); lab = p2.inner_text('.ad-no'); p2.click(B('ad.pause')); p2.mouse.move(600, 600); tick(); a4 = cur()
         ok(a3 == 2 and lab.startswith('▶') and a4 == 3, f'멈춤 단추: 누르면 안 넘어감({a3} · {lab}) · 다시 누르면 넘어감({a4})')
@@ -387,7 +387,7 @@ with sync_playwright() as p:
           o.text=OH.BLOCKS.kakao.test.make(t,OH.base.pubById[t.펍]); o.name=t.이름; return o}''')
         ok(r and r['today'] and r['cal'] and r['pub'], '사장님이 한 번 넣은 대회가 오늘·달력·펍 한 장에 저절로 나옴'); ok(r and r['live'], "   … '시작'을 누르면 회원 현황판에도 나옴")
         tx = r['text']
-        ok(all(x in tx for x in [f"[건대 러너펍] {int(D0[5:7])}/{int(D0[8:])}({'월화수목금토일'[__import__('datetime').date.fromisoformat(D0).weekday()]}) 수요 딥스택 토너먼트", '시작 19:00', '레지 마감 21:30', '300만 GTD', '시작 칩 30,000', '기준 엔트리 30명', '리바인 2회', '아차산로30길 18', '19세 이상']) and '5만 원' not in tx, '카톡 글: 참가비는 빼고 넣은 값(시간·보장·칩·구조·기타·주소)이 빠짐없이 들어감')
+        ok(all(x in tx for x in [f"[건대 러너펍] {int(D0[5:7])}/{int(D0[8:])}({'월화수목금토일'[__import__('datetime').date.fromisoformat(D0).weekday()]}) 수요 딥스택 토너먼트", '시작 19:00', '레지 마감 21:30', '시작 칩 30,000', '기준 엔트리 30명', '리바인 2회', '아차산로30길 18', '19세 이상']) and '5만 원' not in tx and '300만' not in tx, '카톡 글: 매장 금액(참가비·보장)은 빼고 넣은 값(시간·칩·구조·기타·주소)이 빠짐없이 들어감')
         ok('undefined' not in tx and 'null' not in tx and 'NaN' not in tx, '카톡 글: 빈 값이 글자로 새지 않음')
         r2 = pg.evaluate("()=>OH.BLOCKS.kakao.test.make({날짜:'2026-12-24',이름:'목요 토너'},OH.base.pubById['x32'])")
         ok(r2.split('\n') == ['[노원 하이잭] 12/24(목) 목요 토너', '※ 19세 이상'], '카톡 글: 값이 없는 줄은 지어내지 않고 뺌')
