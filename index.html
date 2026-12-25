@@ -211,8 +211,8 @@ canvas.pv{display:block;width:100%;max-width:340px;height:auto;border-radius:12p
 <script>
 
 addEventListener('error', e => {
-  const s = e.target; if (!s || s.tagName !== 'SCRIPT' || s.dataset.need || !/\/(?:b|data|map)_[^/?]+\.js$/.test(decodeURI(s.src))) return;
-  const n = document.createElement('script'); n.src = s.src + '?again';
+  const s = e.target; if (!s || s.tagName !== 'SCRIPT' || s.dataset.need || /[?&]again\b/.test(s.src) || !/\/(?:b|data|map)_[^/?]+\.js$/.test(decodeURI(s.src.split('?')[0]))) return;
+  const n = document.createElement('script'); n.src = s.src + (s.src.includes('?') ? '&' : '?') + 'again';
   n.onload = () => {
     const m = /\/data_([^/?]+)\.js/.exec(s.src);
     if (m && window.OH && OH.BLOCKS && !OH.BLOCKS[m[1]] && document.querySelector('script[src^="b_' + m[1] + '.js"]')) { const b = document.createElement('script'); b.src = 'b_' + m[1] + '.js?again'; b.onload = () => OH.render(); document.head.append(b); return; }

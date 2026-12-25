@@ -92,7 +92,7 @@ function classify(url, isNavigate) {
       if (isData) clean.searchParams.append(k, v); else extra = true;
     }
     if (extra) return isNavigate ? { kind: "pass" } : null;
-    return { kind: isData ? "data" : "page", key: clean.href, cache: NAME("pages"), max: MAX_PAGES };
+    return { kind: isData ? "data" : "page", key: clean.href, cache: NAME("pages"), max: MAX_PAGES, stamped: isData && clean.searchParams.has("v") };
   }
   if (isFile && p !== "/manifest.webmanifest" && !/\.json$/i.test(p)) {
     const poster = p.startsWith("/p/");
@@ -128,7 +128,7 @@ async function put(plan, res) {
     const body = await res.blob();
     if (!(await goodData(plan.key, body))) return;
     if (OFF) return;
-    await c.delete(plan.key);
+    await c.delete(plan.key, { ignoreSearch: !!plan.stamped });
     await c.put(plan.key, new Response(body, { status: 200, headers: h }));
     await trim(c, plan);
   } catch (err) {   }
@@ -172,6 +172,7 @@ async function cacheFirst(e, plan) {
 async function networkFirst(e, plan, nav) {
   const c = await caches.open(plan.cache);
   const hit = await c.match(plan.key)
+           || (plan.stamped ? await c.match(plan.key, { ignoreSearch: true }) : undefined)
            || (plan.kind === "asset" ? await caches.match(plan.key, { cacheName: NAME("shell") }) : undefined);
 
   const net = fetch(e.request, { cache: "no-cache" }).then(async r => {
