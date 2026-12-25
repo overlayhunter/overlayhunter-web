@@ -13,9 +13,8 @@
   const MAIN = [
 
 
-    { id: 'm_jtm', who: '적토마의 K스타오디션', main: true, al: ['적토마', 'K스타', 'KSTAR', 'K-STAR'], mark: '적토마', room: 'https://open.kakao.com/o/gu1DEkoh',
+    { id: 'm_jtm', who: '적토마의 K스타오디션', main: true, sub: 'UPT 포커 토너먼트', al: ['적토마', 'K스타', 'KSTAR', 'K-STAR', 'UPT'], mark: '적토마',     room: 'https://open.kakao.com/o/gu1DEkoh',
       posters: ['front/jtm/103_01.webp', 'front/jtm/103_02.webp', 'front/jtm/103_03.webp', 'front/jtm/103_04.webp', 'front/jtm/103_05.webp', 'front/jtm/103_06.webp', 'front/jtm/103_07.webp'] },
-    { id: 'm_upt', who: 'UPT', sub: '울트라 포커 투어', main: true },
   ];
   const ORGS = ['WPL', 'APS', 'AWS', '러너1', 'APL', 'CENTER-P'].map(w => ({ id: 'o_' + w, who: w }));
   const shown = who => who === '러너1' ? '러너원' : who;
@@ -34,10 +33,14 @@
   const SLOT = { top: true, feed: true, pub: true, todayEnd: true, calEnd: true, pubs: true };
   const spin = /*개발>*/OH.DEV ? 0 : /*<개발*/Math.floor(Math.random() * ORGS.length);
   const live = a => a.on !== false && (!a.from || OH.TODAY >= a.from) && (!a.to || OH.TODAY <= a.to);
+
+  const TURN = ['o_APL', 'o_WPL', 'm_jtm'], NO_FRONT = ['o_CENTER-P'];
+  const running = a => !NO_FRONT.includes(a.id) && (OH.D.대회사일정 || []).some(h => h.기간 && h.기간.시작 <= OH.TODAY && OH.TODAY <= h.기간.끝 && hostIs(h, a));
+  const turn = a => running(a) ? (TURN.indexOf(a.id) + 1 || 50) : 99;
   let adDay = '';
   function pick() {
     adDay = OH.TODAY;
-    ADS.splice(0, ADS.length, ...MAIN.concat(ORGS.slice(spin), ORGS.slice(0, spin)).filter(live).map(a => Object.assign({}, a)));
+    ADS.splice(0, ADS.length, ...MAIN.concat(ORGS.slice(spin), ORGS.slice(0, spin)).filter(live).map(a => Object.assign({}, a)).sort((a, b) => turn(a) - turn(b)));
     for (let i = 1; i < ADS.length; i++) if (ADS[i].who === ADS[i - 1].who) { const j = ADS.findIndex((a, n) => n > i && a.who !== ADS[i].who); if (j > 0) ADS.splice(i, 0, ADS.splice(j, 1)[0]); }
 
     ADS.forEach(fill);
@@ -83,7 +86,7 @@
   pick();
 /*개발>*/
   const RULE = [
-    '맨 위 띠 = 가로 배너가 한 칸씩 넘어감. 한 칸 = 대회사 로고 + 보장 금액 + 날짜·장소. 모든 대회사가 같은 틀·같은 시간(메인 광고주 두 곳만 맨 앞·조금 크게). 세로 포스터를 그대로 넣지 않음',
+    '맨 위 띠 = 가로 배너가 한 칸씩 넘어감. 한 칸 = 대회사 로고 + 보장 금액 + 날짜·장소. 모든 대회사가 같은 틀·같은 시간(대회 기간인 대회사가 맨 앞, 그다음 메인 광고주. 메인만 조금 크게). 세로 포스터를 그대로 넣지 않음',
     '모든 광고에 "광고" 딱지',
     '도박 사이트·카지노 매체 광고는 받지 않음(구글 플레이에 등록된 온라인 포커 앱은 도박 사이트가 아님)',
     '사장님 화면·글쓰기·로그인 화면에는 광고 없음',

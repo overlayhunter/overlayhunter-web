@@ -8,7 +8,7 @@
 #op_btn[hidden]{display:none}
 body.op-on #nav{padding-right:calc(46px + env(safe-area-inset-right))}
 body.op-on #nav button{min-width:44px}
-@media (min-width:360px) and (max-width:374px){body.op-on #nav button{padding:0;font-size:11px;letter-spacing:-.3px}}
+@media (min-width:360px) and (max-width:374px){body.op-on #nav button{padding:0;font-size:12px;letter-spacing:-.4px}}
 @media (max-width:359px){body.op-on #nav{padding-right:env(safe-area-inset-right);margin-top:48px}#op_btn{right:4px;width:64px}body.op-on .bd-fab{bottom:124px}}
 @media (min-width:600px),(max-height:479px) and (orientation:landscape){body.op-on #nav{padding-right:0;margin-top:0}body.op-on #list,body.op-on #detail{padding-bottom:64px}#op_btn{right:calc(var(--side,0px) + 12px);bottom:10px;width:60px;height:48px;font-size:16px}body.op-on .bd-fab{bottom:72px}}
 .op-go{min-height:44px;width:100%;font-weight:700}

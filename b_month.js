@@ -141,7 +141,7 @@
     for (const t of OH.base.all()) {
       const p = OH.base.pubById[t.펍], s = out.find(r => r.찾기 && new RegExp(r.찾기, 'i').test(t.이름 || ''));
       const x = { 시작: t.시작, 이름: t.이름, 펍: p.이름, 핵심: true, 보장: t.보장 };
-      if (s) put(s, t.날짜, x);
+      if (s) { if (!(s.대회사 && (s.날[t.날짜] || []).some(y => y.시작 === x.시작 && y.이름 === x.이름))) put(s, t.날짜, x); }
       else if (amt(t.보장) >= 1e7) { const k = t.이름; if (!etc[k]) out.push(etc[k] = { 키: 'e' + out.length, 이름: k.length > 24 ? short(k) : k, 색: AUTO[out.length % 4], 왜: '', 곳: p.이름, 돈: H.gtdText(t), 날: {} }); put(etc[k], t.날짜, x); }
     }
     out.forEach(s => { if (!s.곳) return; const d = Object.keys(s.날).sort(); s.왜 = s.곳 + ' · ' + md(d[0]) + (d.length > 1 ? '~' + md(d[d.length - 1]) : '') + (s.돈 ? ' · ' + s.돈 : ''); });
@@ -201,7 +201,7 @@
         if (/크리스마스|X-?MAS|CHRISTMAS|\d{1,2}\/\d{1,2}|\d{1,2}월\s*\d{1,2}일/i.test(n)) return false;
         if (t.새틀 || /새틀|SATELLITE/i.test(n)) { const l = link(n), h = l && D.대회사일정.find(h => h.이름 === l.이름); if (h && h.기간.끝 <= d) return false; }
         return true;
-      }).sort(H.byTime);
+      }).filter((t, i, L) => !L.some((o, j) => o.펍 === t.펍 && (j < i && t.시작 && ['시작', '참가비', '보장', '레지마감'].every(k => o[k] === t[k]) || !t.시작 && o.시작 && o.이름 === t.이름))).sort(H.byTime);
   }
   function repeatBox(d) {
     if (d === OH.TODAY && !isOld()) return '';
@@ -255,7 +255,7 @@
         if (!s.날[ds[i]]) continue; let j = i; while (j < 6 && s.날[ds[j + 1]]) j++;
         let L = lanes.findIndex(x => x <= i - 1); if (L < 0) L = lanes.push(-1) - 1; lanes[L] = j;
         const l = i === 0 && s.날[addDay(w, -1)], r = j === 6 && s.날[addDay(w, 7)];
-        bars.push(`<button class="mo-b ${l ? 'l' : ''} ${r ? 'r' : ''} ${j - i < 2 ? 'n' : ''}" style="grid-column:${i + 2}/${j + 3};grid-row:${L + 2};background:${s.색}" data-b="month.week" data-w="${w}" title="${esc(s.이름)} ${span(s)}">${esc(j - i < 2 ? 짧게(s.이름) : s.이름)}</button>`); i = j;
+        bars.push(`<button class="mo-b ${l ? 'l' : ''} ${r ? 'r' : ''} ${j - i < 2 ? 'n' : ''}" style="grid-column:${i + 2}/${j + 3};grid-row:${L + 2};background:${s.색}" data-b="month.week" data-w="${w}" title="${esc(s.이름)} ${span(s)}">${esc(j - i < 2 ? 짧게(s.이름) : s.이름).replace('K스타오디션', 'K스타<wbr>오디션')}</button>`); i = j;
       }
       const th = theme(w); return `<div class="mo-g mo-w ${w === wk ? 'on' : ''}">${th ? `<div class="mo-th" style="grid-row:${lanes.length + 2}">${esc(th)}</div>` : ''}<button class="mo-wk" style="grid-row:1/${lanes.length + (th ? 3 : 2)}" data-b="month.week" data-w="${w}" aria-label="${ORD[n]} 보기">${ORD[n]}<small>보기 ▾</small></button>
         ${ds.map((d, i) => { const c = H.numOf(OH.base.toursOf(null, d)); return `<button class="mo-d ${i7(d)} ${d === T ? 'now' : ''} ${d < T ? 'past' : ''} ${d.slice(0, 7) !== ym ? 'out' : ''}" style="grid-column:${i + 2}" data-b="month.day" data-d="${d}" data-w="${w}" aria-label="${H.dayLabel(d)} 대회 ${c}개"><i>${+d.slice(8)}</i><small>${c && d >= T ? c + '개' : ''}</small></button>`; }).join('')}${bars.join('')}</div>`;
@@ -313,7 +313,7 @@
   const st2 = t => { return state(t); };
   let dup = {};
   const chip = t => { const l = link(t.이름), s = st2(t), p = OH.base.pubById[t.펍], done = !H.canGo(t), left = C.남음(t, H), g = man(t.보장).replace(/TOTAL|GTD/gi, '').trim(), first = tier(t);
-    return `<button class="tt-c ${done ? 'done' : p.등급 === '가맹' ? 'ga' : ''}" data-b="month.show" data-id="${esc(t.id)}" style="${l ? '--c:' + l.색 : ''}"><b>${esc(t.시작 || (t.이벤트 ? '이벤트' : '미정'))}${s ? `<u class="${{ '참가 가능': 'ok', '참가 가능 예상': 'ok', '마감 임박': 'hu' }[s] || ''}" title="${s}">${{ '참가 가능': '가능', '참가 가능 예상': '가능 예상', '마감 임박': '임박', '레지 마감': '마감', '마감 예상': '마감 예상', '시작함': '시작함' }[s]}</u>` : ''}</b><span><b>${OH.h.plg(p)}${esc(p.이름)}</b><small>${((c, g) => done || left ? '' : c != null ? `<i class="tt-dl">마감 ${H.clock(c)}</i> ` : g != null ? `<i class="tt-dl">마감 ${H.clock(Math.round(g / 5) * 5)}쯤</i> ` : '')(H.closeMin(t), H.guessClose(t))}${(f => first ? `<em>${first}</em> ` : f ? `<em>참가 ${esc(f)}</em> ` : `<em class="tt-nf">${t.참가비 ? '참가비는 눌러서 보기' : '참가비 표기 없음'}</em> `)(feeS(t))}${l && !(t.대회사 && String(p.이름).toUpperCase().includes(l.이름.toUpperCase())) ? `<i>${esc(l.이름)}</i> ` : ''}<span class="tt-nm ${t.대회사 ? 'host' : ''} ${dup[t.펍 + t.시작] > 1 ? 'dup' : ''}">${esc(gtdFirst({ 이름: bare(String(t.이름 || '대회'), l), 보장: t.보장 }))}</span></small>${perk && hasPerk(t) ? `<small class="tt-pk">${t.조건.혜택.map(esc).join('<br>')}</small>` : newb ? `<small class="tt-pk">${newWhy(t).map(x => esc(H.lvWord(x))).join('<br>')}</small>` : ''}${left ? `<em class="tt-left">${left}</em>` : ''}${OH.slot('chipLine', t)}</span>${g ? `<strong class="tt-gt${String(g).length > 12 ? ' long' : ''}">${esc(g)}<small>${(u => /KRW|Ticket Valued SEATS/i.test(g) ? '' : u === '단위 표기 없음' ? 'GTD<br>' + u : u ? u + ' GTD' : 'GTD')(H.gtdUnit(t))}</small></strong>` : ''}</button>`; };
+    return `<button class="tt-c ${done ? 'done' : p.등급 === '가맹' ? 'ga' : ''}" data-b="month.show" data-id="${esc(t.id)}" style="${l ? '--c:' + l.색 : ''}"><b>${esc(t.시작 || (t.이벤트 ? '이벤트' : '미정'))}${s ? `<u class="${{ '참가 가능': 'ok', '참가 가능 예상': 'ok', '마감 임박': 'hu' }[s] || ''}" title="${s}">${{ '참가 가능': '가능', '참가 가능 예상': '가능 예상', '마감 임박': '임박', '레지 마감': '마감', '마감 예상': '마감 예상', '시작함': '시작함' }[s]}</u>` : ''}</b><span><b>${OH.h.plg(p)}${esc(p.이름)}</b><small>${((c, g) => done || left ? '' : c != null ? `<i class="tt-dl">마감 ${H.clock(c)}</i> ` : g != null ? `<i class="tt-dl">마감 예상 ${H.clock(Math.round(g / 5) * 5)}쯤</i> ` : '')(H.closeMin(t), H.guessClose(t))}${(f => first ? `<em>${first}</em> ` : f ? `<em>참가 ${esc(f)}</em> ` : `<em class="tt-nf">${t.참가비 ? '참가비는 눌러서 보기' : '참가비 표기 없음'}</em> `)(feeS(t))}${l && !(t.대회사 && String(p.이름).toUpperCase().includes(l.이름.toUpperCase())) ? `<i>${esc(l.이름)}</i> ` : ''}<span class="tt-nm ${t.대회사 ? 'host' : ''} ${dup[t.펍 + t.시작] > 1 ? 'dup' : ''}">${esc(gtdFirst({ 이름: bare(String(t.이름 || '대회'), l), 보장: t.보장 }))}</span></small>${perk && hasPerk(t) ? `<small class="tt-pk">${t.조건.혜택.map(esc).join('<br>')}</small>` : newb ? `<small class="tt-pk">${newWhy(t).map(x => esc(H.lvWord(x))).join('<br>')}</small>` : ''}${left ? `<em class="tt-left">${left}</em>` : ''}${OH.slot('chipLine', t)}</span>${g ? `<strong class="tt-gt${String(g).length > 12 ? ' long' : ''}">${esc(g)}<small>${(u => /KRW|Ticket Valued SEATS/i.test(g) ? '' : u === '단위 표기 없음' ? 'GTD<br>' + u : u ? u + ' GTD' : 'GTD')(H.gtdUnit(t))}</small></strong>` : ''}</button>`; };
   let pastOpen = false;
   document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('tt-past')) pastOpen = e.target.open; }, true);
   function table(ts, mid) {

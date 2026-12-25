@@ -130,14 +130,15 @@ with sync_playwright() as p:
         lk = pg.evaluate("()=>{const b=OH.BLOCKS.board.test; return [b.banned('영상 보세요 https://youtu.be/abc123'), b.banned('일정은 overlayhunter.kr/schedule/2026-12-23/ 참고'), b.banned('여기 가입 https://example-site.com/join')].map(x=>!!x)}")
         ok(lk == [False, False, True], f'글 속 주소 = 유튜브·우리 주소만 통과, 다른 주소는 막힘(설계 18장): {lk}')
         ok(r['boards'] == 6, f"게시판 {r['boards']}개(+공지 고정)"); ok(r['stack'] > 3 and r['rooms'] == 2, f"이동 바가 지나온 자리 {r['stack']}곳 기억 · 카톡방 자리 {r['rooms']}개")
-        ok(r['ads'] == 8 and r['pubs'] == 0 and r['seen'] > 0 and r['flow'] == 8, f"맨 위 띠 = 메인 2 + 대회사 6 = {r['ads']}칸, 제휴 펍 칸 {r['pubs']}개, 대회사 가로 배너 {r['flow']}칸 모두 이름 + 보장 금액 + 날짜·장소 줄(띠가 보인 화면 {r['seen']} 기록)")
-        ok(r['names'] == ['적토마의 K스타오디션', 'UPT', 'WPL', 'APS', 'AWS', '러너1', 'APL', 'CENTER-P'], f"띠 순서 = 메인(적토마·UPT) 먼저 → 대회사 6곳: {r['names']}")
+        ok(r['ads'] == 7 and r['pubs'] == 0 and r['seen'] > 0 and r['flow'] == 7, f"맨 위 띠 = 메인 1 + 대회사 6 = {r['ads']}칸, 제휴 펍 칸 {r['pubs']}개, 대회사 가로 배너 {r['flow']}칸 모두 이름 + 보장 금액 + 날짜·장소 줄(띠가 보인 화면 {r['seen']} 기록)")
+        앞 = [w for w, s, e in [('APL', '2026-12-23', '2026-12-27'), ('WPL', '2026-12-20', '2027-01-03'), ('적토마의 K스타오디션', '2026-12-30', '2027-01-03')] if s <= D0 <= e]
+        ok(r['names'] == 앞 + [w for w in ['적토마의 K스타오디션', 'WPL', 'APS', 'AWS', '러너1', 'APL', 'CENTER-P'] if w not in 앞], f"띠 순서 = 대회 기간인 대회사(APL → WPL → 적토마) 먼저 → 메인 → 나머지: {r['names']}")
         ok(r['img'] == 0 and 5 <= r['sec'] <= 7, f"띠에 그림 파일 없음(받은 로고만 · 포스터 ❌) · 한 칸 {r['sec']}초")
-        ok(r['made'] == 3 and r['emp'] == 13, f"받은 금액·날짜가 없는 칸은 지어내지 않고 '자리'로 보임({r['emp']}줄) · 날짜·장소가 채워진 곳 {r['made']}곳")
+        ok(r['made'] == 3 and r['emp'] == 11, f"받은 금액·날짜가 없는 칸은 지어내지 않고 '자리'로 보임({r['emp']}줄) · 날짜·장소가 채워진 곳 {r['made']}곳")
         nx = pg.evaluate("()=>{const g=w=>OH.BLOCKS.ad.test.ADS.find(x=>x.who===w),n=w=>(x=>x?x.day+' '+x.time:'')(g(w).next);return {aps:n('APS'),r1:n('러너1'),apl:g('APL').lead}}")
         if D0 == '2026-12-24': ok(nx['aps'] == '2026-12-26 13:00' and nx['r1'].endswith('14:00') and nx['apl'].startswith('총 19억 GTD · 12/23~27'), f'띠의 다음 대회 = 별명까지 찾음(APS·러너1), 앞포스터 기간이면 기간·금액 먼저: {nx}')
         fx = pg.evaluate("()=>OH.BLOCKS.ad.test.ADS.filter(x=>x.day||x.place||x.gtd).map(x=>[x.who,x.day,x.place,x.gtd||''])")
-        ok(fx == [['적토마의 K스타오디션', '12/30~1/3', '', ''], ['APL', '12/23~27', '세종대학교 광개토관', ''], ['CENTER-P', '1/3~14', '하노이 (베트남)', '']], f"띠의 날짜·장소 = 대회사일정 자료 그대로(금액 없음): {fx}")
+        ok(sorted(fx) == [['APL', '12/23~27', '세종대학교 광개토관', ''], ['CENTER-P', '1/3~14', '하노이 (베트남)', ''], ['적토마의 K스타오디션', '12/30~1/3', '', '']], f"띠의 날짜·장소 = 대회사일정 자료 그대로(금액 없음): {fx}")
         c3 = b.new_context(viewport={'width': 390, 'height': 780}); p3 = c3.new_page(); watch(p3); p3.goto(url); p3.wait_for_timeout(500)
         sp = p3.evaluate('''()=>{const e=document.getElementById('spon'),t=document.querySelector('#list .tt-c'),a=document.getElementById('ad_top'),n=document.getElementById('nav');if(!e||!t)return null;const R=x=>x.getBoundingClientRect();
           return {h:Math.round(R(e).height),order:R(a).bottom<=R(e).top&&R(e).bottom<=R(t).top,row:R(t).bottom<=Math.min(innerHeight,n.offsetParent||getComputedStyle(n).position==='fixed'?R(n).top:innerHeight),fold:(g=>!g||R(t).bottom<=R(g).top)(document.querySelector('#list .hgrp')),who:[...e.querySelectorAll('.sp-c')].map(x=>x.dataset.who),empty:[...e.querySelectorAll('.sp-b')].filter(x=>!x.textContent.trim()).length,over:[...document.querySelectorAll('.rc-s button')].length}}''')
@@ -151,14 +152,14 @@ with sync_playwright() as p:
           for(let i=0,n=0;i<60&&n<4;i++){if(a.cur()===0&&run.scrollLeft===0)n++;else{n=0;run.scrollTo({left:0,behavior:'instant'})}await wait(60)} a.tick(); await wait(700); o.auto=[a.cur(),at(),no()];
           a.hold(true); a.tick(); await wait(300); o.held=a.cur(); a.hold(false);
           run.scrollTo({left:4*w,behavior:'instant'}); await wait(150); o.swipe=[a.cur(),no()];
-          for(let i=0;i<4;i++)a.step(); await wait(150); o.wrap=[a.cur(),at()];
+          for(let i=0;i<3;i++)a.step(); await wait(150); o.wrap=[a.cur(),at()];
           a.step(); a.step(); document.querySelector('[data-tab=cal]').click(); await wait(80); document.querySelector('[data-tab=pubs]').click(); await wait(80);
           const r2=document.querySelector('#ad_top .ad-run'); o.keep=[a.cur(),Math.round(r2.scrollLeft/r2.clientWidth)]; return o}''')
-        ok(s['auto'] == [1, 1, '⏸ 2/8'], f"때가 되면 다음 칸으로 한 칸 넘어감({s['auto']})"); ok(s['held'] == 1, '손·마우스를 대고 있으면 안 넘어감')
-        ok(s['swipe'] == [4, '⏸ 5/8'], f"손으로 밀어 넘기면 몇 번째인지 따라감({s['swipe']})"); ok(s['wrap'] == [0, 0], f"마지막 칸 다음 = 첫 칸({s['wrap']})")
+        ok(s['auto'] == [1, 1, '⏸ 2/7'], f"때가 되면 다음 칸으로 한 칸 넘어감({s['auto']})"); ok(s['held'] == 1, '손·마우스를 대고 있으면 안 넘어감')
+        ok(s['swipe'] == [4, '⏸ 5/7'], f"손으로 밀어 넘기면 몇 번째인지 따라감({s['swipe']})"); ok(s['wrap'] == [0, 0], f"마지막 칸 다음 = 첫 칸({s['wrap']})")
         ok(s['keep'] == [2, 2], f"다른 메뉴에 다녀와도 보던 칸 그대로({s['keep']})")
         c2 = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); p2 = c2.new_page(); watch(p2); p2.goto(url)
-        s = p2.evaluate('''async()=>{const a=OH.BLOCKS.ad.test;a.tick();await new Promise(r=>setTimeout(r,300));const run=document.querySelector('#ad_top .ad-run');return [a.cur(),run.scrollWidth>run.clientWidth*7]}''')
+        s = p2.evaluate('''async()=>{const a=OH.BLOCKS.ad.test;a.tick();await new Promise(r=>setTimeout(r,300));const run=document.querySelector('#ad_top .ad-run');return [a.cur(),run.scrollWidth>run.clientWidth*6]}''')
         ok(s == [0, True], "'움직임 줄이기' 켠 기기 = 저절로 안 넘어감 · 손으로 밀어 볼 수는 있음"); c2.close()
         c2 = b.new_context(viewport={'width': 1100, 'height': 800}); p2 = c2.new_page(); watch(p2); p2.goto(url); p2.click('[data-tab=pubs]')
         A = 'OH.BLOCKS.ad.test'; cur = lambda: p2.evaluate(f"()=>{A}.cur()"); tick = lambda: (p2.evaluate(f"()=>{A}.tick()"), p2.wait_for_timeout(900))

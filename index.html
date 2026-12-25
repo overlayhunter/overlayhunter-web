@@ -1190,6 +1190,8 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 
       if (S.openT || S.openM || S.pub || S.peek) redraw();
       if (!r.every(Boolean)) { warmed = false; setTimeout(() => EV.forEach(n => addEventListener(n, warm, { capture: true, passive: true })), 3000); return; }
+
+      for (const s of document.styleSheets) { let rs; try { rs = s.cssRules; } catch (e) { continue; } for (const r of rs || []) { const m = /^\.morelist .*::before/.test(r.selectorText || '') && /url\("?(옷_조각[^")]+)/.exec(r.style.backgroundImage); if (m) new Image().src = m[1]; } }
       const sw = navigator.serviceWorker;
       if (sw && sw.getRegistration) sw.getRegistration().then(x => x && sw.ready).then(x => x && x.active && x.active.postMessage({ type: 'save', urls: tags.map(t => new URL(file(t), location.href).href) })).catch(() => { });
     });

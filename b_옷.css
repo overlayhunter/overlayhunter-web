@@ -398,6 +398,7 @@ button:not(.ad-slide):active,a.btn:active{translate:0 2px;filter:brightness(.92)
 @media (max-height:479px) and (orientation:landscape){#ad_top.ad-low{min-height:0;height:56px;padding:4px 10px}}
 
 
+@media (max-width:599px) and (min-height:480px){#app::before{height:32px;background-size:auto 28px,48px 16px,auto} #ad_top.ad-low{min-height:0;padding-top:10px;padding-bottom:1px} #ad_top.ad-low .ad-body .ad-who b,#ad_top.ad-low .adm .ad-body .ad-who b{line-height:1.2}}
 #top{padding-top:14px}
 @media (min-width:360px) and (max-width:599px){.fbar{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.3rem),1fr))} .fbar select{padding-right:23px;background-size:16px 16px;background-position:right 4px center;text-overflow:ellipsis}}
 

@@ -49,7 +49,7 @@ body.oq-on #nav{padding-left:50px}   /* 단추는 메뉴 띠 안 자기 칸 — 
   const pos = [], spot = () => { const l = document.getElementById('list'); pos[idx] = [scrollY, l ? l.scrollTop : 0]; };
   document.addEventListener('click', e => { if (e.isTrusted || !pos[idx]) spot(); }, true);
   function spotBack() { const at = pos[idx]; if (!at) return; const put = () => { scrollTo(0, at[0]); const l = document.getElementById('list'); if (l) l.scrollTop = at[1]; }; put(); requestAnimationFrame(put); }
-  const WINS = '#ttp.pin,#ovp.on:not(.hv),#bp_view,#dk_tv,#oq_panel.on,#op_win.on';
+  const WINS = '#ttp.pin,#ovp.on:not(.hv),#bp_view,#dk_tv,#oq_panel.on,#op_win.on,#ad_room';
   let skip = 0;
   const shutAll = () => { for (let i = 0; i < 3 && document.querySelector(WINS); i++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); };
   function watch() {
