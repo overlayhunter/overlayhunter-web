@@ -1,0 +1,76 @@
+/* 매장 첫 화면 옷. /pubs/코드/ 쪽 맨 위에 글로 들어감(뽑기가 주석·빈칸을 뺌).
+   아래 옛 쪽의 옷이 섞여 들지 않게 이 칸 안은 먼저 모두 맨몸으로 되돌린 뒤 다시 입힘 */
+@font-face{font-family:"OT본문";src:url("/옷_조각/본문.woff2") format("woff2");font-weight:500 800;font-display:swap}
+html{background:#071527!important;overflow-x:hidden}
+body{margin:0!important;padding:0!important}
+body:not(:has(>#oh_old[open])){background:#071527!important}   /* 옛 글을 펼치면 몸통의 원래 바탕(어두운 벽)이 그대로 비침 */
+body::before,body::after,body>:not(#oh_store):not(#oh_old):not(#oh_door):not(#oh_view):not(style){display:none!important}   /* 옛 쪽이 화면 위에 띄우는 목차 단추 따위 */
+#oh_store,#oh_store :where(*){all:revert}
+#oh_store{display:block;box-sizing:border-box;background:#071527;color:#F2F7FD;font:500 16px/1.45 "OT본문",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere;padding:0 0 18px}
+#oh_store[hidden],#oh_store [hidden]{display:none!important}
+#oh_store *{box-sizing:border-box}
+#oh_store .w{max-width:560px;margin:0 auto;padding:0 14px}
+#oh_store a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#oh_store a:focus-visible,#oh_store button:focus-visible{outline:3px solid #40C4FF;outline-offset:2px}
+#oh_store h2{margin:22px 0 8px;font-size:18px;line-height:1.3;font-weight:800;color:#F2F7FD}
+#oh_store p{margin:0}
+#oh_store .hd{display:flex;align-items:center;gap:14px;padding:18px 0 4px}
+#oh_store .lg{flex:none;width:76px;height:76px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;background:#1B5A86}
+#oh_store .lg img{display:block;width:100%;height:100%;object-fit:cover}
+#oh_store .tt{flex:1;min-width:0}
+#oh_store .nm{font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+#oh_store .nm small{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:#A9BDD6;margin-top:3px}
+#oh_store .ar{margin-top:4px;font-size:14px;color:#A9BDD6}
+#oh_store .ps{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0 0}
+#oh_store .ps.n2{grid-template-columns:1fr 1fr}
+#oh_store .ps a{display:flex;flex-direction:column;min-width:0;border:1px solid #2A4A78;border-radius:12px;overflow:hidden;background:#0A1E3A}
+#oh_store .ps img{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain;background:#050F1D}
+#oh_store .ps.n2 img{aspect-ratio:3/4;height:auto}
+#oh_store .pq img{max-height:44vh;opacity:.85}
+#oh_store .ps span{padding:8px 10px;font-size:13px;line-height:1.3;color:#A9BDD6;text-align:center}
+#oh_store .nt{margin:16px 0 0;padding:12px 14px;border:1px solid #1E88E5;border-radius:12px;background:#0E2748}
+#oh_store .nt h2{margin:0 0 4px;font-size:15px;color:#40C4FF}
+#oh_store .nt p{white-space:pre-line;font-size:16px;line-height:1.5}
+#oh_store .cl{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:#12305A;font-weight:700}
+#oh_store .dh{margin:12px 0 6px;font-size:14px;font-weight:800;color:#40C4FF}
+#oh_store .t{display:flex;align-items:stretch;min-height:56px;margin:0 0 8px;border-radius:12px;overflow:hidden;background:#F4F8FD;color:#0C2240}
+#oh_store .t>b{flex:none;display:flex;align-items:center;justify-content:center;width:66px;padding:6px 4px;background:#1E88E5;color:#fff;font-size:17px;font-weight:800;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
+#oh_store .t>b.s{font-size:13px}
+#oh_store .t>span{flex:1;align-self:center;min-width:0;padding:9px 4px 9px 12px}
+#oh_store .t strong{display:block;font-size:16px;line-height:1.3;font-weight:800}
+#oh_store .t small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:#3F5372}
+#oh_store .t em{display:inline-block;margin:0 0 3px;padding:1px 7px;border-radius:6px;background:#4A5D78;color:#fff;font-size:12px;font-style:normal;font-weight:700}
+#oh_store .t em.c{background:#C62828}
+#oh_store .t>i{flex:none;align-self:center;padding:0 10px 0 2px;font-style:normal;font-size:22px;color:#5F7189}
+#oh_store .t.x{opacity:.78}#oh_store .t.x>b{background:#5F7189}
+#oh_store .em{padding:12px 14px;border:1px solid #2A4A78;border-radius:12px;color:#A9BDD6;font-size:15px}
+#oh_store button.mr{display:block;width:100%;min-height:46px;margin:0;border:1px solid #2A4A78;border-radius:12px;background:#0E2748;color:#F2F7FD;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#oh_store .bn{margin:0 0 8px;padding:11px 14px;border:1px solid #2A4A78;border-radius:12px;background:#0E2748}
+#oh_store .bn b{display:block;font-size:14px;font-weight:700;color:#A9BDD6}
+#oh_store .bn strong{display:block;margin:2px 0;font-size:20px;line-height:1.3;font-weight:800;color:#40C4FF}
+#oh_store .bn small{display:block;font-size:12.5px;color:#A9BDD6}
+#oh_store .ad{font-size:15px;color:#F2F7FD}
+#oh_store .bt{display:flex;gap:8px;margin:10px 0 0}
+#oh_store .bt a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:50px;padding:6px 8px;border-radius:12px;background:#1E88E5;color:#fff;font-size:16px;font-weight:800;text-align:center}
+#oh_store .sp h2 i{margin-left:6px;padding:1px 6px;border:1px solid #2A4A78;border-radius:6px;font-style:normal;font-size:11px;font-weight:700;color:#8DA3BF;vertical-align:2px}
+#oh_store .rn{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
+#oh_store .rn::-webkit-scrollbar{display:none}
+#oh_store .rn>*{flex:0 0 auto;width:172px;min-height:112px;scroll-snap-align:start;scroll-margin-left:14px;display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid #2A4A78;border-radius:12px;background:#0E2748}
+#oh_store .rn u{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:72px;height:44px;border-radius:8px;overflow:hidden;color:#fff;font-size:15px;font-weight:800;text-decoration:none}
+#oh_store .rn u img{position:absolute;inset:0;width:100%;height:100%;padding:3px;object-fit:contain}
+#oh_store .rn b{margin-top:3px;font-size:15px;line-height:1.25;font-weight:800}
+#oh_store .rn small{font-size:12.5px;line-height:1.35;color:#A9BDD6}
+#oh_store .go{display:flex;align-items:center;justify-content:center;min-height:54px;margin:20px 0 0;border:2px solid #1E88E5;border-radius:12px;background:#0E2748;color:#fff;font-size:17px;font-weight:800}
+#oh_store .ft{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:#8DA3BF;text-align:center}
+#oh_old{display:block;margin:0}
+#oh_old>summary{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 16px;border-top:1px solid #2A4A78;background:#071527;color:#A9BDD6;font:700 15px/1.4 "OT본문",Pretendard,"Apple SD Gothic Neo",sans-serif;cursor:pointer;list-style:none;text-align:center;word-break:keep-all}
+#oh_old>summary::-webkit-details-marker{display:none}
+#oh_old>summary::after{content:"▾";margin-left:8px}
+#oh_old[open]>summary::after{content:"▴"}
+#oh_old .top,#oh_old .t2-dock{display:none!important}
+#oh_view{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(3,9,18,.94);overflow:auto;-webkit-overflow-scrolling:touch}
+#oh_view img{display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain}
+#oh_view.z{display:block}#oh_view.z img{max-width:none;max-height:none;width:200%}
+#oh_view button{position:fixed;top:10px;right:10px;width:48px;height:48px;border:0;border-radius:24px;background:#1E88E5;color:#fff;font:800 26px/1 sans-serif;cursor:pointer}
+@media (max-width:339px){#oh_store .w{padding:0 10px}#oh_store .hd{gap:10px;padding-top:14px}#oh_store .lg{width:62px;height:62px;border-radius:14px}#oh_store .nm{font-size:23px}#oh_store .t>b{width:58px;font-size:16px}#oh_store .rn{margin:0 -10px;padding:0 10px 2px}#oh_store .rn>*{width:156px}#oh_store .bt a{font-size:15px}}
+@media (min-width:840px){#oh_store .nm{font-size:32px}#oh_store .lg{width:92px;height:92px}}

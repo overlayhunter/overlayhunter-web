@@ -341,6 +341,7 @@ const MODULES = [
   { key: 'seo', name: '검색 문(글 페이지)', on: true },
   { key: 'shop', name: '우리 매장 신청 · 내 매장', on: true },
   { key: 'opin', name: '의견 보내기', on: true },
+  { key: 'door', name: '매장 링크로 들어온 손님 · 매장으로 돌아가기', on: true },
 ];
 
 const BLOCKS = {}, errs = [];
@@ -1055,6 +1056,7 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 <script src="b_kakao.js"></script>
 <script src="b_seo.js"></script>
 <script src="b_opin.js"></script>
+<script src="b_door.js"></script>
 <script src="b_shop.js" type="oh-lazy" data-k="shop"></script>
 <script>
 
