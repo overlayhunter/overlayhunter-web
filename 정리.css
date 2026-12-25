@@ -1,0 +1,108 @@
+/* ===== 정리판 (12-25 사장님 #1225-111010 "난잡하다 · 한눈에 쏙쏙 · 심플하게") =====
+   새 옷(b_옷.css) 뒤에 걸리는 덧옷. 글·기능은 하나도 지우지 않고 '순서'와 '덜어 보이기'만 함.
+   원칙 ① 탭 첫 화면 = 제목 한 줄 + 거르기 + 목록  ② 한 줄 = 시각 · 매장 · 한 줄 설명 · 상금
+        ③ 목록 사이에 끼어든 칸은 목록 뒤로  ④ 아래 메뉴는 여섯 탭만
+   :has() 를 모르는 옛 폰에서는 이 파일이 아무 일도 안 함(지금 모습 그대로). */
+
+/* ── 1. 아래 메뉴: 떠 있던 '바로'·'의견' 단추를 맨 위 이름 띠 오른쪽으로 (세로 폰) ── */
+@media (min-width:360px) and (max-width:599px) and (orientation:portrait){
+  body.oq-on #nav,body.op-on #nav{padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important}
+  #op_btn{right:calc(8px + env(safe-area-inset-right))!important;top:4px!important;bottom:auto!important;width:46px!important;min-width:0!important;height:34px!important;min-height:34px!important;
+    border-radius:999px!important;background:transparent!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important;font-size:13px!important;font-weight:700!important}
+  #oq_btn{left:auto!important;right:calc(60px + env(safe-area-inset-right))!important;top:4px!important;bottom:auto!important;width:62px!important;height:34px!important;min-height:34px!important;
+    border-radius:999px!important;background-color:rgba(255,255,255,.10)!important;background-position:9px 50%!important;background-size:15px 15px!important;box-shadow:none!important;border:0!important;font-size:0!important}
+  #oq_btn::after{left:27px!important;right:auto!important;bottom:auto!important;top:50%!important;transform:translateY(-50%);font-size:13px!important;font-weight:700!important}
+  #oq:has(#oq_panel.on) #oq_btn{background-position:center!important}
+  #oq_panel{left:auto!important;right:8px!important;top:46px!important;bottom:auto!important;max-height:calc(100vh - 120px)!important}
+}
+
+/* ── 2. 오늘 탭: 제목 → 거르기 → 목록이 먼저, 대회사 칸·안내는 목록 뒤 ── */
+#list:has(>#tt){display:flex!important;flex-direction:column}
+#list:has(>#tt)>*{flex:none}
+#list:has(>#tt)>#spon{order:1;margin-top:22px}
+#list:has(>#tt)>#tt~*{order:2}
+#list:has(>#tt)>.op-trial{order:3;margin-top:10px;text-align:center}
+
+/* 목록 안 순서: 끼어든 칸(추천 포스터·처음이세요·자랑 카드·도움말)은 대회 줄 다 나온 뒤로, 거르기 단추는 맨 위로 */
+#tt{display:flex!important;flex-direction:column}
+#tt>*{flex:none}
+#tt>.tt-tip,#tt>.hp-card,#tt>.cl-mid,#tt>.rc{order:2}
+#tt>.tt-l{order:3}
+#tt>.rc{margin-top:18px}
+#tt>.tt-new{order:-1}
+
+/* ── 4. 오버레이 탭: 현황·큰 대회가 먼저, 대회사 칸은 뒤 ── */
+#list:has(>.sp-ov){display:flex!important;flex-direction:column}
+#list:has(>.sp-ov)>*{flex:none}
+#list:has(>.sp-ov)>.sp-ov{order:1;margin-top:18px}
+#list:has(>.sp-ov)>.ov-ex~*{order:2}
+
+/* ══ 여기부터 모양 — 바탕이 남색인 폰·작은 태블릿(839px 이하)에서만. 큰 화면은 순서만 바뀜 ══ */
+@media (max-width:839px){
+/* 제목 칸: 큰 숫자 한 줄 + 날짜 한 줄 */
+#list>.tt-sum{background:none!important;border:0!important;box-shadow:none!important;padding:4px 2px 10px!important;margin:0!important;align-items:center;gap:10px}
+#list>.tt-sum::before,#list>.tt-sum::after{display:none!important}
+#list>.tt-sum .tt-who,#list>.tt-sum h1>small,#list>.tt-sum .tt-unk{display:none!important}
+#list>.tt-sum h1{font-size:21px!important;line-height:1.25!important;font-weight:800;letter-spacing:-.03em}
+#list>.tt-sum h1 em{font-size:26px!important;font-style:normal}
+#list>.tt-sum .sub{font-size:13px!important;margin-top:3px!important}
+#list>.tt-sum>button{flex:none;min-height:40px!important;height:40px;padding:0 11px!important;font-size:12.5px!important;line-height:1.2!important;font-weight:700;
+  background:none!important;border:1px solid rgba(255,255,255,.30)!important;color:#fff!important;border-radius:10px!important;box-shadow:none!important}
+
+/* 거르기 세 칸: 얇게 */
+#list>.fbar{margin:0 0 8px!important}
+#list>.fbar select{min-height:40px!important;height:40px;border-radius:10px!important}
+
+/* 목록 안: 끼어든 칸(추천 포스터·처음이세요·자랑 카드·도움말)은 대회 줄 다 나온 뒤로 */
+#tt>.tt-new{display:flex!important;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:10px 10px 0!important;padding:0 0 2px;scrollbar-width:none}
+#tt>.tt-new::-webkit-scrollbar{display:none}
+#tt>.tt-new button{flex:none;min-height:32px!important;height:32px;padding:0 11px!important;font-size:13px!important;font-weight:600!important;border-radius:999px!important;
+  background:#fff!important;border:1px solid #C9D6E6!important;color:#3D5372!important;box-shadow:none!important;white-space:nowrap}
+#tt>.tt-new button[aria-pressed="true"]{background:#1E88E5!important;border-color:#1E88E5!important;color:#fff!important}
+
+/* 때(낮·저녁·밤) 제목 */
+#tt>h3{font-size:15px!important;font-weight:800!important;margin:16px 12px 6px!important;padding:0!important;background:none!important;border:0!important;color:#0C2240!important}
+#tt>h3::before,#tt>h3::after{display:none!important}
+#tt>h3 small{font-weight:500;color:#6B7C93!important;margin-left:4px}
+
+/* 대회 한 줄: 흰 판 하나에 가는 줄로만 나눔 · 설명은 한 줄 */
+#tt>.tt-g{gap:0!important;background:#fff;border-radius:0;border:0!important;border-top:1px solid #E6EDF6!important;border-bottom:1px solid #E6EDF6!important;box-shadow:none!important;padding:0!important}
+#tt .tt-c{background:#fff!important;border:0!important;border-left:4px solid var(--c,#A9B8CC)!important;border-bottom:1px solid #E6EDF6!important;border-radius:0!important;box-shadow:none!important;
+  margin:0!important;padding:9px 12px 9px 9px!important;min-height:58px!important;align-items:center!important}
+#tt .tt-c:last-child{border-bottom:0!important}
+#tt .tt-c::before,#tt .tt-c::after{display:none!important}
+#tt .tt-c.done{background:#F6F9FC!important}
+#tt .tt-c.done>*{opacity:.55}
+#tt .tt-c>span>small{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;font-size:13px!important;line-height:1.35!important}
+#tt .tt-c .tt-nf,#tt .tt-c>span>small>i:not(.tt-dl){display:none!important}
+#tt .tt-c .tt-nm{display:inline!important}
+#tt .tt-c>span>small>em{font-style:normal;font-weight:700}
+#tt .tt-c .tt-dl~.tt-nm::before,#tt .tt-c .tt-dl~em:not(.tt-nf)::before,#tt .tt-c em:not(.tt-nf)~.tt-nm::before{content:"· ";color:#A9B8CC;font-weight:400}
+#tt .tt-c>span>b{font-size:16px!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* ── 3. 펍 탭: 목록 앞 단추들을 얇게 ── */
+#list>.om-near{display:flex;flex-direction:column;gap:0;margin:0 0 6px!important;padding:0!important;background:none!important;border:0!important}
+#list>.om-near>:not(button){display:none!important}
+#list>.om-near button{min-height:40px!important}
+#list:has(>#regchips)>.row>button{min-height:36px!important;height:36px;font-size:13.5px!important;background:none!important;border:1px solid rgba(255,255,255,.22)!important;color:#C9DAEE!important;box-shadow:none!important;border-radius:999px!important;padding:0 12px!important}
+#list:has(>#regchips)>.row>button[aria-pressed="true"],#list:has(>#regchips)>.row>button.on{background:#1E88E5!important;border-color:#1E88E5!important;color:#fff!important}
+#list:has(>#regchips)>.row{margin:0 0 6px!important}
+#list:has(>#regchips)>h1{display:inline-block;margin-right:8px}
+#list:has(>#regchips)>h1+.sub{display:inline-block}
+#list:has(>#regchips)>input{display:block;width:100%;margin-top:6px}
+#list .card .row>a.btn{background:none!important;border:1px solid #C9D6E6!important;color:#0C2240!important;box-shadow:none!important}
+
+#list>.ov-none{padding:12px 14px!important}
+#list>.ov-none p{display:none}
+
+/* ── 5. 잔손질 ── */
+#tt>.cl-mid button{background:none!important;border:1px solid #C9D6E6!important;color:#0C2240!important;box-shadow:none!important;font-weight:700}
+#regchips{scrollbar-width:none} #regchips::-webkit-scrollbar{display:none}
+/* 거르기 단추를 누른 뒤(목록 밖으로 올라옴)에도 같은 얇은 한 줄 */
+#list>.tt-new{display:flex!important;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:0 0 8px!important;padding:0;scrollbar-width:none}
+#list>.tt-new::-webkit-scrollbar{display:none}
+#list>.tt-new button{flex:none;min-height:32px!important;height:32px;padding:0 11px!important;font-size:13px!important;font-weight:600!important;border-radius:999px!important;white-space:nowrap;box-shadow:none!important}
+}
+@media (max-width:599px){
+#tt .tt-c .tt-gt.long{font-size:12px!important;line-height:1.25!important;max-width:92px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
