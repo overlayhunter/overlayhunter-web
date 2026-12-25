@@ -1,3 +1,5 @@
+
+
 (function () {
   "use strict";
   const OH = window.OH, esc = OH.h.esc, CARD = window.OHCARD;
@@ -10,9 +12,11 @@
   const Q = D.문제, COLOR = { '최선': 'g1', '보통': 'g2', '아쉬움': 'g3', '실수': 'g4', '큰 실수': 'g5' };
   const TITLE = '홀덤 퀴즈 방송 화면';
   let i = 0, step = 0, box = null, oldTitle = '';
+
   const $ = s => box.querySelector(s);
   const pic = c => `<span class="qs-c">${CARD[c] || CARD[c[1]].replace('>@<', '>' + c[0] + '<')}</span>`;
   const txt = a => a.map(c => c[0].replace('T', '10') + { s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]).join(' ');
+
   function left(q) {
     return `<div class="qs-title">${esc(q.제목)}</div>
       <div class="qs-dim">블라인드 500/1,000 · 앤티 1,000 · 시작 스택 ${esc(q.스택)}</div>
@@ -29,6 +33,8 @@
         <div class="qs-tags"><span>내 패 ${esc(q.족보)}</span><span>승률 ${esc(q.승률)}</span>${q.필요 ? `<span>콜에 필요한 승률 ${esc(q.필요)}</span>` : ''}</div>
         <div class="qs-dim qs-small">예상 레인지 · 솔버 기준(가정) · 칩EV. 상대와 대회 상황에 따라 달라집니다.</div>` : ''}`;
   }
+
+
   function fit() {
     if (!box) return;
     const w = box.clientWidth, h = box.clientHeight, wide = w >= 900 && w > h, body = $('.qs-body');
@@ -103,6 +109,7 @@
     if (a === 'next') next(); else if (a === 'prev') move(i - 1); else if (a === 'go') jump(); else if (a === 'full') full(); else if (a === 'exit') exit();
     return false;
   }
+
   const css = document.createElement('style');
   css.textContent = `.qs-wrap{position:fixed;inset:0;z-index:2147483000;background:#0e0f12;color:#f2f3f5;display:flex;flex-direction:column;font-size:16px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .qs-wrap *{box-sizing:border-box}
@@ -128,6 +135,7 @@
 .qs-wrap .qs-bar button{cursor:pointer;font-weight:700}.qs-wrap .qs-bar button:disabled{opacity:.35;cursor:default}
 .qs-wrap .qs-bar .qs-next{background:#ffd23f;border-color:#ffd23f;color:#111;min-width:8em}
 .qs-go{display:flex;gap:.3em}.qs-wrap .qs-num{width:5em;font-size:16px}.qs-note{color:#ff7a59;font-size:.8em}`;
+
   OH.reg('show', { act, stop, test: { Q, state: () => ({ i, step, open: !!box }) } });
   if (WANT && OH.ON('show')) { document.head.appendChild(css); open(); }
   }

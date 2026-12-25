@@ -1,14 +1,20 @@
+
+
 (function () {
   "use strict";
   var d = document, w = window, KST = 9 * 36e5;
+
   function day(ms) { return new Date((ms === undefined ? Date.now() : ms) + KST).toISOString().slice(0, 10); }
   var openedDay = day(), openedAt = Date.now();
+
   function head(sel, tag, attrs) {
     if (d.querySelector(sel)) return;
     var el = d.createElement(tag);
     for (var k in attrs) el.setAttribute(k, attrs[k]);
     d.head.appendChild(el);
   }
+
+
   w.addEventListener("beforeinstallprompt", function (e) {
     if (!d.querySelector("osb-install")) return;
     e.preventDefault();
@@ -20,7 +26,9 @@
     s.src = "/app/install.js";
     d.head.appendChild(s);
   }
+
   var sw = navigator.serviceWorker;
+
   function turnOff() {
     w.__osbOff = true;
     var st = d.createElement("style");
@@ -43,11 +51,13 @@
       ks.forEach(function (k) { if (k.indexOf("osb-") === 0) caches.delete(k); });
     });
   }
+
   function turnOn() {
     head('link[rel="manifest"]', "link", { rel: "manifest", href: "/manifest.webmanifest" });
     head('meta[name="theme-color"]', "meta", { name: "theme-color", content: "#0C2240" });
     if (!sw) return;
     var first = !sw.controller;
+
     function keep(to) {
       var urls = [location.href];
       performance.getEntriesByType("resource").forEach(function (e) {
@@ -68,16 +78,22 @@
       });
     }).catch(function () {});
   }
+
   fetch("/app/switch.json", { cache: "no-store" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .catch(function () { return null; })
     .then(function (s) { w.OHSW = s || {}; w.dispatchEvent(new Event("ohsw")); if (s && s.on === false) turnOff(); else turnOn(); });
+
   setInterval(function () {
     if (d.visibilityState === "hidden") return;
     fetch("/app/switch.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) { if (s) { w.OHSW = s; w.dispatchEvent(new Event("ohsw")); } }).catch(function () {});
   }, 600000);
+
+
   if (w.matchMedia("(display-mode: standalone)").matches && navigator.storage && navigator.storage.persist)
     navigator.storage.persist().catch(function () {});
+
+
   function lift() {
     var el = d.getElementById("osb-stale");
     if (!el) return;
@@ -91,6 +107,7 @@
         }
       });
     });
+
     var nv = d.getElementById("nav"), left = 0;
     if (nv) {
       var q = nv.getBoundingClientRect();
@@ -107,6 +124,8 @@
   w.addEventListener("resize", lift);
   w.addEventListener("scroll", lift, { passive: true });
   setTimeout(lift, 300);
+
+
   function bar(text, red, button) {
     var el = d.getElementById("osb-stale");
     if (!el) {
@@ -133,6 +152,7 @@
     el.appendChild(a);
     lift();
   }
+
   if (sw) {
     sw.addEventListener("message", function (e) {
       var m = e.data || {};
@@ -145,10 +165,13 @@
     });
     if (sw.startMessages) sw.startMessages();
   }
+
+
   var busy = false, askedAt = 0, askedDay = "";
   function check(cameOnline) {
     var stale = d.getElementById("osb-stale");
     var changed = day() !== openedDay;
+
     var old = !!(w.OH && w.OH.D && !w.OH.PIN && w.OH.D.기준 !== day()) && Date.now() - openedAt > 18e5;
     if (busy || d.visibilityState === "hidden" || !(changed || old || (cameOnline && stale))) return;
     var a = d.activeElement;
@@ -163,6 +186,7 @@
         .catch(function () { busy = false; });
       return;
     }
+
     fetch("/data.js?now=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw 0; return r.text(); })
       .then(function (t) {

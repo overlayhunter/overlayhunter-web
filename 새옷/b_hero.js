@@ -1,3 +1,5 @@
+
+
 (() => {
   const OH = window.OH, S = OH.S, base = new URL('hero/', document.currentScript.src).href, $ = q => document.querySelector(q);
   const css = document.createElement('style'); css.textContent = `
@@ -10,6 +12,7 @@ body.hero-on #list .thead.hero-h::before,body.hero-on #list .thead.hero-h::after
   const FIRST = /^https?:/.test(location.protocol) && !(navigator.serviceWorker && navigator.serviceWorker.controller);
   const mq = q => matchMedia(q), calm = mq('(prefers-reduced-motion:reduce)');
   if ((OH.MODULES.find(m => m.key === 'hero') || {}).on) { const i = new Image(); i.fetchPriority = 'high'; i.src = base + (mq('(max-width:599px)').matches ? 'still-phone.webp' : 'still-wide.webp'); }
+
   function why() {
     const c = navigator.connection || {}, mem = navigator.deviceMemory, cpu = navigator.hardwareConcurrency || 4;
     if (calm.matches) return '움직임 줄이기'; if (c.saveData || mq('(prefers-reduced-data:reduce)').matches) return '데이터 절약';
@@ -19,6 +22,7 @@ body.hero-on #list .thead.hero-h::before,body.hero-on #list .thead.hero-h::after
     return '';
   }
   let on = false, box = null, cv = null, H = null, st = '전', raf = 0, t = 0, last = 0, seen = false, moved = 0, done = 0, wide = null, slow = 0, count = 0, wait = 0, lateOk = false, ob = null, vo = null;
+
   const rc = () => S.tab !== 'today' ? null : $('#list .thead');
   const mark = () => { const r = rc(); if (r) r.classList.add('hero-h'); return r; };
   const size = () => { const r = rc(); if (H && r) H.size(r.clientWidth, r.clientHeight); };
@@ -49,6 +53,7 @@ body.hero-on #list .thead.hero-h::before,body.hero-on #list .thead.hero-h::after
     st = '켬'; t = 0; last = 0; ob = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) { last = 0; go(); } else { cancelAnimationFrame(raf); raf = 0; } }, { threshold: .25 });
     mount(); requestAnimationFrame(() => box && box.classList.add('on'));
   }
+
   function plan() { if (wait || st !== '전') return; const later = () => { if (performance.now() > 12000 && !lateOk) { wait = 0; st = '느린 통신'; return; } wait = setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { wait = 0; boot(); }, { timeout: 5000 }), 1500); };
     wait = 1; document.readyState === 'complete' ? (lateOk = true, later()) : addEventListener('load', later, { once: true }); }
   addEventListener('resize', () => { if (!H) return; if (wide !== !mq('(max-width:599px)').matches) { kill('전'); plan(); } else { size(); H.render(t < H.end ? t : 0); } });
@@ -57,6 +62,7 @@ body.hero-on #list .thead.hero-h::before,body.hero-on #list .thead.hero-h::after
   document.addEventListener('pointermove', e => { const r = H && e.pointerType === 'mouse' && e.target.closest && e.target.closest('.hero-h'); if (!r) return; const b = r.getBoundingClientRect();
     H.P.tx = (e.clientX - b.left) / b.width * 2 - 1; H.P.ty = (e.clientY - b.top) / b.height * 2 - 1; moved = performance.now(); go(); }, { passive: true });
   document.addEventListener('pointerdown', e => { if (H && t >= H.end && performance.now() - done > 6000 && e.target.closest && e.target.closest('.hero-h')) { t = 0; last = 0; go(); } }, { passive: true });
+
   function app() {
     const a = $('.morelist [data-app]'), old = $('.hero-app'); if (!a || !on) { if (old && !on) old.remove(); return; }
     const still = why() && !/WebGL/.test(why()); if (old) { if (still && old.querySelector('video')) old.querySelector('video').remove(); return; }

@@ -1,8 +1,12 @@
+
+
 (function () {
   "use strict";
   const OH = window.OH, { esc, md } = OH.h, B = OH.base, MAX = 3;
+
   const none = t => /^(https:\/\/|front\/m\/)/.test(t.사진 || '') ? `<a class="cmp-pp" target="_blank" rel="noopener" href="${esc(t.사진)}">포스터 확인</a>` : '<span class="sub">-</span>';
-  const closeText = t => OH.h.endText(t, true).replace(/^레지 마감 /, '');
+
+  const closeText = t => { const s = OH.h.endText(t, true), r = s.replace(/^레지 마감 /, ''); return r === s || /\d{1,2}:\d{2}|\d\s*시(?!간)|휴식\(\d+분\) 때까지/.test(r) ? r : '포스터 표기: ' + r; };
   const tour = id => { const t = B.tourById(id); return t && t.날짜 >= OH.TODAY && B.pubById[t.펍] ? t : null; };
   const list = () => { const v = OH.store.get('cmp', []); return Array.isArray(v) ? v.filter(tour).slice(0, MAX) : []; };
   const label = id => list().includes(id) ? '✓ 비교에 담김 (빼기)' : list().length >= MAX ? `비교는 ${MAX}개까지` : '+ 다른 대회와 비교';

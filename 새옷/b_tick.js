@@ -1,3 +1,7 @@
+
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, H = OH.h, { esc, md, DOW, dOf, addDay } = H, B = OH.base, KEY = '이용권', SOON = 7;
@@ -15,6 +19,8 @@
   const at = (pid, d) => pid ? live().filter(x => x.펍 === pid && (!x.기한 || !d || d <= x.기한)) : [], sum = a => a.reduce((n, x) => n + x.장, 0);
   const pubOf = s => { const k = txt(s, 40).replace(/\s/g, ''); const p = k && B.pubs.find(p => p.이름.replace(/\s/g, '') === k); return p ? p.id : ''; };
   const calHref = x => { const a = addDay(x.기한, -1) < OH.TODAY ? x.기한 : addDay(x.기한, -1); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('이용권 기한 ' + name(x)) + '&dates=' + a.replace(/-/g, '') + '/' + addDay(x.기한, 1).replace(/-/g, ''); };
+
+
   const flat = s => String(s || '').replace(/\s/g, '');
   const plan = (rid, 곳, d, n, 이름) => {
     if (!rid || db.뺀.includes(rid) || !(n > 0)) return null;
@@ -28,10 +34,12 @@
     p.list.forEach(({ x, c }) => { x.장 -= c; x.쓴 += c; }); db.뺀.push(a[0]); undo = null;
     if (OH.store.set(KEY, db)) return p.n; db = clean(JSON.parse(old)); return -1;
   };
+
   const css = document.createElement('style');
   css.textContent = `.tk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--point);border-radius:10px;background:var(--card);padding:6px 6px 6px 12px;margin:0 0 10px}.tk-line span{min-width:0;overflow-wrap:anywhere}.tk-line button{min-height:44px;flex:none}
 .tk{margin:0 0 10px}.tk h3{margin:0;font-size:17px;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all}.tk .tk-m{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 8px}.tk .tk-m b{font-size:17px}.tk .hot{color:#C62828;font-weight:800}.tk .row{flex-wrap:wrap}.tk .row>*{flex:1 1 40%;min-height:44px}.tk-old{opacity:.75}`;
   document.head.appendChild(css);
+
   const dList = () => `<datalist id="tk_pubs">${B.pubs.filter(p => !p.행사장).map(p => `<option value="${esc(p.이름)}">`).join('')}</datalist>`;
   const form = () => `<div class="box" id="tk_form"><b>${f.id ? '이용권 고치기' : '이용권 적기'}</b><div class="form" data-form="tick" style="margin-top:8px">
       <label class="wide">어디 것<input data-f="곳" list="tk_pubs" maxlength="40" autocomplete="off" value="${esc(f.곳)}" placeholder="매장이나 대회 이름"></label>${dList()}
@@ -49,6 +57,7 @@
       <div class="tk-m"><b>${x.장}장</b>${x.기한 ? `<span class="${n <= SOON ? 'hot' : ''}">${dd(x.기한)}까지 · ${word(n)}</span>` : '<span class="sub">기한 안 적음</span>'}${x.쓴 ? `<span class="sub">${x.쓴}장 씀</span>` : ''}</div>${x.메모 ? `<div class="sub" style="margin-bottom:6px">${esc(x.메모)}</div>` : ''}${next(x)}
       <div class="row" style="margin-top:8px"><button data-b="tick.use" data-id="${esc(x.id)}">한 장 썼음</button>${OH.ON('club') && x.장 > 0 ? `<button data-b="club.pick" data-id="t${esc(x.id)}">🏆 자랑 카드</button>` : ''}${x.기한 ? `<a class="btn" target="_blank" rel="noopener" href="${esc(calHref(x))}">달력에 담기</a>` : ''}<button data-b="tick.edit" data-id="${esc(x.id)}">고치기</button>${delBtn(x)}</div></div>`; };
   const delBtn = x => `<button data-b="tick.del" data-id="${esc(x.id)}">${ask === x.id ? '한 번 더 누르면 지움' : '지우기'}</button>`;
+
   const won = () => { const k = OH.ON('bank') && OH.BLOCKS.bank && OH.BLOCKS.bank.keep; if (!k || !k.give) return []; const g = k.give(), from = addDay(OH.TODAY, -90), had = new Set(db.표.map(x => x.기록).concat(db.넘김));
     return (g && Array.isArray(g.recs) ? g.recs : []).filter(r => r && r.참가권 && r.id && String(r.날짜) >= from && !had.has(String(r.id))).sort((a, b) => String(b.날짜).localeCompare(String(a.날짜))).slice(0, 5); };
   function view() {
@@ -84,6 +93,7 @@
   function input(el) { if (f && el.dataset.f) f[el.dataset.f] = el.value; }
   function after() { if (!jump) return; jump = false; const e = document.getElementById('tk_form'); if (e) e.scrollIntoView({ block: 'nearest' }); }
   const mine = a => a.length ? `🎫 내 이용권 ${sum(a)}장${a[0].기한 ? ` <small>${dd(a[0].기한)}까지</small>` : ''}` : '';
+
   OH.reg('tick', {
     tab: { id: 'tick', label: '내 이용권', solo: true, view }, act, input, after,
     keep: { key: KEY, label: '이용권', unit: '개', tab: 'tick', keys: [KEY], count: () => db.표.length, give: () => db,

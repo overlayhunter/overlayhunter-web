@@ -1,3 +1,6 @@
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, { esc, byTime, startMin, pubLink } = OH.h, B = OH.base;
@@ -7,6 +10,8 @@
   const mmss = min => { const s = Math.max(0, Math.ceil(min * 60)); return two(Math.floor(s / 60)) + ':' + two(s % 60); };
   const dur = min => { const m = Math.max(1, Math.ceil(min)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '') : m + '분'; };
   let timer = null;
+
+
   function model(v, rest) {
     const [a, b] = v.분, ch = v.바뀜 || Infinity, R = v.레지;
     const len = l => { if (Array.isArray(v.표)) { let n = a; for (const [k, w] of v.표) if (l >= k) n = w; return n; } return l < ch ? a : b; };
@@ -37,6 +42,7 @@
     }
     return at;
   }
+
   const eligible = t => !OH.PIN && t && t.레벨 && Array.isArray(t.레벨.분) && t.날짜 === OH.TODAY && startMin(t) != null;
   const t0Of = t => { const [y, mo, d] = t.날짜.split('-').map(Number); return new Date(y, mo - 1, d, 0, startMin(t)).getTime(); };
   function real(t, t0, reg) {
@@ -57,7 +63,10 @@
     const p = pos(m, e); if (!p) return null;
     return Object.assign(p, { how: `${t.시작} 시작 + 레벨 ${t.레벨.분[0]}분${Array.isArray(t.레벨.표) && t.레벨.표.length ? '(' + t.레벨.표.filter(x => x[0] > 1).map(([l, n]) => `${l}레벨부터 ${n}분`).join(', ') + ')' : t.레벨.바뀜 && t.레벨.분[1] !== t.레벨.분[0] ? `(${t.레벨.바뀜}레벨부터 ${t.레벨.분[1]}분)` : ''} + ${m.told ? '포스터에 적힌 쉬는 시간' : m.guess ? '쉬는 시간(모름 · 5레벨마다 10분으로 어림)' : '쉬는 시간'}`, guess: m.guess, reg: m.reg, regAt: m.reg == null ? null : t0 + m.reg * M, toReg: m.reg == null ? null : m.reg - e });
   }
+
+
   const regLen = (v, t) => { if (v != null || !t || !t.레벨 || !Array.isArray(t.레벨.분)) return v; const r = model(t.레벨, t.조건 && t.조건.휴식).reg; return r == null ? v : r; };
+
   const how = s => s.guess ? '(휴식 몰라 어림)' : '(어림)';
   const line = s => { const lv = `<em>지금 ${s.rest ? '휴식' : s.lv + '레벨'}쯤</em>`; return s.regAt == null ? lv + how(s) : s.toReg > 0 ? `${lv}이고 ${hm(Math.round(s.regAt / 3e5) * 3e5)}쯤까지 들어갈 수 있어요${how(s)}` : `${lv}이고 접수는 마감된 듯해요${how(s)}`; };
   const mins = n => n < 60 ? n + '분' : Math.floor(n / 60) + '시간' + (n % 60 ? ' ' + n % 60 + '분' : '');
@@ -72,6 +81,8 @@
     regat: s => s.regAt == null ? '' : '(' + hm(s.regAt) + '쯤 마감)'
   };
   const span = (t, k, s, tag, cls) => `<${tag || 'span'} class="${cls || ''}" data-es="${esc(t.id)}|${k}"${s ? '' : ' hidden'}>${s ? TEXT[k](s) : ''}</${tag || 'span'}>`;
+
+
   function homeDown() {
     document.querySelectorAll('#ttp .es-homep').forEach(p => { const bt = p.parentElement.querySelector('.bt'); if (bt) { bt.appendChild(p.firstElementChild); p.remove(); } });
   }
@@ -91,6 +102,7 @@
   const listHtml = rs => rs.length ? `<h2>예상 현황판 <small>${rs.length}개</small></h2><p class="es-say"><b>예상</b> · ${SAY}. 매장이 실제로 시작한 시각은 모름</p><div class="es-grid">${rs.map(card).join('')}</div>` : '';
   const ids = rs => rs.map(x => x.t.id).join(',');
   function list() { const rs = OH.PIN ? [] : running(); return `<div class="es-list" data-ids="${esc(ids(rs))}">${listHtml(rs)}</div>`; }
+
   function note() {
     for (const id of ['list', 'detail']) {
       const box = document.getElementById(id); if (!box) continue;
@@ -113,6 +125,7 @@
   }
   function after() { tick(); if (!timer) timer = setInterval(tick, 1000); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } document.querySelectorAll('.es-note,.es-pop').forEach(n => n.remove()); }
+
   const css = document.createElement('style');
   css.textContent = `.es-badge[hidden],.es-pop[hidden],.es-badge [hidden],.es-card [hidden]{display:none!important}
     .es-badge{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;font-size:13px;line-height:1.35;font-weight:700;border:1px dashed currentColor;border-radius:2px;padding:1px 6px;font-variant-numeric:tabular-nums}
@@ -130,6 +143,7 @@
     .es-pop small,.es-bb small{display:block;font-size:12px;color:#4A5D78}.es-home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;pointer-events:auto}
     #ttp a.btn.es-home{background:#FFFFFF;color:#0C2240;border:1px solid #B8C7DA;flex-basis:100%;padding:0 10px;font-weight:700;text-decoration:none}`;
   document.head.appendChild(css);
+
   OH.reg('est', {
     slots: {
       tourBadge: t => eligible(t) ? span(t, 'badge', state(t), 'span', 'es-badge') + ' ' : '',

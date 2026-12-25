@@ -1,12 +1,21 @@
+
+
+
+
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, H = OH.h, { esc, md, DOW, dOf } = H;
   const SATW = /satelli|새틀/i, MAINW = /main\s*event|메인\s*이벤트/i;
   const satBlock = () => OH.ON('sat') && OH.BLOCKS.sat && OH.BLOCKS.sat.test ? OH.BLOCKS.sat : null;
   const left = r => r.날짜 >= OH.TODAY && !H.started({ 날짜: r.날짜, 시작: r.시작, 시차분: r.시차분 });
+
   const at = r => { const m = H.startMin(r); return (dOf(r.날짜) - dOf(OH.TODAY)) / 6e4 + (m == null ? 1439 : m + (r.시차분 || 0)); };
   const byAt = (a, b) => at(a) - at(b);
   const when = r => (r.날짜 === OH.TODAY ? '오늘' : `${md(r.날짜)}(${DOW[dOf(r.날짜).getDay()]})`) + (r.시작 ? ' ' + r.시작 : '') + (r.시차분 ? ' 현지' : '');
+
   const CUR = { cpm: 'VND' };
   const bare = v => String(v).replace(/\s*GTD\s*$/i, '');
   function gtd(r) {
@@ -15,11 +24,13 @@
     if (r.해외) { const c = /VND|USD|PHP|JPY|TWD|KRW|원|동/.test(r.보장) ? '' : CUR[r.대회]; return c === undefined ? '' : bare(r.보장) + (c ? ' ' + c : ''); }
     return /KRW/.test(r.보장) ? bare(r.보장) : H.hostGtd(r.보장);
   }
+
   function roster() {
     const a = OH.ON('ad') && OH.BLOCKS.ad && OH.BLOCKS.ad.orgs ? OH.BLOCKS.ad : null;
     if (a) return a.orgs().map(o => ({ who: o.who, host: h => a.isHost(h, o), hit: n => a.named(n, o), logo: a.logoOf(o) }));
     return (OH.D.대회사일정 || []).map(h => ({ who: h.이름, host: x => x === h, hit: () => false, logo: '' }));
   }
+
   const match = t => { const s = satBlock(); return s ? s.test.match(t) : null; };
   function goal(r) {
     const n = String(r.이름 || ''), to = /SATELLITE\s+TO\s+(.+?)(?:\s*-\s*1\s+IN\s+\d+)?\s*$/i.exec(n);
@@ -34,7 +45,8 @@
     return s ? s.이름 : '';
   }
   const online = who => (OH.ON('online') && OH.BLOCKS.online && OH.BLOCKS.online.rows || []).filter(r => r.회사 === who && left(r)).sort(byAt);
-  const proof = t => t.새틀 !== 'r1' || /러너\s*원|RUNNER\s*ONE|\bR1\b/i.test(JSON.stringify(Object.assign({}, t, { 새틀: 0, 사진: 0, 펍: 0 })));
+
+  const proof = t => t.새틀 !== 'r1' || /러너\s*원|RUNNER\s*ONE|\bR1\b/i.test(JSON.stringify(Object.assign({}, t, { 새틀: 0, 사진: 0, 펍: 0 }))) || !!(satBlock() && satBlock().test.runPubs().some(p => p.id === t.펍));
   function rowsOf(o) {
     const hosts = (OH.D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= OH.TODAY && o.host(h)), sid = hosts.map(h => h.큰대회).filter(Boolean);
     const mine = hosts.flatMap(h => (h.일정 || []).filter(r => r && r.이름).map(r => ({ 날짜: r.날짜, 시작: r.시작, 이름: r.이름, 보장: r.보장, 본대회: r.본대회, 펍: r.펍, 시차분: h.시차분 || 0, 해외: !!h.시차분 || h.지역 === '해외', 곳: h.이름, 대회: h.큰대회 })));
@@ -44,16 +56,22 @@
     return { hosts, cut, rows: mine.concat(ok).filter(left).sort(byAt) };
   }
   const isSat = r => !!r.새틀 || SATW.test(r.이름 || '') || !!match(r);
+
   const r1N = o => { const s = o.who === '러너1' ? satBlock() : null, x = s && s.test.links().find(x => x.s.id === 'r1'); return x ? x.sats.filter(H.canGo).length : 0; };
+  const shown = who => who === '러너1' ? '러너원' : who;
   let last = [];
   function cards() {
     const F = OH.BLOCKS.month && OH.BLOCKS.month.fronts ? OH.BLOCKS.month.fronts() : [];
     return roster().map((o, i) => {
       const { hosts, rows, cut } = rowsOf(o), on = online(o.who), n1 = r1N(o);
-      if (!rows.length && !on.length && !cut && !n1) return null;
-      const S = rows.filter(isSat), rest = rows.filter(r => !isSat(r)), main = rest.find(r => MAINW.test(r.이름)), next = main || rest[0];
+      const r1 = o.who === '러너1' && !!satBlock() && satBlock().test.runPubs().length > 0;
+      if (!rows.length && !on.length && !cut && !n1 && !r1) return null;
+
+      const ids = new Set(o.who === '러너1' && satBlock() ? satBlock().test.runPubs().map(p => p.id) : []);
+      const run = OH.base.all().filter(t => ids.has(t.펍) && !t.이벤트 && left(t)).map(t => Object.assign({}, t, { 새틀: t.새틀 || 'r1' }));
+      const S = rows.filter(r => isSat(r) && !ids.has(r.펍)).concat(run).sort(byAt), rest = rows.filter(r => !isSat(r) && !ids.has(r.펍)), main = rest.find(r => MAINW.test(r.이름)), next = main || rest[0];
       const sat = (main && S.find(r => MAINW.test(goal(r) || ''))) || S.find(goal) || S[0];
-      return { i, o, n1, host: hosts[0], sat, next, isMain: !!main, far: !!(sat && next && !goal(sat) && at(sat) > at(next)), on, front: F.find(x => o.hit(x.이름)) || null, first: Math.min(...[sat, next, on[0]].filter(Boolean).map(at)) };
+      return { i, o, n1, r1, host: hosts[0], sat, next, isMain: !!main, far: !!(sat && next && !goal(sat) && at(sat) > at(next)), on, front: F.find(x => o.hit(x.이름)) || null, first: Math.min(...[sat, next, on[0]].filter(Boolean).map(at)) };
     }).filter(Boolean).sort((a, b) => a.first - b.first || a.i - b.i);
   }
   const place = r => (p => p ? p.이름 : '')(r.펍 && OH.base.pubById[r.펍]);
@@ -62,9 +80,9 @@
     const s = c.sat, g = s && goal(s), n = c.next, o = c.on[0], x = c.front;
     const S = s ? `<span class="sp-s"><i>${c.far ? '그 뒤 새틀' : '새틀'}</i> <b>${esc(when(s))}</b> ${esc(place(s))} ${g ? `→ <b>${esc(g)}</b>${/milestone/i.test(s.이름) ? ` <small>${esc(short(s.이름))}</small>` : ''}` : esc(short(s.이름))}</span>` : '';
     const N = n ? `<span class="sp-m"><i>${c.isMain ? '본 대회' : '다음 대회'}</i> <b>${esc(when(n))}</b> ${gtd(n) ? `<b>${esc(gtd(n))}</b> ` : ''}${esc([gtd(n) ? short(n.이름).replace(/\s*[\d,]+\s*GTD\b/i, '') : short(n.이름), place(n)].filter(Boolean).join(' · '))}</span>` : '';
-    const R = c.n1 ? `<span class="sp-r"><b>새틀 ${c.n1}개 보기</b></span>` : '';
-    return `<div class="sp-c" data-who="${esc(c.o.who)}"><button class="sp-p" data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(c.o.who)} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(c.o.who)}</b>`}</button>
-      <div class="sp-t"><div class="sp-h"><b>${esc(c.o.who)}</b>${n || s ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>
+    const R = c.n1 ? `<span class="sp-r"><b>새틀 ${c.n1}개 보기</b></span>` : c.r1 ? `<span class="sp-r"><b>제휴 러너펍 매장 게임 보기</b></span>` : '';
+    return `<div class="sp-c" data-who="${esc(c.o.who)}"><button class="sp-p" data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(shown(c.o.who))} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(shown(c.o.who))}</b>`}</button>
+      <div class="sp-t"><div class="sp-h"><b>${esc(shown(c.o.who))}</b>${n || s ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>
       ${n || s || o || R ? `<button class="sp-b${s && o ? ' sp-3' : ''}" data-b="spon.open" data-who="${esc(c.o.who)}">${R}${c.far ? N : S}${o ? `<span class="sp-o"><i>온라인 새틀</i> <b>${esc(when(o))}</b> → <b>${esc(o.가는)}</b>${o.무료 ? ' · 무료' : ''}<small>게임머니(현금 아님) · ${esc(o.확인)} 확인</small></span>` : ''}${c.far ? S : N}</button>` : ''}</div></div>`;
   }
   let left0 = 0;
@@ -72,9 +90,11 @@
     last = cards(); if (!last.length) return '';
     return `<section class="sp" id="spon" aria-label="대회사 대회 · 새틀"><div class="sp-top"><h2>대회사 대회 · 새틀</h2>${OH.ON('sat') ? '<button data-b="sat.go">새틀 모두 ›</button>' : ''}</div><div class="sp-run">${last.map(card).join('')}</div></section>`;
   }
+
   const rank = r => r.본대회 || (MAINW.test(r.이름) && !isSat(r)) ? 0 : r.보장 && !isSat(r) ? 1 : 2;
   function over() {
     const seen = new Set(), L = roster().flatMap(o => rowsOf(o).rows.filter(r => r.날짜 === OH.TODAY).map(r => ({ o, r }))).sort((a, b) => rank(a.r) - rank(b.r) || byAt(a.r, b.r)).filter(x => { const k = x.o.who + x.r.시작 + x.r.이름; return seen.has(k) ? false : seen.add(k); });
+
     const one = L.filter((x, i) => L.findIndex(y => y.o.who === x.o.who) === i), two = one.concat(L.filter(x => !one.includes(x))).slice(0, 2);
     return L.length ? `<section class="sp-ov"><h2>오늘 대회사 대회</h2>${two.sort((a, b) => byAt(a.r, b.r)).map(({ o, r }) => `<button data-b="spon.cal" data-who="${esc(o.who)}" data-d="${r.날짜}"><b>${esc(r.시작 || '시간 미정')}${r.시차분 ? ' 현지' : ''}</b><span><b>${esc(o.who)}</b> ${esc(short(r.이름))}${gtd(r) ? ` · ${esc(gtd(r))}` : ''}</span><i>›</i></button>`).join('')}<small>올라온 일정 기준 · 참가 인원은 자료가 없어 적지 않습니다</small></section>` : '';
   }
@@ -93,8 +113,12 @@
 #list button.sp-b{flex:1 0 auto;overflow:visible}.sp-b>span,.sp-b>.sp-m,.sp-b>.sp-o,.sp-3>.sp-s,.sp-3>.sp-m{display:block;-webkit-line-clamp:unset;overflow:visible}
 .sp-t>.sp-h:only-child{margin:auto 0;justify-content:center}}
 @media (max-width:599px) and (min-height:600px) and (max-height:739px){.sp-c{height:auto;min-height:118px}}
-.sp-h>b:only-child{padding:10px 0}.sp-b>.sp-r{color:var(--point);font-size:15px}`;
+.sp-h>b:only-child{padding:10px 0}.sp-b>.sp-r{color:var(--point);font-size:15px}
+@media (max-width:599px) and (min-height:600px){.sp-top{min-height:32px}.sp-top button{margin:-6px 0}}
+@media (max-width:374px) and (min-height:600px){.sp{margin-bottom:2px}.sp-c{min-height:0;padding:4px 6px}.sp-p{width:72px}.sp-p .ad-logo{width:66px;height:44px;font-size:15px}#list button.sp-b{font-size:13px;line-height:1.25;gap:2px}.sp-b>.sp-r{font-size:14px}}
+@media (max-width:359px) and (min-height:600px){.sp{margin:-8px 0 0}.sp-top{min-height:20px}.sp-top h2{font-size:14px}.sp-top button{margin:-12px 0}.sp-c{flex-basis:96%;display:block;position:relative;min-height:0;padding:1px 6px}.sp-p{position:absolute;z-index:1;left:6px;top:1px;width:34px;height:24px}.sp-c .sp-p{height:24px}.sp-p .ad-logo{width:34px;height:22px;font-size:9px}.sp-p>b{font-size:9px;padding:0}.sp-h{margin:-10px 0 -9px;padding-left:40px}.sp-h>b:only-child{padding:10px 0}#list button.sp-b{font-size:12px;line-height:1.18;gap:0}.sp-b i,.sp-b small{font-size:11.5px}}`;
   document.head.appendChild(css);
+
   const of = who => cards().find(c => c.o.who === who);
   function cal(c, d) {
     const r = c.next || c.sat; if (!r || !OH.BLOCKS.month) return false;
@@ -107,7 +131,8 @@
       const c = of(d.who); if (!c) return false;
       if (a === 'cal') return cal(c, d.d) || (OH.S.tab = 'sat', true);
       if (a !== 'open') return false;
-      if (c.n1) return satBlock().act('go', { id: 'r1' });
+      if (OH.ON('ad') && OH.BLOCKS.ad.room && OH.BLOCKS.ad.room(c.o.who)) return false;
+      if (c.n1 || c.r1) return satBlock().act('go', { id: 'r1' });
       const i = c.front ? (OH.D.앞포스터 || []).indexOf(c.front) : -1, s = satBlock();
       if (i >= 0) { OH.BLOCKS.month.act('front', { p: i }); return false; }
       const id = s && (c.sat || c.on.length) && s.idOf ? s.idOf(c.o.who) : null;

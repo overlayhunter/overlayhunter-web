@@ -1,9 +1,12 @@
+
+
 (function () {
   "use strict";
   const OH = window.OH, H = OH.h, B = OH.base, { esc, md, DOW, dOf } = H;
   const W = 1080, MAXH = 3000, HEAD = 210, FOOT = 140, PAD = 44, TIMEW = 170, X = PAD + TIMEW + 16, TEXTW = W - X - PAD;
   let date = '', region = '', msg = '', pages = [], made = '', copyText = '';
   const day = d => md(d) + '(' + DOW[dOf(d).getDay()] + ')';
+
   const withFilter = (r, fn) => { const S = OH.S, o = [S.fr, S.ft, S.fw]; S.fr = r; S.ft = S.fw = ''; try { return fn(); } finally { [S.fr, S.ft, S.fw] = o; } };
   function regions(d, keep) {
     const box = document.createElement('div');
@@ -13,6 +16,7 @@
   }
   const closeText = t => {
     const s = H.endText(t, true).replace(/^레지 마감 /, '').replace(/ 마감됨$|까지 참가$/, '').replace(/쯤 마감\s*예상$/, '쯤 예상');
+
     return H.closeMin(t) >= 1440 && H.startMin(t) < 1440 && !s.startsWith('다음 날') ? '다음 날 ' + s : s;
   };
   const gtd = t => { if (!t.보장) return ''; const s = H.gtdText(t), u = H.gtdUnit(t); return u && u !== '참가권' && !s.includes(u) ? `${s} (${u})` : s; };
@@ -27,7 +31,10 @@
   const regionName = () => region ? (regions(date, region).find(x => x.v === region) || { l: region }).l : '';
   const title = () => `${day(date)} ${regionName() ? regionName() + ' ' : ''}홀덤 대회`;
   const stamp = () => { const m = String(OH.D.만든때 || ''); return m.length >= 16 ? md(m.slice(0, 10)) + ' ' + m.slice(11, 16) : md(OH.D.기준); };
+
+
   const font = (px, bold) => `${bold ? 800 : 500} ${px}px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`;
+
   function wrap(g, text, f, max) {
     g.font = f; const out = []; let line = '';
     for (const word of String(text).split(/\s+/).filter(Boolean)) {
@@ -82,9 +89,11 @@
   }
   const asText = list => [`${title()} (${list.length}개)`, ''].concat(list.map(r => [`${r.time ? r.time + ' ' : ''}${r.shop}${r.area ? ' (' + r.area + ')' : ''}`, r.name, r.who,
     r.gtd, r.close && '마감 ' + r.close, r.place].filter(Boolean).join(' · ')), '', `overlayhunter.kr · 자료 시각 ${stamp()}`, '가기 전에 매장에 확인해 주세요').join('\n');
+
   const fileName = i => `홀덤대회_${date.slice(5)}${regionName() ? '_' + regionName().replace(/[^가-힣A-Za-z0-9]+/g, '') : ''}${pages.length > 1 ? '_' + (i + 1) : ''}.png`;
   const files = () => pages.map((u, i) => { const bin = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); return new File([a], fileName(i), { type: 'image/png' }); });
   const canShare = () => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } };
+
   function view() {
     if (!date || date < OH.TODAY) date = OH.TODAY;
     const dates = [...new Set([OH.TODAY, date].concat(B.all().map(t => t.날짜).filter(d => d >= OH.TODAY)))].sort().slice(0, 40);
@@ -109,11 +118,13 @@
     try { navigator.clipboard.writeText(copyText).then(ok, old); } catch (e) { old(); }
   }
   const openBtn = (d, text) => `<button type="button" class="tpic-open" data-b="pic.open" data-d="${esc(d)}">${text}</button>`;
+
   const css = document.createElement('style');
   css.textContent = `.tpic{max-width:720px;margin:0 auto}.tpic select{width:100%;min-height:48px}.tpic img{display:block;width:100%;height:auto;margin-top:12px;border:1px solid var(--line);-webkit-touch-callout:default}
 .tpic-row{display:flex;gap:8px;margin-top:10px}.tpic-row button{flex:1;min-height:48px}.tpic .tpic-save{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;font-weight:800}
 .tpic-text{width:100%;min-height:180px;margin-top:8px}#list .tpic-open{display:block;width:100%;min-height:48px;margin:10px 0;font-weight:800}`;
   document.head.appendChild(css);
+
   OH.reg('pic', {
     tab: { id: 'pic', label: '대회 표 그림', view, solo: true },
     slots: { todayEnd: () => openBtn(OH.TODAY, '오늘 대회 표 그림 ›'), calEnd: () => openBtn(OH.S.day >= OH.TODAY ? OH.S.day : OH.TODAY, '대회 표 그림 만들기 ›') },

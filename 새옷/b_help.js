@@ -1,6 +1,13 @@
+
+
+
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, { esc } = OH.h;
+
   const TERMS = [
     ['GTD', '주최 측이 최소한 이만큼은 시상하겠다고 약속한 크기입니다.', 'GTD|보장 시상'],
     ['레지 마감', '참가 접수를 받는 마지막 때입니다. 그 전이면 시작한 뒤에 가도 들어갈 수 있습니다.', '레지 ?마감|REG\\.? ?CLOSE'],
@@ -25,6 +32,7 @@
   const opened = {};
   let hidden = OH.store.get('처음카드_그만', false) === true;
   const line = i => `<b>${esc(TERMS[i][0])}</b> · ${esc(TERMS[i][1])}`;
+
   function terms(where) {
     const w = String(where || 'main'), cur = opened[w];
     return `<div class="hp-terms" data-where="${esc(w)}"><div class="chips">${TERMS.map(([n], i) => `<button type="button" data-b="help.term" data-i="${i}" class="${cur === i ? 'on' : ''}" aria-expanded="${cur === i}">${esc(n)}</button>`).join('')}</div>
@@ -67,6 +75,7 @@
       ${terms('first')}
       <p class="hp-link"><a class="btn" href="/guide/" data-old>더 자세한 글 보기 ›</a></p>`;
   }
+
   function mark(root) {
     if (!root || root.dataset.hp || !OH.ON('help')) return; root.dataset.hp = 1;
     const seen = new Set(), W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
@@ -88,12 +97,14 @@
     const P = bt.closest('#ttp'); if (P && innerWidth >= 600) { const r = P.getBoundingClientRect(); if (r.bottom > innerHeight - 8) P.style.top = Math.max(8, innerHeight - 8 - r.height) + 'px'; }
   }
   const shown = () => document.getElementById('app').classList.contains('has-detail');
+
   function key() {
     const d = document.getElementById('detail'), h = shown() && d && [...d.querySelectorAll('h2')].find(x => /^오늘/.test(x.textContent));
     if (!h || d.querySelector('.hp-key') || !d.querySelector('.ohead .tag,.ohead .st.hot,.ohead .en')) return;
     h.insertAdjacentHTML('afterend', '<p class="hp-key"><span class="tag okgo">참가 가능</span> 시작한 뒤에 가도 들어갈 수 있음 <span class="hp-key2"><b>○시까지 참가</b> 그 시각 전에 가면 들어갈 수 있음</span></p>');
   }
   const LINK = '<p class="hp-link"><button type="button" data-b="help.words">처음 가는 날 순서 · 말 뜻 보기 ›</button></p>';
+
   const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
   let noKakao = OH.store.get('카톡안내_그만', false) === true;
   const kakaoBox = () => `<div class="hp-kk" role="note"><span>카톡 안에서 연 화면입니다. 여기서는 파일 저장이 안 될 수 있고, 여기에 적은 기록은 크롬·사파리에서 안 보입니다.</span><div><a class="btn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">${/iPhone|iPad|iPod/.test(navigator.userAgent) ? '사파리로' : '크롬으로'} 열기</a><button type="button" data-b="help.nokakao">다시 안 보기</button></div></div>`;
@@ -102,6 +113,7 @@
     const L = document.getElementById('list');
     if (['bank', 'my'].includes(OH.S.tab) && !L.querySelector('.hp-kk')) L.insertAdjacentHTML('afterbegin', kakaoBox());
   }
+
   const toasts = () => document.querySelectorAll('body>[role=status]');
   document.addEventListener('click', () => toasts().forEach(e => e.remove()), true);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.getAttribute('role') === 'status') setTimeout(() => n.remove(), 2500); }))).observe(document.body, { childList: true });
@@ -133,6 +145,7 @@ button.hp-w.hp-w.hp-w::after{content:"";position:absolute;inset:-4px -5px} butto
 .hp-link{margin:16px 0 0;text-align:center}.hp-link button,.hp-link .btn{min-height:44px;font-size:14px;padding:0 14px}
 .hp-key{margin:0 0 9px;font-size:13.5px;line-height:1.75;color:var(--dim);word-break:keep-all}.hp-key b{color:var(--ink)}.hp-key2{display:inline-block;margin-left:8px}@media (max-width:599px){.hp-key2{display:block;margin:0}}`;
   document.head.appendChild(css);
+
   OH.reg('help', {
     tab: { id: 'first', label: '처음 오신 분 · 말 뜻', view, solo: true },
     slots: { terms, firstCard, firstTop }, after, mark,

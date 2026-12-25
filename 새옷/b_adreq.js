@@ -1,3 +1,6 @@
+
+
+
 (function () {
   "use strict";
   const OH = window.OH; if (!OH) return;
@@ -6,6 +9,7 @@
   const TERM = [['1', '1개월'], ['3', '3개월']];
   const STEPS = ['자리 보기', '고르기', '광고 문구', '보내기'];
   const LIM = { who: 10, sub: 14, gtd: 10 };
+
   const PLACES = [
     { id: 'top', name: '맨 위 띠', ok: () => true, tag: '지금 됩니다', where: '거의 모든 화면의 맨 위. 한 칸씩 6초마다 다른 광고와 돌아가며 나옵니다. 대회를 관리하는 사장님 화면에는 안 나옵니다.', text: '상호 10자, 작은 설명 14자, 누르면 열릴 주소. 둘 다 길게 쓰면 폰에서 잘려서 미리 보기에서 알려 드립니다.' },
     { id: 'spon', name: "'오늘' 화면 대회사 칸", ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'오늘' 화면에서 맨 위 띠 바로 아래. 매장 대회보다 먼저 보입니다. 대회사마다 카드 한 장이고 옆으로 넘겨 봅니다.", text: '대회 포스터, 다음 새틀 시각과 따면 가는 대회, 본 대회 날짜와 GTD. 앞으로 열리는 일정이 있는 대회사만 나옵니다.' },
@@ -20,6 +24,7 @@
     Object.keys(d).forEach(k => { if (k === 'slots') d.slots = Array.isArray(o.slots) ? o.slots.filter(x => PLACES.some(p => p.id === x)) : []; else if (typeof o[k] === 'string') d[k] = o[k]; });
     return prune(d);
   };
+
   const fits = (id, biz) => id !== 'partner' || biz === 'pub';
   const prune = o => { o.slots = o.slots.filter(x => fits(x, o.biz)); return o; };
   let d = load(), step = 0, ask = false, undo = null, tried = false, note = '';
@@ -32,6 +37,7 @@
   const bizName = () => (BIZ.find(b => b[0] === d.biz) || ['', ''])[1];
   const dateOk = s => /^\d{4}-\d\d-\d\d$/.test(s);
   const NODATE = '미정';
+
   const MOCK = {
     top: [['앱 이름'], ['맨 위 띠', 1, 34], ["'오늘' 대회 목록", 0, 86]],
     spon: [['앱 이름'], ['맨 위 띠'], ['대회사 칸', 1, 50], ["'오늘' 대회 표", 0, 66]],
@@ -43,6 +49,9 @@
   const mock = id => { const p = PLACES.find(x => x.id === id); return `<figure class="aq-mk" data-mock="${id}"><div role="img" aria-label="${p.name} 자리: 화면에서 테두리를 두른 곳">${MOCK[id].map(([t, on, h]) => `<span${on ? ' class="on"' : ''}${h ? ` style="min-height:${h}px"` : ''}>${t}</span>`).join('')}</div><figcaption>${p.name}</figcaption></figure>`; };
   const mocks = ids => ids.length ? `<div class="aq-mks">${PLACES.filter(p => ids.includes(p.id)).map(p => mock(p.id)).join('')}</div>` : '';
   const linkOk = s => /^https:\/\/[^\s\/?#.]+(\.[^\s\/?#.]+)+([\/?#]\S*)?$/i.test(s);
+
+
+
   const BAN = ['바카라', '슬롯', '토토', '머니충전', '게임머니', '환전', '머니상', '총판', '텔레그램', '추천인', '가입코드'];
   function banHit(t) {
     const hit = BAN.find(w => t.replace(/\s/g, '').includes(w));
@@ -75,6 +84,8 @@
     else if (d.start < OH.TODAY) m.push('시작 날짜가 지났습니다. 오늘이나 그 뒤 날짜로 골라 주세요.');
     return m;
   }
+
+
   function text() {
     const sl = PLACES.filter(p => d.slots.includes(p.id)).map(p => `- ${p.name} (${can(p, d.biz) ? '지금 되는 자리' : '되는지 여쭙니다'})`);
     const v = k => d[k].trim() || '(없음)';
@@ -83,6 +94,8 @@
       `누르면 열릴 주소: ${v('link')}`, '', '로고가 있으면 이 메일에 붙이겠습니다.', '금액을 안내해 주세요.'].join('\n');
   }
   const mailto = () => `mailto:${MAIL}?subject=${encodeURIComponent('광고 신청 - ' + d.who.trim())}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}`;
+
+
   const KINDS = [
     { id: 'org', name: '대회사', biz: 'org', slots: ['top', 'spon', 'today', 'cal'], who: '이번 주, 다음 주에 열리는 큰 대회를 찾는 손님이 봅니다.',
       where: "맨 위 띠와 '오늘' 화면의 대회사 칸에 나옵니다. 둘 다 매장 대회보다 위입니다. 대회 GTD 금액이나 날짜가 있으면 '오늘'·'달력' 화면 아래에도 나옵니다." },
@@ -94,6 +107,7 @@
       where: '맨 위 띠에 다른 광고와 돌아가며 나옵니다. 다른 자리는 메일로 물어봐 주세요.' },
   ];
   let kind = 'org';
+
   function scale() {
     const D = OH.D, T = OH.TODAY, pubs = OH.base.pubs, ids = new Set(pubs.map(p => p.id));
     const hosts = (D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= T);
@@ -111,6 +125,7 @@
   const badge = (yes, t) => `<span class="aq-tag ${yes ? 'yes' : ''}">${t}</span>`;
   const bar = () => `<div class="aq-s">${STEPS.map((t, i) => `<span class="${i === step ? 'on' : ''}"${i === step ? ' aria-current="step"' : ''}>${i + 1}. ${t}</span>`).join('')}</div>`;
   const backBtn = () => `<button data-b="adreq.go" data-n="${step - 1}">‹ 이전</button>`;
+
   function S0() {
     const kept = dirty()
       ? (ask ? `<div class="card aq" role="alert"><b>적던 광고 신청을 지울까요?</b><div class="aq-row"><button data-b="adreq.wipe" data-yes="1">지우고 새로</button><button class="main" data-b="adreq.no">안 지울래요</button></div></div>`
@@ -167,6 +182,8 @@
     if (step > 2 && check().length) step = 2;
     return `<div class="aqw"><h1>광고 안내</h1><div class="sub">가입 없이 자리를 보고 신청 글을 만듭니다. 적은 것은 이 기기에만 남습니다.</div>${bar()}${[S0, S1, S2, S3][step]()}</div>`;
   }
+
+
   function sample() {
     const org = d.biz === 'org', a = { id: 'preview', who: d.who.trim() || '상호', sub: d.sub.trim(), link: linkOk(d.link.trim()) ? d.link.trim() : '' };
     if (org) { a.gtd = d.gtd.trim(); a.day = d.day.trim(); a.place = d.place.trim(); }
@@ -231,6 +248,7 @@
     document.querySelectorAll('.aq-shot img').forEach(i => { i.onerror = () => i.closest('figure').remove(); });
     if (step === 2) paint();
   }
+
   const top = () => setTimeout(() => { const e = document.getElementById('list'); if (e) e.scrollTop = 0; scrollTo(0, 0); }, 0);
   function act(a, el) {
     note = '';
@@ -267,6 +285,7 @@
     if (c) { c.innerHTML = checkHtml(); const b = document.getElementById('aq_make'); if (b) b.disabled = !!check().length; paint(); }
   }
   window.addEventListener('resize', () => document.querySelectorAll('.aq-view iframe[data-ready]').forEach(measure));
+
   const css = document.createElement('style');
   css.textContent = `.aqw{max-width:640px;margin:0 auto}.aqw .card.aq{display:block;padding:16px;margin-top:12px;min-width:0}.aqw h2{font-size:20px;margin:0 0 8px}.aqw p{margin:8px 0;font-size:15px;line-height:1.5}.aqw p a{display:inline-block;padding:12px 0;color:inherit;overflow-wrap:anywhere}
 .aqw button,.aqw a.btn{min-height:46px;font-size:16px}.aq-h{display:block;font-size:16px;margin:14px 0 8px}.aq-h:first-child{margin-top:0}

@@ -1,7 +1,11 @@
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, { esc, md, won, DOW, dOf } = OH.h, B = OH.base;
   const num = x => { const n = Math.round(Number(String(x ?? '').replace(/,/g, ''))); return Number.isFinite(n) && n > 0 ? Math.min(n, 1e12) : 0; };
+
   function money(x, unit) {
     let s = String(x ?? '').replace(/[,\s]/g, ''), t = 0;
     if (unit && s.endsWith(unit)) s = s.slice(0, -unit.length);
@@ -33,6 +37,7 @@
       now: n && isDay(n.날짜) && Number(n.켠때) > 0 ? Object.assign(clean(n), extra(n), { 켠때: Math.min(Number(n.켠때), Date.now()) }) : null,
       recs: (Array.isArray(o.recs) ? o.recs : []).filter(r => r && isDay(r.날짜)).map(clean) };
   };
+
   const DRAFT = '적던기록';
   function draft() {
     const o = OH.store.get(DRAFT, null); if (!o || typeof o !== 'object') return null;
@@ -45,11 +50,15 @@
   const save = () => { const good = OH.store.set('가계부', db); if (!good) msg = '⚠ 저장이 안 됐습니다. 이 기기의 저장 공간을 확인해 주세요.'; return good; };
   f = draft();
   const put = ch => { const old = db; db = Object.assign({}, db, ch); if (save()) return true; db = old; return false; };
+
+
   const k = r => r.통화 === 'KRW' ? 1 : r.환율 / CUR[r.통화][2], kr = (r, x) => Math.round(num(x) * k(r));
+
   const re1 = (r, one) => r.리바인값 != null ? r.리바인값 : r.리바인글 ? 0 : one;
   const reUnk = r => !!r.리바인글 && r.리바인값 == null && num(r.리바인) > 0;
   const tk = r => r.방식 === '티켓', tks = r => Math.max(0, num(r.티켓) + num(r.리바인) * re1(r, num(r.티켓)) - (r.얼리받음 ? Math.min(num(r.얼리장), num(r.티켓)) : 0));
   const tkText = r => (r.티켓이름 || '티켓') + ' ' + tks(r) + '장';
+
   function fee(x) {
     const o = { 돈: 0, 이름: '', 장: 0, 먼저: '', 리글: '', 리장: null, 리돈: null };
     const s = String(x || '').replace(/^ENTRY\s*CONDITION\s*:\s*/i, '');
@@ -102,6 +111,7 @@
   const mAdd = (m, n) => isoD(new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).slice(0, 7);
   const ran = () => Math.max(0, Math.floor((Date.now() - db.now.켠때) / 60000));
   const spentNow = () => { const u = sum(db.recs.filter(r => r.날짜.startsWith(OH.TODAY.slice(0, 7)))); return u.buy + u.etc + u.unkEtc + (db.now ? cost(db.now) : 0); };
+
   const css = document.createElement('style');
   css.textContent = `.bk{max-width:720px;margin:0 auto}.bk .big3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bk .big3 .box{margin:0;padding:12px}.bk .big3 b{display:block;font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -120,6 +130,8 @@
 #bk_toast{position:fixed;left:12px;right:12px;top:10px;max-width:520px;margin:0 auto;z-index:10000;display:flex;align-items:center;gap:10px;background:#0C2240;color:#fff;border:2px solid #1E88E5;border-radius:10px;padding:8px 8px 8px 12px}#bk_toast span{flex:1}#bk_toast button{min-height:44px;flex:none;background:#1E88E5;color:#fff;font-weight:700}
 .bk .now{border-color:var(--point)}.bk .now .clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}`;
   document.head.appendChild(css);
+
+
   let pts = [];
   const X = i => 8 + i * (584 / Math.max(1, pts.length - 1));
   function chart() {
@@ -142,6 +154,8 @@
     x.setAttribute('x1', X(i)); x.setAttribute('x2', X(i)); x.setAttribute('visibility', 'visible'); c.setAttribute('cx', X(i)); c.setAttribute('cy', p.py);
     document.getElementById('bk_tip').textContent = p.d + ' · 누적 ' + sg(p.y);
   });
+
+
   const endDraft = () => !!(f && f.끝냄 && db.now && f.끝냄 === db.now.id);
   const feeLater = n => !!n.참가비필요 && !tk(n) && !num(n.바이인) && !n.바이인적음;
   function nowCard() {
@@ -156,6 +170,8 @@
       <button class="sm" style="margin-top:8px" data-b="bank.drop">${ask === 'now' ? '한 번 더 누르면 없던 일로' : '잘못 눌렀어요'}</button></div>`;
   }
   setInterval(() => { if (db.now) ['bk_el', 'bk_el2'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = hm(ran()); }); }, 20000);
+
+
   const startable = t => { if (OH.PIN) return false; const day = OH.h.realDay(), s = OH.h.startMin(t);
     return t.날짜 === OH.h.addDay(day, -1) || t.날짜 === day && s != null && s - OH.h.nowMin() <= 60; };
   const tourAct = t => {
@@ -170,6 +186,7 @@
     e.innerHTML = `<span>기록을 시작했습니다. 이 폰에만 저장됩니다.</span><button type="button" data-b="bank.undo" data-id="${esc(id)}">되돌리기</button>`;
     document.body.appendChild(e); setTimeout(() => e.remove(), 10000);
   }
+
   let rcN = 0;
   const DIRTY = '적다 멈춘 값이 있습니다. 이 줄을 한 번 더 누르면 그 값을 버리고 이 기록을 엽니다.';
   function recent() {
@@ -177,6 +194,7 @@
     const a = sorted().reverse(), n = rcN || 3, left = a.length - n;
     return `<div id="bk_recent"><h2>최근 기록</h2>${a.slice(0, n).map(r => row(r, 'recent') + (ask === 'edit:' + r.id ? `<div class="band soft" role="alert">${DIRTY}</div>` : '')).join('')}${left > 0 || rcN ? `<div class="row" style="margin-top:8px">${left > 0 ? `<button class="sm" data-b="bank.rc">${rcN ? `더 보기 (남은 ${left}개)` : `나머지 ${left}개 펼치기`}</button>` : ''}${rcN ? '<button class="sm" data-b="bank.rcx">접기</button>' : ''}</div>` : ''}</div>`;
   }
+
   let rep = false, repHide = true, repMsg = '';
   function repLines() {
     const m = OH.TODAY.slice(0, 7), rs = db.recs.filter(r => r.날짜.startsWith(m)), s = sum(rs), hide = repHide || db.hide, c = new Map();
@@ -208,6 +226,7 @@
       ${repMsg ? `<div class="sub" role="status">${repMsg}</div>` : ''}` : '<div class="note">이번 달에 적은 기록이 아직 없습니다.</div>'}
       <button class="sm" style="margin-top:8px" data-b="bank.rep">접기</button></div>`;
   }
+
   function row(r, to) {
     const sub = [r.종류, r.이름 && r.장소, tk(r) ? '🎫 ' + tkText(r) : '', r.얼리받음 ? '얼리 할인' : '', r.리바인 ? '리바인 ' + r.리바인 + '번' : '', r.분 ? hm(r.분) : '', r.순위 ? r.순위 + '등' + (r.엔트리 ? '/' + won(r.엔트리) + '엔트리' : '') : '', r.참가권 ? '🎟 ' + r.참가권 : '', r.통화 !== 'KRW' ? (r.환율 ? CUR[r.통화][0] : '⚠ 환율 없음') : '', r.핸드 ? '🃏 핸드' : ''].filter(Boolean).join(' · ');
     return `<button class="trow" data-b="bank.${to === 'recent' ? 'recent' : 'edit'}" data-id="${r.id}"><span class="t">${md(r.날짜)}<span class="sub"> ${DOW[dOf(r.날짜).getDay()]}</span></span><span class="n"><span>${OH.h.plgName(String(r.장소 || '').trim())}${esc(r.이름 || r.장소) || '이름 없음'}</span><span class="sub">${esc(sub)}</span></span><span class="m">${unk(r) ? '값 모름' : sg(net(r))}</span></button>`;
@@ -238,6 +257,7 @@
       ${ks.map(key => { const q = g.get(key), t = sum(q.rs); return `<div class="trow grp"><span class="n"><span>${esc(q.l)}</span><span class="sub">${t.n}번 · 수익률 ${pct(t.roi)}${t.min ? ' · ' + hm(t.min) : ''}${t.unk ? ' · 값 모름 ' + t.unk + '개' : ''}</span></span><span class="m">${tot$(t)}</span></div>`; }).join('') || '<div class="note">아직 기록이 없습니다.</div>'}
       <div class="note">횟수가 적을 때는 실력보다 운이 크게 보입니다. 몇 번 안 친 곳의 숫자는 참고만 하세요.</div>`;
   }
+
   const wallet = () => OH.ON('tick') && OH.BLOCKS.tick && OH.BLOCKS.tick.spend || null;
   const spendArgs = r => [r.id, r.장소, r.날짜, tks(r), r.티켓이름];
   function spendBox(rid, note = '') {
@@ -289,6 +309,7 @@
   const reAsk = () => tk(f) ? '리바인 한 번에 몇 장 냈는지 적어 주세요' : '리바인 한 번에 낸 돈을 적어 주세요';
   const badMoney = () => Object.keys(f.못읽음 || {})[0];
   const earlyOver = () => !!f.얼리받음 && !tk(f) && num(f.얼리) > num(f.바이인);
+
   const needFee = () => !!f.참가비필요 && !tk(f) && !num(f.바이인) && !f.바이인적음;
   const nofee = () => f && f.참가비글 ? '이용권·포인트로 내는 곳입니다. 실제로 쓴 돈을 원으로 적어 주세요' : '참가비가 포스터에 없습니다. 실제로 쓴 돈을 원으로 적어 주세요';
   const goField = key => setTimeout(() => { const e = document.querySelector(`#list [data-f="${key}"]`); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } }, 0);
@@ -469,6 +490,7 @@
     const add = fresh(o);
     return put({ start: db.start || num(o.start), limit: db.limit || num(o.limit), hide: db.hide || o.hide === true, recs: db.recs.concat(add) }) ? add.length : -1;
   }
+
   const manT = n => n % 1e4 === 0 ? n / 1e4 + '만' : won(n);
   const lv1 = (r, what) => { const t = B.tourById(r.고른 || r.대회id), x = num((t && t.조건 || {}).첫값1 * 1e4); if (t && /1\s*(?:LV|레벨)[^,()]{0,8}무료/i.test(String(t.참가비 || '')) && r.바이인) return `1레벨에 들어가 무료였으면 ${what} 0으로 고쳐 주세요.`; return x && x !== r.바이인 ? `1레벨 안에 들어갔으면 ${manT(x)} 원입니다. ${what} ${won(x)}으로 고쳐 주세요.` : ''; };
   function pickInto(f, t) {
@@ -516,6 +538,7 @@
     if (key === '날짜') byDate();
   }
   const give = () => ({ 가계부: 1, start: db.start, limit: db.limit, rates: db.rates, hide: db.hide, recs: db.recs });
+
   const again = () => { if (v !== 'form') return; v = 'home'; ask = msg = ''; top(); };
   OH.reg('bank', { host: true, again,
     keep: { key: '가계부', label: '대회 기록', unit: '개', tab: 'bank', keys: ['가계부', DRAFT], count: () => db.recs.length, give, take: join, has: () => !!(db.recs.length || db.start || db.limit || db.now), peek: o => fresh(o).length, extra: o => newSet(o) ? '시작 돈·한도' : '', note: () => db.now ? NOW : '', saved: () => put({ saved: OH.TODAY }) },

@@ -1,3 +1,6 @@
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, { esc, md, dOf } = OH.h, CARD = window.OHCARD; if (!CARD) return;
@@ -11,6 +14,8 @@
   const pic = (c, h) => `<span class="hc" style="--h:${h}px">${isCard(c) ? CARD[c] || CARD[c[1]].replace('>@<', '>' + c[0] + '<') : CARD['?']}</span>`;
   const txt = a => a.map(c => isCard(c) ? c[0].replace('T', '10') + { s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]] : '?').join(' ');
   const deal = (x, i) => txt(x.board.slice(i === 1 ? 0 : NEED[i] - 1, NEED[i]));
+
+
   function rank(cs) {
     const v = cs.map(c => 14 - RANK.indexOf(c[0])), cnt = {}; v.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
     const of = k => Object.keys(cnt).map(Number).filter(x => cnt[x] >= k).sort((a, b) => b - a);
@@ -29,6 +34,8 @@
     return [0, ...hi(5)];
   }
   const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0); return 0; };
+
+
   function run(h) {
     const n = h.n, P = POS[n], seats = P.map((_, i) => i), sb = n === 2 ? 0 : n - 2, big = n - 1;
     const start = seats.map(i => h.st[i] || h.st0), stack = start.slice(), put = seats.map(() => 0), tot = seats.map(() => 0), fold = seats.map(() => false);
@@ -70,6 +77,7 @@
       back(); if (live().length < 2) break;
     }
     if (street > 3) street = 3;
+
     const L = live(), lv = [...new Set(L.map(i => tot[i]))].sort((a, b) => a - b), pots = [];
     lv.forEach((v, j) => { const lo = j ? lv[j - 1] : 0, hi = j === lv.length - 1 ? Infinity : v, x = seats.reduce((a, i) => a + Math.max(0, Math.min(tot[i], hi) - lo), 0) + (j ? 0 : dead); if (x) pots.push({ x, who: L.filter(i => tot[i] >= v), win: null }); });
     const seen = i => isCard(h.cards[i][0]) && isCard(h.cards[i][1]), full = h.board.length === 5 && h.board.every(isCard), made = {};
@@ -88,6 +96,8 @@
     const s = snap(ws.map(i => `${P[i]} ${split ? '나눠 가짐' : '승리'} ${bb(got[i])}${made[i] ? ` (${KIND[made[i][0]]})` : ''}`).join(' · '), -1, 'end'); s.win = ws; s.show = L.length > 1;
     return out(null, Object.assign(res, { got, net: seats.map(i => stack[i] - start[i]) }));
   }
+
+
   const newId = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
   const int = (x, lo, hi, def) => Number.isInteger(x) && x >= lo && x <= hi ? x : def;
   function clean(o) {
@@ -109,6 +119,7 @@
   const stash = () => {
     const x = db.draft; if (!x || !x.acts.length) return true; if (!put({ recs: into(x), draft: null })) return false; note = '쓰던 핸드는 목록에 넣어 두었습니다.'; return true;
   };
+
   const css = document.createElement('style');
   css.textContent = `.hd{max-width:720px;margin:0 auto}.hd .hc{display:inline-block;line-height:0;vertical-align:top;isolation:isolate;text-align:left}.hd .cs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.hd .cs button{padding:0;border:0;background:none;min-height:44px}
 .hd .empty{border:1.5px dashed var(--faint);border-radius:5px;width:40px;height:56px;display:inline-flex;align-items:center;justify-content:center;color:var(--faint)}.hd .on .empty{border-color:var(--point);color:var(--point)}
@@ -142,6 +153,8 @@
 @media (min-width:600px){.hd .tb.ten{height:500px}.hd .tb.ten .seat{width:80px;font-size:12px}.hd .tb.ten .mid{width:220px}.hd .pick{height:430px}.hd .pick.ten{height:450px}.hd .sp{width:72px}.hd .sp.now{width:90px}
   .hd .tb{height:440px}.hd .felt{inset:11% 7% 13%}.hd .seat{width:92px;font-size:13px}.hd .mid{width:240px}.hd .mid .hc{--h:56px!important}}`;
   document.head.appendChild(css);
+
+
   function table(x, s) {
     return `<div class="tb${x.n > 9 ? ' ten' : ''}" role="img" aria-label="${esc(s.t)}, 팟 ${bb(s.pot)}"><div class="felt"></div><div class="mid"><span class="sub">${ST[s.street]}</span><br><b>팟 ${bb(s.pot)}</b><div class="cs">${s.board.map(c => pic(c, 42)).join('')}</div></div>
       ${POS[x.n].map((p, i) => {
@@ -163,6 +176,7 @@
     const o = ['', '', '', '']; r.steps.forEach((s, j) => { if (s.kind !== 'board' && s.kind !== 'end' && j) o[s.street] += (o[s.street] ? ' → ' : '') + `<span${s.who === x.hero ? ' class="me"' : ''}>${esc(s.t)}</span>`; });
     return `<div class="log">${ST.map((t, i) => o[i] || seenSt(r, i) ? `<div><b>${t}${i ? ' ' + deal(x, i) : ''}</b>${o[i]}</div>` : '').join('')}</div>`;
   }
+
   function screen() {
     const f = frames(view1).frames; at = Math.max(0, Math.min(f.length - 1, at)); const s = f[at];
     return [table(view1, s), `<div class="cap${s.kind === 'end' ? ' fin' : ''}" role="status">${esc(s.t)}${s.tail ? `<br>${s.tail}` : ''}</div>`];
@@ -190,6 +204,8 @@
       <div data-form="hand" hidden><input type="file" id="hd_file" accept=".json,application/json" data-f="file"></div>
       <div class="note">🔒 이 기기에만 저장됩니다. 폰을 바꾸거나 인터넷 기록을 지우면 사라지니, 가끔 '파일로 보관'을 눌러 두세요. 대회 기록 보관 파일에는 핸드가 안 들어갑니다.</div>${OH.ON('my') ? '<button style="width:100%;margin-top:8px" data-b="my.go">내 정보 · 한 번에 옮기기 ›</button>' : ''}`;
   }
+
+
   const used = () => new Set(h.cards.flat().concat(h.board).filter(isCard));
   const slot = (key, a, n, size = 56) => `<div class="cs">${Array.from({ length: n }, (_, j) => `<button data-b="hand.slot" data-k="${key}" data-j="${j}" class="${pk && pk.k === key && j === a.length ? 'on' : ''}" aria-label="카드 ${j + 1} ${a[j] ? txt([a[j]]) + ' 지우기' : '고르기'}">${a[j] ? pic(a[j], size) : '<span class="empty">＋</span>'}</button>`).join('')}</div>`;
   const MARK = { s: '♠', h: '♥', d: '♦', c: '♣' }, SNAME = { s: '스페이드', h: '하트', d: '다이아', c: '클로버' };
@@ -205,6 +221,8 @@
   }
   const arr = k => k === 'b' ? h.board : h.cards[+k];
   const room = k => { if (k !== 'b') return 2; const p = run(h).pend; return p && p.t === 'board' ? p.need : h.board.length; };
+
+
   const chairs = x => x.n + x.gap.length, taken = x => [...Array(chairs(x)).keys()].filter(p => !x.gap.includes(p));
   const eng = (x, p) => { const o = taken(x); return (x.hero + o.indexOf(p) - o.indexOf(x.ps) + 2 * x.n) % x.n; };
   const phys = (x, i) => { const o = taken(x); return o[(o.indexOf(x.ps) + i - x.hero + 2 * x.n) % x.n]; };
@@ -228,6 +246,7 @@
     h.hero = (btnI(h.n) + o.indexOf(h.ps) - o.indexOf(b) + 2 * h.n) % h.n; h.cards = Array(h.n); h.st = Array(h.n);
     o.forEach(q => { const i = eng(h, q), v = who[q] || [[], 0]; h.cards[i] = v[0]; h.st[i] = v[1]; }); h.win = []; followPk(was);
   }
+
   const setOpen = () => setFlag || !h.acts.length && !h.board.length;
   function pickTable(r) {
     const P = POS[h.n], p = r.pend, set = setOpen(), T = chairs(h), s = r.steps[r.steps.length - 1], now = p && p.t === 'act' ? p.i : -1;
@@ -246,6 +265,7 @@
     const locked = h.acts.length || h.board.length, how = { me: '내가 앉았던 자리를 누르세요', btn: '딜러 버튼(D)이 있던 자리를 누르세요', gap: '빈자리였던 곳을 누르세요 (다시 누르면 앉음)' };
     return `<div class="modes">${[['me', '내 자리'], ['btn', '딜러 버튼'], ['gap', '빈자리']].map(([k, l]) => `<button data-b="hand.mode" data-m="${k}" class="${seatMode === k ? 'on' : ''}" aria-pressed="${seatMode === k}" ${k === 'gap' && locked ? 'disabled' : ''}>${l}</button>`).join('')}</div><div class="how">${how[seatMode]}</div>`;
   }
+
   function ahead(p) {
     const out = [], x = Object.assign({}, h, { acts: h.acts.slice(0, run(h).used) }); let q = p;
     while (!q.street && !q.check) { x.acts = x.acts.concat('f'); q = run(x).pend; if (!q || q.t !== 'act' || q.street || q.i === p.i || out.includes(q.i)) break; out.push(q.i); }
@@ -295,6 +315,8 @@
       <h2 id="hd_note">3. 남길 말 (안 적어도 됨)</h2><div class="form" data-form="hand"><label>날짜<input type="date" data-f="날짜" value="${esc(h.날짜)}"></label><label>펍·대회<input data-f="대회" maxlength="60" value="${esc(h.대회)}"></label><label class="wide">메모<textarea data-f="메모" maxlength="500" placeholder="그때 왜 그렇게 쳤는지, 다음엔 어떻게 할지">${esc(h.메모)}</textarea></label></div>
       <div class="row" style="margin-top:12px"><button class="main" style="flex:1" data-b="hand.save" ${h.acts.length ? '' : 'disabled'}>다 넣었어요 · 확인하기</button><button data-b="hand.drop">${ask === 'drop' ? '한 번 더 누르면 버려집니다' : '버리기'}</button></div>`;
   }
+
+
   function check() {
     const r = run(h), P = POS[h.n], who = i => P[i] + (i === h.hero ? ' (나)' : '');
     const line = (g, lab, t, more = '') => `<button class="line" data-b="hand.fix" data-g="${g}"${more}><b>${lab}</b><span>${t}</span><em>고치기 ›</em></button>`;
@@ -319,6 +341,8 @@
       <div class="row" style="margin-top:12px"><button class="main" style="flex:1;min-height:56px;font-size:19px" data-b="hand.ok">맞습니다 · 저장하기</button><button data-b="hand.back">더 고치기</button></div>`;
   }
   const view = () => `<div class="hd">${mode === 'edit' && h ? edit() : mode === 'check' && h ? check() : mode === 'view' && view1 ? viewer() : list()}</div>`;
+
+
   const pack = x => [x.n, x.ante, x.hero, x.st0, x.st.join('.'), x.cards.map(c => c.join('')).join('.'), x.board.join(''), x.acts.join('.'), x.win.map(w => w.join('')).join('.')].join('/');
   function unpack(s) {
     const m = /^(10|[2-9])\/([01])\/(\d)\/(\d{1,6})\/([\d.]+)\/([\w.]*)\/(\w*)\/([\w.]+)\/([\d.]*)$/.exec(s); if (!m) return null;
@@ -333,6 +357,7 @@
     return [`[핸드 다시보기] ${name(x)} · ${x.n}명 · 내 스택 ${bb(r.start[x.hero])}`, ...ST.map((t, i) => o[i].length || seenSt(r, i) ? t + (i ? ' ' + deal(x, i) : '') + (o[i].length ? ': ' + o[i].map(q => q.t).join(', ') : '') : '').filter(Boolean),
       ...(shown.length ? [shown.map(i => `${POS[x.n][i]} ${txt(x.cards[i])}`).join(' · ')] : []), ...(r.net ? ['결과: ' + r.steps[r.steps.length - 1].t] : [])].join('\n') + `\n\n넘겨 보기: ${location.href.split(/[?#]/)[0]}#hand=${pack(x)}`;
   }
+
   const inBank = () => OH.ON('bank') && !!OH.BLOCKS.bank.host;
   const up = () => setTimeout(() => { const e = document.getElementById('list'); if (e) e.scrollTop = 0; }, 0);
   const halt = () => { clearInterval(play); play = 0; };

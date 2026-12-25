@@ -1,3 +1,7 @@
+
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, esc = OH.h.esc, MD = window.OH_MAP_DATA || { 권역: [] }, SK = window.OH_MAP_SKIN || null;
@@ -6,6 +10,8 @@
   const css = document.createElement('style');
   css.textContent = `#om [hidden]{display:none!important}.om-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}` + (SK ? SK.css : `#om_panel{border:1px solid var(--line);padding:10px;margin-bottom:14px}#om_panel ul{list-style:none;padding:0}`);
   document.head.appendChild(css);
+
+
   const hit = words => { for (const w of words) for (let i = 0; i < Z.length; i++) { const t = Z[i].towns.find(t => w === t || w.replace(/(특별시|광역시|시|군|구)$/, '') === t); if (t) return [i, t]; } return null; };
   const start = words => { for (const w of words) for (let i = 0; i < Z.length; i++) { const t = Z[i].towns.find(t => w.startsWith(t)); if (t) return [i, t]; } return null; };
   function place(p) {
@@ -30,6 +36,8 @@
       return { p, z, town, off, g };
     });
   }
+
+
   let near = { s: '', at: null }, ask = 0;
   const km = (a, b) => { const r = Math.PI / 180, x = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
   const far = d => d < 0.95 ? Math.max(1, Math.round(d * 10)) * 100 + 'm' : (d < 9.95 ? d.toFixed(1) : Math.round(d)) + 'km';
@@ -60,7 +68,9 @@
       navigator.geolocation.getCurrentPosition(v => { if (me !== ask) return; near = { s: 'ok', at: [v.coords.latitude, v.coords.longitude], rough: v.coords.accuracy > 2000 }; drawNear(); }, fail, { timeout: 10000, maximumAge: 60000 });
     } catch (e) { fail(); }
   }
+
   const shutNear = () => { if (near.s) { ask++; near = { s: '', at: null }; drawNear(); } };
+
   document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-pubq],[data-om]')) shutNear(); });
   function byNameGo() {
     shutNear();
@@ -71,6 +81,8 @@
   }
   css.textContent += `.om-near{margin:0 0 12px;word-break:keep-all}.om-near button{min-height:44px}.om-near .om-go,.om-near .om-by{display:block;width:100%;min-height:48px;font-size:16px;font-weight:800}.om-near .om-go{background:var(--꿀,#1E88E5);color:#fff;border:1px solid #1E88E5}.om-near small{display:block;margin-top:4px;font-size:12.5px;color:var(--dim)}.om-near p{margin:6px 0;font-size:14px}.om-near .om-by{margin-bottom:6px}.om-near [data-b="map.near"]:not(.om-go){margin-top:6px;width:100%}
 .om-nh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.om-near ul{list-style:none;margin:0 0 6px;padding:0}.om-near li{margin:0 0 6px}.om-near li>button{display:block;width:100%;min-height:56px;height:auto;padding:8px 10px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line)}.om-nn{display:flex;align-items:center;gap:6px}.om-nn b{flex:1;min-width:0;font-size:16px}.om-nn em{flex:none;font-style:normal;font-weight:800;font-size:15px}.om-nd{display:block;margin-top:2px;font-size:14px;font-weight:400}`;
+
+
   let st = { open: false, z: -1, town: '', q: '' };
   let unfold = false;
   const zname = z => z < 0 ? '찾은 펍' : z === ETC ? '그 밖' : Z[z].name;
@@ -106,6 +118,7 @@
       <div class="om-sbox"><div class="om-search">${SK && SK.find || ''}<input type="search" data-om="q" value="${esc(st.q)}" placeholder="펍 이름·동네 찾기" aria-label="펍 이름·동네 찾기"></div></div>${map}</div>
       ${rest.length ? `<div class="om-chips">${rest.map(chip).join('')}</div>` : ''}<div id="om_panel" ${show ? '' : 'hidden'}>${show ? panel(rs) : ''}</div></div>`;
   }
+
   function after() {
     const el = document.getElementById('om_panel'), d = document.getElementById('detail'); if (!el) return;
     const r = d.getBoundingClientRect(), wide = r.width > 0 && !OH.S.pub;

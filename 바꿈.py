@@ -3,19 +3,30 @@ r"""홈페이지 새 옷 입히기 — 꿀색·먹색·크림색 옷을 유튜�
 
   python -X utf8 바꿈.py                    원본\ → 새옷\  (이 폴더 기준)
   python -X utf8 바꿈.py <본판 폴더> <나갈 폴더>   작업 PC 의 본판에 그대로 돌릴 때
+  인자가 1개거나 나갈 폴더가 본판이면 아무것도 안 쓰고 멈춘다(본판 위에 바로 쓰려면 맨 끝에 --덮어쓰기).
 
 하는 일 (파일마다 이 순서):
   1) 손질표(PATCH): 장식 걷어내기·새 틀 — 원본 글자를 정확히 찾아 바꿈(못 찾으면 '못 찾음'으로 알림, 멈추지 않음)
   2) 글자색 맞추기: 포인트색 바탕 위 글자는 흰색, 남색 바탕 위 포인트 글자는 하늘색
   3) 굵은 테두리·딱딱한 그림자 → 가는 선·부드러운 그림자
   4) 색 바꿈표(MAP): 162가지 색 → 정해진 새 색
-바뀐 파일만 나갈 폴더에 쓴다(안 바뀐 파일은 안 씀). 자료 파일(data*.js)·포스터 만들기·카드·게임판은 건드리지 않는다.
+바뀐 파일만 나갈 폴더에 쓴다(안 바뀐 파일은 안 씀). 줄 끝(CRLF·LF)은 본판 그대로 둔다(고친 줄만 달라짐). 자료 파일(data*.js)·포스터 만들기·카드·게임판은 건드리지 않는다.
 r"""
 import os, re, sys, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = sys.argv[1] if len(sys.argv) > 2 else os.path.join(HERE, "원본")
-DST = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "새옷")
+# 인자는 0개(이 폴더의 원본\ → 새옷\) 아니면 딱 2개(본판 폴더, 나갈 폴더). 1개·3개 이상이면 아무것도 안 쓰고 멈춤.
+_인자 = [a for a in sys.argv[1:] if a != "--덮어쓰기"]
+if len(_인자) not in (0, 2):
+    sys.exit("멈춤: 인자는 없거나 2개여야 합니다 →  python -X utf8 바꿈.py <본판 폴더> <나갈 폴더>   (아무것도 안 썼습니다)")
+SRC = os.path.abspath(_인자[0]) if _인자 else os.path.join(HERE, "원본")
+DST = os.path.abspath(_인자[1]) if _인자 else os.path.join(HERE, "새옷")
+if not os.path.isfile(os.path.join(SRC, "index.html")):
+    sys.exit(f"멈춤: 본판 폴더에 index.html 이 없습니다 → {SRC}   (아무것도 안 썼습니다)")
+if "--덮어쓰기" not in sys.argv:
+    # 나갈 폴더가 본판이거나 본판처럼 생겼으면(= index.html 과 data.js 가 같이 있으면) 덮어쓰지 않고 멈춤
+    if os.path.normcase(SRC) == os.path.normcase(DST) or (os.path.isfile(os.path.join(DST, "index.html")) and os.path.isfile(os.path.join(DST, "data.js"))):
+        sys.exit(f"멈춤: 나갈 폴더가 본판(또는 본판 사본)입니다 → {DST}\n      새 빈 폴더를 주세요. 정말 본판 위에 바로 쓰려면 맨 끝에 --덮어쓰기 를 붙입니다.   (아무것도 안 썼습니다)")
 
 # ── 새 색 ─────────────────────────────────────────
 남색, 깊은남, 파랑, 하늘, 금, 빨강 = "#0C2240", "#071527", "#1E88E5", "#40C4FF", "#FFD640", "#E12D37"
@@ -133,11 +144,14 @@ P_옷 = [
   '#app::before{content:"오버레이 사냥꾼";grid-area:mark;height:42px;display:flex;align-items:center;padding:0 0 0 72px;\n  font:19px/1 var(--제목);letter-spacing:-.01em;color:#fff;\n  background:url("옷_조각/logo.png") 10px 50%/auto 34px no-repeat,linear-gradient(90deg,#0C2240,#123A6E);box-shadow:inset 0 -2px 0 #1E88E5}'),
  ('#app::after{content:"";grid-area:mark;align-self:end;height:12px;margin-bottom:-11px;z-index:4;pointer-events:none;\n  background:url("옷_조각/honey.svg") 0 0/96px 12px repeat-x}',
   '#app::after{content:none}'),
+ # 둘째 묶음(98a2c5e) 폰 머리띠 줄이기: 옛 옷은 바탕 3겹(로고·체크·꿀) → 새 옷은 2겹(로고·남색 바림)
+ ('@media (max-width:599px) and (min-height:480px){#app::before{height:32px;background-size:auto 28px,48px 16px,auto}',
+  '@media (max-width:599px) and (min-height:480px){#app::before{height:34px;background-size:auto 28px,auto}'),
  ('#ad_top{background:#24231F;border-bottom:0;padding:13px 10px 5px;', '#ad_top{background:#0A1E3A;border-bottom:1px solid #1B3A66;padding:9px 10px 5px;'),
  # 아래 메뉴: 그림은 한 벌(선 그림)만 쓰고 색으로 켜짐 표시
  ('#nav{border-top:1px solid #BDBAB2;background:#141414}', '#nav{border-top:1px solid #1B3A66;background:#081A33}'),
  ('#nav button::before{content:"";width:32px;height:25px;border-radius:3px;background:center/21px 21px no-repeat}',
-  '#nav button::before{content:"";width:32px;height:25px;background:currentColor;-webkit-mask:center/22px 22px no-repeat;mask:center/22px 22px no-repeat}'),
+  '#nav button::before{content:"";width:32px;height:25px;background:center/22px 22px no-repeat;opacity:.78}\n#nav button.on::before{opacity:1;filter:brightness(0) invert(1)}'),
  ('#nav button.on{border-top-color:var(--꿀)}\n#nav button.on::before{background-color:var(--종이)}', '#nav button.on{border-top-color:var(--하늘)}'),
  ('#nav button.on{background:none;color:var(--꿀)}', '#nav button.on{background:none;color:var(--하늘)}'),
  # '바로' 단추
@@ -222,20 +236,18 @@ P_옷 = [
 
 덧붙임_옷 = """
 /* ── 새 옷(방송판) 덧붙임 · 2026-12-25 ── */
-#nav [data-tab=today]::before{-webkit-mask-image:url("옷_조각/today-off.svg");mask-image:url("옷_조각/today-off.svg")}
-#nav [data-tab=cal]::before{-webkit-mask-image:url("옷_조각/calendar-off.svg");mask-image:url("옷_조각/calendar-off.svg")}
-#nav [data-tab=over]::before{-webkit-mask-image:url("옷_조각/over-off.svg");mask-image:url("옷_조각/over-off.svg")}
-#nav [data-tab=pubs]::before{-webkit-mask-image:url("옷_조각/pub-off.svg");mask-image:url("옷_조각/pub-off.svg")}
-#nav [data-tab=bank]::before{-webkit-mask-image:url("옷_조각/book-off.svg");mask-image:url("옷_조각/book-off.svg")}
-#nav [data-tab=more]::before{-webkit-mask-image:url("옷_조각/menu-off.svg");mask-image:url("옷_조각/menu-off.svg")}
 .thead>button,.thead [data-tmr]{background:var(--꿀);color:#fff;border:0;font-weight:800}
 .kv b,.lvbox,.timer,.month button,.week button,.bk .hero{font-variant-numeric:tabular-nums}
 @media (max-width:839px){#body{background:linear-gradient(180deg,#0A1E3A 0,#071527 360px)}}
+/* 첫 화면 3D 그림(hero) 위 글: 그림에 묻히지 않게 남색 받침 (그림은 본판 그대로 켜 둠) */
+body.hero-on #list .thead.hero-h>div:first-child{background:rgba(7,21,39,.86);padding:8px 12px;border-radius:10px}
 """
 
 P_index = [
  ('<meta name="theme-color" content="#F0A53A">', '<meta name="theme-color" content="#0C2240">'),
- ('@font-face{font-family:"OHTitle";src:url("옷_조각/제목.woff2") format("woff2"),url("글꼴/BlackHanSans-Regular.woff");font-display:swap}',
+ # 본판은 .ttf, 올릴 때 .woff 로 바뀜 → 둘 다 찾음(묶음으로 적으면 '그중 하나')
+ (('@font-face{font-family:"OHTitle";src:url("옷_조각/제목.woff2") format("woff2"),url("글꼴/BlackHanSans-Regular.ttf");font-display:swap}',
+   '@font-face{font-family:"OHTitle";src:url("옷_조각/제목.woff2") format("woff2"),url("글꼴/BlackHanSans-Regular.woff");font-display:swap}'),
   '@font-face{font-family:"OHTitle";src:local("Pretendard ExtraBold"),local("Pretendard-ExtraBold"),url("옷_조각/본문.woff2") format("woff2");font-weight:500 800;font-display:swap}'),
  ('  --bg:#0e0f12; --card:#181a20; --card2:#20232b; --line:#2c303a;\n  --ink:#f2f3f5; --dim:#9aa1ad; --faint:#666d79;\n  --point:#ffd23f; --point-ink:#17140a; --warn:#ff7a59; --ok:#58d68d; --pin:#7db7ff;',
   '  --bg:#071527; --card:#0E2748; --card2:#12305A; --line:#2A4A78;\n  --ink:#F2F7FD; --dim:#A9BDD6; --faint:#8DA3BF;\n  --point:#1E88E5; --point-ink:#fff; --warn:#FF8A80; --ok:#40C4FF; --pin:#40C4FF;'),
@@ -317,7 +329,7 @@ def 한파일(rel, 알림):
         src = os.path.join(SRC, rel)
         if not os.path.isfile(src):
             return None
-        s0 = open(src, encoding="utf-8").read()
+        s0 = open(src, encoding="utf-8", newline="").read()
         # 글 페이지 맨 위 '새 화면에서 보기' 띠는 쪽마다 박힌 색이라 여기서 덮어 씀(틀을 고치면 이 줄은 빼도 됨)
         덧 = '\nbody>a[href^="/?tab="][style]{background:#0C2240!important;color:#7FD4FF!important}\n' if rel == "s.css" else ""
         return s0, 글페이지옷(s0, 덧)
@@ -330,14 +342,15 @@ def 한파일(rel, 알림):
     src = os.path.join(SRC, rel)
     if not os.path.isfile(src):
         return None
-    s0 = open(src, encoding="utf-8").read()
+    s0 = open(src, encoding="utf-8", newline="").read()
     s = s0
     for old, new in PATCH.get(rel.replace("\\", "/"), []):
-        n = s.count(old)
-        if n != 1:
-            알림.append(f"  못 찾음({n}번) {rel}: {old[:60]!r}")
+        후보 = old if isinstance(old, (tuple, list)) else (old,)
+        맞음 = [o for o in 후보 if s.count(o) == 1]
+        if len(맞음) != 1:
+            알림.append(f"  못 찾음({sum(s.count(o) for o in 후보)}번) {rel}: {후보[0][:60]!r}")
             continue
-        s = s.replace(old, new)
+        s = s.replace(맞음[0], new)
     if rel.endswith(".webmanifest"):
         return s0, s
     if name in HEAD_ONLY:
@@ -346,8 +359,9 @@ def 한파일(rel, 알림):
         head = map_colors(title_font(soften(fix_rules(head, False))), name)
         return s0, head + tail
     if name == "b_옷.css":
-        # 메뉴 그림: 켜짐·꺼짐 두 벌 바탕그림 규칙을 걷고(색으로 표시) 덧붙임의 가림(mask) 규칙을 씀
-        s = re.sub(r'#nav \[data-tab=\w+\](?:\.on)?::before\{background-image:url\("옷_조각/[\w-]+\.svg"\)\}[ ]*', "", s)
+        # 메뉴 그림: 꺼짐 그림(-off) 한 벌만 남김 — 켜짐 표시는 밝기(filter)로. 가림(mask)은 안 씀(파일로 바로 열면 막혀서 오류가 쌓임)
+        s = re.sub(r'#nav \[data-tab=\w+\](?:\.on)?::before\{background-image:url\("옷_조각/[\w-]+-on\.svg"\)\}[ ]*', "", s)
+        s = re.sub(r'#nav \[data-tab=\w+\]\.on::before\{background-image:url\("옷_조각/[\w-]+-off\.svg"\)\}[ ]*', "", s)
         s = s.replace("border-radius:2px", "border-radius:10px").replace("border-radius:3px", "border-radius:8px").replace("border-radius:4px", "border-radius:10px")
         s = s.rstrip("\n") + "\n" + 덧붙임_옷
     s = map_colors(title_font(soften(fix_rules(s, name in DARK_FILES))), name)
@@ -355,13 +369,15 @@ def 한파일(rel, 알림):
 
 
 def main():
-    알림, 바뀜 = [], []
+    알림, 바뀜, 글없음 = [], [], []
     rels = [os.path.relpath(f, SRC) for f in sorted(glob.glob(os.path.join(SRC, "b_*.js")))]
     rels = [r for r in rels if os.path.basename(r) not in SKIP]
     rels += ["b_옷.css", "index.html", "map_skin.js", os.path.join("app", "app.js"), "manifest.webmanifest", "s.css", "t2.css", os.path.join("b1", "b1.css")]
     for rel in rels:
         r = 한파일(rel, 알림)
         if r is None:
+            if rel.replace("\\", "/") in ("s.css", "t2.css", "b1/b1.css"):
+                글없음.append(rel.replace("\\", "/")); continue
             알림.append(f"  없음 {rel}"); continue
         s0, s = r
         if s != s0:
@@ -369,21 +385,11 @@ def main():
             os.makedirs(os.path.dirname(out), exist_ok=True)
             open(out, "w", encoding="utf-8", newline="").write(s)
             바뀜.append(rel)
-    # 꿀 그림(첫 화면 3D·앱 그림) 블록은 스위치로 끈다 — 새 색에 맞는 그림이 생기면 다시 켬
-    sw = os.path.join(SRC, "app", "switch.json")
-    if os.path.isfile(sw):
-        import json
-        j = json.load(open(sw, encoding="utf-8"))
-        if "hero" not in j.get("off", []):
-            j.setdefault("off", []).append("hero")
-            out = os.path.join(DST, "app", "switch.json")
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            json.dump(j, open(out, "w", encoding="utf-8"), ensure_ascii=False)
-            바뀜.append(os.path.join("app", "switch.json"))
+    # 스위치 파일(app/switch.json)은 건드리지 않는다 — 첫 화면 3D 그림(hero)은 본판이 켜 둔 그대로(12-25 작업 PC 알림: 스위치·꺼 둔 기능은 본판 몫)
     # 그림 조각(svg): 색만 바꿈
     for f in sorted(glob.glob(os.path.join(SRC, "옷_조각", "*.svg"))):
         name = os.path.basename(f)
-        s0 = open(f, encoding="utf-8").read()
+        s0 = open(f, encoding="utf-8", newline="").read()
         s = s0
         if name in SVG_WHITE:
             s = re.sub(r"#141414", "#FFFFFF", s, flags=re.I)
@@ -409,12 +415,14 @@ def main():
     elif not os.path.isfile(out):
         알림.append("  정리판: 새 b_옷.css 가 없어 못 붙임")
     else:
-        s = open(out, encoding="utf-8").read()
+        s = open(out, encoding="utf-8", newline="").read()
         if "정리판 (12-25" not in s:
             open(out, "w", encoding="utf-8", newline="").write(s.rstrip("\n") + "\n\n" + open(tidy, encoding="utf-8").read())
         if "b_옷.css" not in 바뀜:
             바뀜.append("b_옷.css")
         알림.append("  정리판: b_옷.css 끝에 붙임")
+    if 글없음:
+        알림.append("  글 페이지 꾸밈(" + "·".join(글없음) + ")은 이 본판에 없어 건너뜀 — 글 페이지는 옛 옷 그대로")
     print(f"바뀐 파일 {len(바뀜)}개 → {DST}")
     for b in 바뀜:
         print("  ", b)

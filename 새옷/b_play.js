@@ -1,3 +1,6 @@
+
+
+
 (function () {
   "use strict";
   const OH = window.OH, esc = OH.h.esc, CARD = window.OHCARD, D = window.OHPLAY;
@@ -10,7 +13,10 @@
   const isCard = x => /^[2-9TJQKA][shdc]$/.test(x);
   let on = false, H = null, pre = 0, line = [], picks = [], phase = 'intro', timer = 0, top = false, stop = false, seek = false;
   const wrong = g => g !== '최선' && g !== '보통';
+
   const grade = p => p <= 1 ? '최선' : p <= 5 ? '보통' : p <= 12 ? '아쉬움' : p <= 25 ? '실수' : '큰 실수';
+
+
   function calc(ln) {
     const s = { stack: POS.map(() => H.시작), put: POS.map(() => 0), word: POS.map(() => ''), fold: POS.map(() => false), dead: H.앤티, street: 0, board: [], pot: 0, now: -1, last: '' };
     const pay = (i, to) => { s.stack[i] -= to - s.put[i]; s.put[i] = to; };
@@ -34,6 +40,7 @@
   const cur = () => calc({ flop, acts: line });
   const node = () => H.나무[line.join('>')];
   const ask = () => pre < H.프리.length ? (H.프리[pre].고르기 ? { 프리: H.프리[pre] } : null) : flop ? (node() && node().나 ? { 마디: node() } : null) : null;
+
   function step() {
     clearTimeout(timer); if (phase !== 'play' || stop || ask()) return;
     let ms = 520;
@@ -89,7 +96,9 @@
     else out.push(mine === 'Check' ? (riv ? '체크하면 나보다 약한 패에게 칩을 더 받을 기회를 놓칩니다.' : '체크하면 나보다 약한 패에게 칩을 받을 기회를 놓치고, 상대는 공짜로 다음 카드를 봅니다.') : mine === best ? (riv ? '나보다 약한 패가 따라와 주는 벳입니다.' : '나보다 약한 패가 따라와 주고, 공짜 카드도 막는 벳입니다.') : `벳은 좋지만 크기가 아쉽습니다. ${nameOf(best, s)} 쪽이 더 법니다.`);
     return out;
   }
+
   const num = x => x >= 10000 ? +(x / 10000).toFixed(1) + '만' : Math.round(x).toLocaleString('ko-KR');
+
   const nums = p => p.표 ? `<details class="pnum"><summary>숫자 자세히 보기</summary><div class="sub">지금 이길 확률 <b>${Math.round(p.승률 * 100)}%</b> · 선택마다 평균으로 얻는 값(EV)</div>${p.표.map(o => `<div class="pnr${o.나 ? ' mine' : ''}"><span>${G[o.급][0]} ${esc(o.글)}${o.나 ? ' <small>내 선택</small>' : ''}</span><b>${o.EV > .5 ? '+' : ''}${bb(o.EV)}</b></div>`).join('')}</details>` : '';
   const cost = p => p.손해 > .5 ? `<div class="pcost"><div>이번 한 번에 평균 <b>-${bb(p.손해)}</b></div><details><summary>이런 자리를 거듭 만나면</summary><div class="pn3">${[[1000, '1,000번'], [10000, '1만 번'], [100000, '10만 번']].map(([n, t]) => `<span><small>${t}</small><b>-${num(p.손해 * n / 10)}BB</b></span>`).join('')}</div><div class="pok">'${esc(p.최선)}'로 고치면 그만큼 더 법니다.</div></details></div>` : '';
   function warn() {
@@ -136,6 +145,7 @@
       <div class="sub" style="margin:10px 0">플랍부터는 우리 솔버 계산(예상 레인지 · 칩EV), 프리플랍은 표준 레인지표 기준입니다. 상대와 대회 상황에 따라 답이 달라집니다.</div>
       <button class="main pgo" data-b="play.go">↻ 처음부터 다시 치기</button><button class="qz-wide" data-b="play.out">퀴즈 목록으로</button>`;
   }
+
   const SAVE = '퀴즈판';
   const hold = () => { if (H && phase !== 'intro') OH.store.set(SAVE, { 판: H.판이름, pre, flop, line, picks, phase, stop }); };
   (function () {
@@ -164,7 +174,7 @@
 .pst{display:flex;flex:1;gap:4px}.pst span{flex:1;text-align:center;padding:7px 0;border-radius:8px;background:var(--card2);color:var(--dim);font-size:14px;font-weight:700;white-space:nowrap}.pst .on{background:var(--point);color:var(--point-ink)}.pst .ok{color:var(--ink)}
 .pcap{text-align:center;font-size:19px;min-height:32px}.pcap b{color:var(--point)}.pinf{display:flex;justify-content:center;gap:18px;color:var(--dim);margin:4px 0 10px;flex-wrap:wrap}.pinf b{color:var(--ink);font-size:17px}
 .pop{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:138px;align-content:start}.pop.p3{grid-template-columns:repeat(3,1fr)}.pop button{min-height:64px;justify-content:flex-start;gap:12px;font-size:19px;font-weight:800;text-align:left}.pop i{font-style:normal;background:var(--point);color:var(--point-ink);border-radius:8px;width:32px;height:32px;display:grid;place-items:center;flex:none}.pop small{display:block;color:var(--dim);font-size:13px;font-weight:400}
-.pop:not(:empty){position:sticky;bottom:-28px;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px 0;min-height:0}
+/* 내 차례 단추는 화면 아래에 붙여 둠 */.pop:not(:empty){position:sticky;bottom:-28px;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px 0;min-height:0}
 .pbig{display:flex;gap:8px;justify-content:center;margin:12px 0}.pf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:12px 0}.pf small{display:block;font-size:13px;opacity:.7}.pf b{font-size:19px}.pgo{width:100%;min-height:62px;font-size:22px;margin-top:12px}
 .prs{display:flex;gap:18px;align-items:center;margin-top:10px}.psc{white-space:nowrap}.psc b{font-size:54px}.pdt{margin-top:10px;border-left:8px solid #3aa76d}.pdt ul{margin:6px 0 0;padding-left:20px;line-height:1.6}.pdt.g1{border-left-color:#4a90d9}.pdt.g2{border-left-color:#e2b93b}.pdt.g3{border-left-color:#e8833a}.pdt.g4{border-left-color:#d64545}
 .pnum summary,.pcost summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--dim)}/* 멈춤 카드 */.pstop{margin:0 0 10px}.pstop ul,.pdt ul{margin:6px 0}.pcost{background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;text-align:center}.pcost>div:first-child b{color:#ff6b5e;font-size:22px}.pn3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.pn3 small{display:block;color:var(--dim);font-size:12px}.pn3 b{font-size:17px}.pnum{margin:8px 0}.pnr{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:8px}.pnr.mine{background:var(--card2)}.pnr small{color:var(--point)}.pgr{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}.pgr button{min-height:56px;font-size:17px;font-weight:800}
@@ -173,6 +183,7 @@
   document.head.appendChild(css);
   window.OHPLAYVIEW = { open: () => on, on: () => on && phase === 'play' && !stop,     close: () => { on = false; clearTimeout(timer); }, view: () => phase === 'intro' ? intro() : phase === 'play' ? playing() : report(),
     card: () => D.판.map((h, k) => `<div class="card big"><div class="name">직접 쳐 보는 한&nbsp;판 <span class="tag pin">${esc(h.판이름)}</span></div><div class="qz-cards">${h.패.map(c => pic(c, 84)).join('')}</div><div class="st">${h.자리} · ${bb(h.시작)} — 프리플랍부터 리버까지 직접 고르고, 어디가 왜 문제였는지 봅니다.</div><button class="main pgo" data-b="play.open" data-k="${k}">${going(h) ? '▶ 이어서 치기' : '▶ 시작'}</button>${going(h) ? `<button class="qz-wide" data-b="play.fresh" data-k="${k}">처음부터 새로</button>` : ''}</div>`).join('') };
+
   const clear = () => { const e = document.getElementById('list'), me = document.querySelector('.pcap'), pop = document.querySelector('.pop:not(:empty)'); if (!e || !me || !pop || stop) return; const over = me.getBoundingClientRect().bottom - pop.getBoundingClientRect().top; if (over > 0) e.scrollTop += Math.ceil(over) + 4; };
   OH.reg('play', { act, snap: () => ({ on: on ? 1 : 0 }), restore: x => { const w = !!(x && x.on && H); if (w === on) return; on = w; clearTimeout(timer); top = true; if (on && phase === 'play') step(); }, after() { if (on && phase === 'play') setTimeout(clear, 0); if (top) { top = false; const e = document.getElementById('list'); if (e) e.scrollTop = 0; window.scrollTo(0, 0); } if (seek) { seek = false; const c = document.querySelector('.pstop'); if (c) c.scrollIntoView({ block: 'nearest' }); } } });
 })();

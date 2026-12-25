@@ -91,7 +91,7 @@ def 입히기(SRC, DST, 알림, 바뀜):
 
     def 읽기(rel):
         p = os.path.join(SRC, rel)
-        return open(p, encoding="utf-8").read() if os.path.isfile(p) else None
+        return open(p, encoding="utf-8", newline="").read() if os.path.isfile(p) else None
 
     def 쓰기(rel, s):
         out = os.path.join(DST, rel)
