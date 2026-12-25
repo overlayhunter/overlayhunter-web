@@ -13,7 +13,7 @@
   const MAIN = [
 
 
-    { id: 'm_jtm', who: '적토마의 K스타오디션', main: true, sub: 'UPT 포커 토너먼트', al: ['적토마', 'K스타', 'KSTAR', 'K-STAR', 'UPT'], mark: '적토마',     room: 'https://open.kakao.com/o/gu1DEkoh',
+    { id: 'm_jtm', who: '적토마의 K스타오디션', main: true, ment: '🐎적토마의 K스타오디션🐎', al: ['적토마', 'K스타', 'KSTAR', 'K-STAR', 'UPT'], mark: '적토마',     room: 'https://open.kakao.com/o/gu1DEkoh',
       posters: ['front/jtm/103_01.webp', 'front/jtm/103_02.webp', 'front/jtm/103_03.webp', 'front/jtm/103_04.webp', 'front/jtm/103_05.webp', 'front/jtm/103_06.webp', 'front/jtm/103_07.webp'] },
   ];
   const ORGS = ['WPL', 'APS', 'AWS', '러너1', 'APL', 'CENTER-P'].map(w => ({ id: 'o_' + w, who: w }));
@@ -24,8 +24,18 @@
   const BASE_IDS = new Set(MAIN.concat(ORGS).map(a => a.id));
 
   [[MAIN, DATA.main], [ORGS, DATA.orgs]].forEach(([list, more]) => (more || []).forEach(m => { const x = m.sub ? Object.assign({ ownSub: true }, m) : m; const i = list.findIndex(a => a.id === x.id); if (i < 0) list.push(Object.assign({}, x)); else list[i] = Object.assign({}, list[i], x); }));
+
+  const WORD = {
+    'o_러너1': { ment: '🥕러너포커 R1 오피셜방🥕', room: 'https://open.kakao.com/o/gpOHq0Oi', keep: true },
+    o_WPL: { ment: '🍬WPL10회차 9억 한국1등토너🍬', room: 'https://open.kakao.com/o/gRZ0Y3ei', keep: true },
+    o_APS: { ment: '🍒APS&풀팟의 새로운 시작🍒', room: 'https://open.kakao.com/o/gK0dfXOf', keep: true },
+    o_AWS: { ment: '🍑매주 기대하는 어썸 오피셜🍑', room: 'https://open.kakao.com/o/gVzYrBci', keep: true },
+    o_APL: { ment: '🍋‍🟩APL 오피셜은 s엔터에서🍋‍🟩', room: 'https://open.kakao.com/o/gbdTXDsh', keep: true, ment2: '🎉APL따러가는 포커룰루🎉', link2: 'https://pokerlulu.com' },
+  };
+  MAIN.concat(ORGS).forEach(a => { const w = WORD[a.id] || {}; Object.keys(w).forEach(k => { if (a[k] == null) a[k] = w[k]; }); });
+  const ments = a => [a.ment, a.ment2].filter(Boolean).map(x => `<small class="ad-ment">${esc(x)}</small>`).join('');
   /*제휴펍>*/
-  const PUBS = [["광교 야자수", "🎮WPL시트는 광교야자수에서🎮"], ["건대 야자수", "🌴레2년의 새사냥터 건자수🌴"], ["방이 야자수", "🏝서울중심 방이동에 야자수심다🏝"], ["역삼 러너펍", "🍄‍🟫직원들이 유쾌한곳 역삼러너펍🍄‍🟫"], ["강남 아띠", "🍅강남서 시트따기좋은곳 아띠🍅"], ["일산 키키", "🥝일산 초대형 키키스타디움🥝"], ["부천 그리드", "🌰부천그리드에서 새틀하고 시트겟🌰"], ["파주 88", "🥥파주 8888888888홀덤🥥"], ["홍대 아이란도", ""], ["강남 클럽도파", "🥝강남홀덤클럽1위 클럽도파홀덤🥝"], ["당산 베네핏", "🍎엄청재밋는 배네핏이 당산에🍎"], ["홍대 쟈니하우스", "🍋홍대에서 WPL은 쟈니하우스🍋"], ["상암 홀덤월드", "🍖상암홀덤월드서 방송타자🍖"], ["다산 로티", "🍒다산에서 WPL새틀하는 로티🍒"], ["의정부 베가라운지", "🍈드디어 의정부에 wpl새틀하는곳🍈"], ["평택 홀덤펍", "🍏평택에서 히트치는 홀덤펍🍏"], ["역삼 ZOO", "🐵역삼에 동물원..아니 zoo홀덤🐵"], ["홍대 넛츠", "🥜홍대에 넛이되겟다는 홍대넛츠🥜"], ["잭펍스타디움", "🥭잭펍 본거지 잭펍스타디움🥭"], ["영등포 써밋", "🍐영등포 wpl매일딸수잇는 써밋🍐"], ["면목 스카이라운지", "🍚면목역 빅 스타디움 스카이라운지🍚"], ["분당 트리플라운지", "🥑분당 트리플라운지 분위기좋다🥑"], ["건대 러너펍", "🍍러너러너 건대점 오픈🍍"], ["부천 타이틀", "🍋부천에서 타이틀메이드됏다🍋"], ["청량리 T9", "🫛청량리에 10.9수딧 오픈🫛"], ["사당 두랩 도너츠", "🍩두랩 도너츠 사당 APL, JOPT🍩"], ["용인 버튼", "🍈용인에서 포지션좋은 버튼홀덤🍈"], ["미아 나무홀덤", "🌲APL 아낌없이 주는 나무🌲"], ["인천 퀸홀덤카페", "🥑인천에서 사이즈 큰 대회장🥑"], ["방이 러너펍", "🍋‍🟩방이동에서 간판제일큰 러너펍🍋‍🟩"], ["성남 야탑 러너펍", "🍓야탑러너는 러너시트따기좋은곳🍓"], ["선릉 라쿤", ""], ["야자수 서현점", ""], ["야자수 대전점", ""], ["야자수 미사점", ""], ["야자수 동탄점", ""], ["야자수 별내점", ""], ["야자수 기흥구청점", ""], ["러너펍 분당야탑점 (RUNNER PUB HOLDEM LOUNGE)", ""]];
+  const PUBS = [["광교 야자수", "🎮WPL시트는 광교야자수에서🎮"], ["건대 야자수", "🌴레2년의 새사냥터 건자수🌴"], ["방이 야자수", "🏝서울중심 방이동에 야자수심다🏝"], ["역삼 러너펍", "🍄‍🟫직원들이 유쾌한곳 역삼러너펍🍄‍🟫"], ["강남 아띠", "🍅강남서 시트따기좋은곳 아띠🍅"], ["일산 키키", "🥝일산 초대형 키키스타디움🥝"], ["부천 그리드", "🌰부천그리드에서 새틀하고 시트겟🌰"], ["파주 88", "🥥파주 8888888888홀덤🥥"], ["홍대 아이란도", ""], ["강남 클럽도파", "🥝강남홀덤클럽1위 클럽도파홀덤🥝"], ["당산 베네핏", "🍎엄청재밋는 배네핏이 당산에🍎"], ["홍대 쟈니하우스", "🍋홍대에서 WPL은 쟈니하우스🍋"], ["상암 홀덤월드", "🍖상암홀덤월드서 방송타자🍖"], ["다산 로티", "🍒다산에서 WPL새틀하는 로티🍒"], ["의정부 베가라운지", "🍈드디어 의정부에 wpl새틀하는곳🍈"], ["평택 홀덤펍", "🍏평택에서 히트치는 홀덤펍🍏"], ["역삼 ZOO", "🐵역삼에 동물원..아니 zoo홀덤🐵"], ["홍대 넛츠", "🥜홍대에 넛이되겟다는 홍대넛츠🥜"], ["잭펍스타디움", "🥭잭펍 본거지 잭펍스타디움🥭"], ["영등포 써밋", "🍐영등포 wpl매일딸수잇는 써밋🍐"], ["면목 스카이라운지", "🍚면목역 빅 스타디움 스카이라운지🍚"], ["분당 트리플라운지", "🥑분당 트리플라운지 분위기좋다🥑"], ["건대 러너펍", "🍍러너러너 건대점 오픈🍍"], ["부천 타이틀", "🍋부천에서 타이틀메이드됏다🍋"], ["청량리 T9", "🫛청량리에 10.9수딧 오픈🫛"], ["사당 두랩 도너츠", "🍩두랩 도너츠 사당 APL, JOPT🍩"], ["용인 버튼", "🍈용인에서 포지션좋은 버튼홀덤🍈"], ["미아 나무홀덤", "🌲APL 아낌없이 주는 나무🌲"], ["인천 퀸홀덤카페", "🥑인천에서 사이즈 큰 대회장🥑"], ["방이 러너펍", "🍋‍🟩방이동에서 간판제일큰 러너펍🍋‍🟩"], ["성남 야탑 러너펍", "🍓야탑러너는 러너시트따기좋은곳🍓"], ["선릉 라쿤", "🦝선릉에 너구리홀덤 밥맛잇는곳🦝"], ["야자수 서현점", ""], ["야자수 대전점", ""], ["야자수 미사점", ""], ["야자수 동탄점", ""], ["야자수 별내점", ""], ["야자수 기흥구청점", ""], ["러너펍 분당야탑점 (RUNNER PUB HOLDEM LOUNGE)", ""]];
   /*<제휴펍*/
 
   const mdS = d => (+d.slice(5, 7)) + '/' + (+d.slice(8));
@@ -137,10 +147,10 @@
     return `<span class="ad-logo" aria-hidden="true" style="background:${tone}">${esc(txt)}${src ? `<img src="${esc(src)}" alt="" style="background:${tone}" loading="${now ? 'eager' : 'lazy'}">` : ''}</span>`;
   }
   const arrow = TAG => TAG === 'button' ? '<span class="ad-go" aria-hidden="true">›</span>' : '';
-  const card = (a, kind) => { const TAG = tagOf(a); return `<${TAG} class="ad ad-${kind}" data-b="ad.go" data-id="${a.id}"><span class="ad-tag">광고</span>${logo(a)}<span class="ad-in"><b>${esc(shown(a.who))}</b><span>${esc([a.gtd, a.lead || line(a)].filter(Boolean).join(' · ') || (a.next ? nextText(a.next) : '') || a.sub || (/*개발>*/OH.DEV ? '메인 광고주 자리' : /*<개발*/''))}</span></span>${arrow(TAG)}</${TAG}>`; };
+  const card = (a, kind) => { const TAG = tagOf(a); return `<${TAG} class="ad ad-${kind}" data-b="ad.go" data-id="${a.id}"><span class="ad-tag">광고</span>${logo(a)}<span class="ad-in"><b>${esc(shown(a.who))}</b>${ments(a)}<span>${esc([a.gtd, a.lead || line(a)].filter(Boolean).join(' · ') || (a.next ? nextText(a.next) : '') || a.sub || (/*개발>*/OH.DEV ? '메인 광고주 자리' : /*<개발*/''))}</span></span>${arrow(TAG)}</${TAG}>`; };
   const fact = (v, empty, cls) => !v && /*개발>*/!OH.DEV && /*<개발*/true ? '' : `<${cls === 'ad-gtd' ? 'b' : 'span'} class="${cls}${v ? '' : ' emp'}">${esc(v || empty)}</${cls === 'ad-gtd' ? 'b' : 'span'}>`;
   const line = a => [a.day, a.place].filter(Boolean).join(' · ');
-  const slide = (a, i) => { const TAG = tagOf(a), nx = nextFor(a), when = line(a), sub = nx ? '' : a.sub || (/^o_/.test(a.id) && !when ? '홀덤 대회' : ''); return `<${TAG} ${/*개발>*/OH.DEV ? '' : /*<개발*/'role="group" '}class="ad-slide${a.main ? ' adm' : ''}${nx ? ' has-nx' : ''}${nx && a.lead ? ' has-lead' : ''}${/*개발>*/OH.DEV || /*<개발*/a.gtd || when ? '' : ' name-only'}" data-b="ad.go" data-id="${a.id}" aria-label="광고 · ${esc(shown(a.who))}${nx ? ' · ' + esc(nx) : ''}${/*개발>*/OH.DEV || /*<개발*/a.gtd || when ? ' · ' : ''}${esc([a.gtd || (/*개발>*/OH.DEV ? 'GTD 자리' : /*<개발*/''), when || (/*개발>*/OH.DEV ? '날짜·장소 자리' : /*<개발*/'')].filter(Boolean).join(' · '))}">${logo(a, i === 0)}<span class="ad-body"><span class="ad-who">${a.main ? '<i>메인</i>' : ''}<b>${esc(shown(a.who))}</b>${nx ? `<small class="ad-next">${esc(nx)}</small>` : sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="ad-fact">${fact(a.gtd, /*개발>*/'GTD 자리' || /*<개발*/'', 'ad-gtd')}${fact(when, /*개발>*/'날짜 · 장소 자리' || /*<개발*/'', 'ad-line')}</span></span>${arrow(TAG)}</${TAG}>`; };
+  const slide = (a, i) => { const TAG = tagOf(a), nx = nextFor(a), when = line(a), sub = nx ? '' : a.sub || (/^o_/.test(a.id) && !when ? '홀덤 대회' : ''); return `<${TAG} ${/*개발>*/OH.DEV ? '' : /*<개발*/'role="group" '}class="ad-slide${a.main ? ' adm' : ''}${nx ? ' has-nx' : ''}${nx && a.lead ? ' has-lead' : ''}${/*개발>*/OH.DEV || /*<개발*/a.gtd || when ? '' : ' name-only'}" data-b="ad.go" data-id="${a.id}" aria-label="광고 · ${esc(shown(a.who))}${a.ment ? ' · ' + esc(a.ment) : ''}${nx ? ' · ' + esc(nx) : ''}${/*개발>*/OH.DEV || /*<개발*/a.gtd || when ? ' · ' : ''}${esc([a.gtd || (/*개발>*/OH.DEV ? 'GTD 자리' : /*<개발*/''), when || (/*개발>*/OH.DEV ? '날짜·장소 자리' : /*<개발*/'')].filter(Boolean).join(' · '))}">${logo(a, i === 0)}<span class="ad-body"><span class="ad-who">${a.main ? '<i>메인</i>' : ''}<b>${esc(shown(a.who))}</b>${ments(a)}${nx ? `<small class="ad-next">${esc(nx)}</small>` : sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="ad-fact">${fact(a.gtd, /*개발>*/'GTD 자리' || /*<개발*/'', 'ad-gtd')}${fact(when, /*개발>*/'날짜 · 장소 자리' || /*<개발*/'', 'ad-line')}</span></span>${arrow(TAG)}</${TAG}>`; };
 
   const band = document.createElement('div');
   band.id = 'ad_top';
@@ -235,10 +245,11 @@
     const list = rows.length ? `<p class="rm-when">${esc(rows.length > 1 && rows[0].날짜 !== rows[rows.length - 1].날짜 ? day(rows[0].날짜) + ' ~ ' + day(rows[rows.length - 1].날짜) : day(rows[0].날짜))}</p>` + rows.map(r =>
       `<button type="button" class="rm-ev" data-b="ad.day" data-d="${esc(r.날짜)}" data-id="${esc(a.id)}"><b>${esc(day(r.날짜) + (r.시작 ? ' ' + r.시작 : ''))}</b><span>${esc(r.이름)}</span>${[r.장소, r.참가비 && '참가 ' + r.참가비, r.보장].filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('')}</button>`).join('') : '';
     roomBox = document.createElement('div'); roomBox.id = 'ad_room';
-    roomBox.innerHTML = `<div class="rm-in" role="dialog" aria-modal="true" aria-label="${esc(a.who)}"><div class="rm-top"><span class="ad-tag">광고</span><h2>${esc(a.who)}</h2><button type="button" class="rm-x" data-b="ad.close" aria-label="닫기">×</button></div>${list}
+    roomBox.innerHTML = `<div class="rm-in" role="dialog" aria-modal="true" aria-label="${esc(shown(a.who))}"><div class="rm-top"><span class="ad-tag">광고</span><h2>${esc(shown(a.who))}</h2><button type="button" class="rm-x" data-b="ad.close" aria-label="닫기">×</button></div>${list}
       <a class="rm-go" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a>${(a.posters || []).map((p, i) => `<a class="rm-pic" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${esc(a.who)} 포스터 ${i + 1}" loading="lazy"></a>`).join('')}</div>`;
     roomBox.addEventListener('click', e => { if (e.target === roomBox) closeRoom(); });
     roomBox.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.parentNode.remove(); }, true);
+    if (a.link2 && a.ment2) { const g = roomBox.querySelector('.rm-go'); if (g) g.insertAdjacentHTML('afterend', `<a class="rm-go rm-go2" href="${esc(a.link2)}" target="_blank" rel="noopener">${esc(a.ment2)}</a>`); }
     document.body.appendChild(roomBox); document.documentElement.style.overflow = 'hidden';
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRoom(); });
@@ -305,6 +316,15 @@
 #ad_top .ad-info .ad-tag{position:relative;top:8px;pointer-events:none;text-decoration:underline;text-underline-offset:2px}
 @media (max-height:479px) and (orientation:landscape){#ad_top .ad-meta .ad-info{align-items:center;margin:0}#ad_top .ad-info .ad-tag{top:0}}
 @media (max-width:599px) and (min-height:480px){#ad_top.ad-low{height:auto;min-height:62px}#ad_top .ad-slide.has-nx .ad-body .ad-who b{font-size:15px;line-height:1.1}#ad_top .ad-body .ad-who small.ad-next{display:block;-webkit-line-clamp:unset;font-size:11px;line-height:1.05}}`;
+  css.textContent += `
+#ad_top .ad-body .ad-who small.ad-ment{flex-basis:100%;display:block;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;font-size:14px;line-height:1.25;font-weight:700;color:var(--ink)}
+.ad-in .ad-ment{font-size:14px;line-height:1.3;font-weight:700;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+#ad_room .rm-go2{margin-top:-2px;background:none;border:1px solid var(--point);color:var(--point);text-align:center}
+@media (max-width:599px){#ad_top .ad-slide{gap:6px}#ad_top .ad-slide .ad-logo{width:48px;height:38px;font-size:14px}#ad_top .ad-go{font-size:18px}#ad_top .ad-body .ad-who small.ad-ment{font-size:13px;line-height:1.2;letter-spacing:-.4px}}
+@media (max-width:340px){#ad_top .ad-meta{margin-right:-2px}#ad_top .ad-body .ad-who small.ad-ment{font-size:12px;letter-spacing:-.6px}}
+@media (max-width:599px) and (min-height:480px) and (max-height:739px){#ad_top .ad-body .ad-who small.ad-ment{line-height:1.1}#ad_top.ad-low{padding-top:8px}}
+@media (min-width:840px){#ad_top .ad-body .ad-who small.ad-ment{flex:0 1 auto;font-size:17px}#ad_top .has-nx .ad-body .ad-fact{flex:none}}
+@media (max-height:479px) and (orientation:landscape){body #ad_top,body #ad_top.ad-low{height:auto;min-height:56px}#ad_top .ad-body .ad-who{flex-wrap:wrap;align-self:center;flex:0 1 auto;min-width:0;row-gap:0}#ad_top .ad-body .ad-who small.ad-ment{flex:0 1 auto;min-width:0;font-size:13px;line-height:1.15}#ad_top .ad-slide.has-nx .ad-body{flex-direction:column;align-items:stretch;gap:0}#ad_top .ad-slide.has-nx .ad-body .ad-who{align-self:stretch}#ad_top .ad-slide.has-nx .ad-body .ad-who small.ad-next{flex:0 0 100%}#ad_top .ad-slide.has-nx .ad-body .ad-fact .emp{display:none}}`;
   document.head.appendChild(css);
 
 

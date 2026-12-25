@@ -27,7 +27,7 @@
 
   function roster() {
     const a = OH.ON('ad') && OH.BLOCKS.ad && OH.BLOCKS.ad.orgs ? OH.BLOCKS.ad : null;
-    if (a) return a.orgs().map(o => ({ who: o.who, host: h => a.isHost(h, o), hit: n => a.named(n, o), logo: a.logoOf(o) }));
+    if (a) return a.orgs().map(o => ({ who: o.who, host: h => a.isHost(h, o), hit: n => a.named(n, o), logo: a.logoOf(o), ment: [o.ment, o.ment2].filter(Boolean), keep: o.keep }));
     return (OH.D.대회사일정 || []).map(h => ({ who: h.이름, host: x => x === h, hit: () => false, logo: '' }));
   }
 
@@ -82,7 +82,7 @@
     const N = n ? `<span class="sp-m"><i>${c.isMain ? '본 대회' : '다음 대회'}</i> <b>${esc(when(n))}</b> ${gtd(n) ? `<b>${esc(gtd(n))}</b> ` : ''}${esc([gtd(n) ? short(n.이름).replace(/\s*[\d,]+\s*GTD\b/i, '') : short(n.이름), place(n)].filter(Boolean).join(' · '))}</span>` : '';
     const R = c.n1 ? `<span class="sp-r"><b>새틀 ${c.n1}개 보기</b></span>` : c.r1 ? `<span class="sp-r"><b>제휴 러너펍 매장 게임 보기</b></span>` : '';
     return `<div class="sp-c" data-who="${esc(c.o.who)}"><button class="sp-p" data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(shown(c.o.who))} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(shown(c.o.who))}</b>`}</button>
-      <div class="sp-t"><div class="sp-h"><b>${esc(shown(c.o.who))}</b>${n || s ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>
+      <div class="sp-t"><div class="sp-h"><b>${esc(shown(c.o.who))}</b>${n || s ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>${(c.o.ment || []).map(x => `<p class="sp-word">${esc(x)}</p>`).join('')}
       ${n || s || o || R ? `<button class="sp-b${s && o ? ' sp-3' : ''}" data-b="spon.open" data-who="${esc(c.o.who)}">${R}${c.far ? N : S}${o ? `<span class="sp-o"><i>온라인 새틀</i> <b>${esc(when(o))}</b> → <b>${esc(o.가는)}</b>${o.무료 ? ' · 무료' : ''}<small>게임머니(현금 아님) · ${esc(o.확인)} 확인</small></span>` : ''}${c.far ? S : N}</button>` : ''}</div></div>`;
   }
   let left0 = 0;
@@ -117,6 +117,7 @@
 @media (max-width:599px) and (min-height:600px){.sp-top{min-height:32px}.sp-top button{margin:-6px 0}}
 @media (max-width:374px) and (min-height:600px){.sp{margin-bottom:2px}.sp-c{min-height:0;padding:4px 6px}.sp-p{width:72px}.sp-p .ad-logo{width:66px;height:44px;font-size:15px}#list button.sp-b{font-size:13px;line-height:1.25;gap:2px}.sp-b>.sp-r{font-size:14px}}
 @media (max-width:359px) and (min-height:600px){.sp{margin:-8px 0 0}.sp-top{min-height:20px}.sp-top h2{font-size:14px}.sp-top button{margin:-12px 0}.sp-c{flex-basis:96%;display:block;position:relative;min-height:0;padding:1px 6px}.sp-p{position:absolute;z-index:1;left:6px;top:1px;width:34px;height:24px}.sp-c .sp-p{height:24px}.sp-p .ad-logo{width:34px;height:22px;font-size:9px}.sp-p>b{font-size:9px;padding:0}.sp-h{margin:-10px 0 -9px;padding-left:40px}.sp-h>b:only-child{padding:10px 0}#list button.sp-b{font-size:12px;line-height:1.18;gap:0}.sp-b i,.sp-b small{font-size:11.5px}}`;
+  css.textContent += '.sp-word{flex:none;margin:0 0 2px;font-size:13px;letter-spacing:-.5px;font-weight:700;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}@media (max-width:359px){.sp-word{font-size:12px}}@media (max-width:599px) and (max-height:739px){.sp-word{line-height:1.1;margin:0}}@media (max-width:599px) and (max-height:599px){.sp-word{font-size:12px}.sp-c{height:94px}}';
   document.head.appendChild(css);
 
   const of = who => cards().find(c => c.o.who === who);
@@ -131,7 +132,7 @@
       const c = of(d.who); if (!c) return false;
       if (a === 'cal') return cal(c, d.d) || (OH.S.tab = 'sat', true);
       if (a !== 'open') return false;
-      if (OH.ON('ad') && OH.BLOCKS.ad.room && OH.BLOCKS.ad.room(c.o.who)) return false;
+      if (!(c.o.keep && !(c.o.who === 'APS' && OH.ON('ad') && OH.BLOCKS.ad.homeOf)) && OH.ON('ad') && OH.BLOCKS.ad.room && OH.BLOCKS.ad.room(c.o.who)) return false;
       if (c.n1 || c.r1) return satBlock().act('go', { id: 'r1' });
       const i = c.front ? (OH.D.앞포스터 || []).indexOf(c.front) : -1, s = satBlock();
       if (i >= 0) { OH.BLOCKS.month.act('front', { p: i }); return false; }
