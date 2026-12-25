@@ -1,0 +1,100 @@
+/* ───────── 밝은 파랑 (12-25 사장님 #1225-214914 "남색보다 밝은 쪽 파랑 · 유튜브 프로필처럼 파랑+흰색 조합으로") ─────────
+   b_옷.css 맨 끝에 붙는다(바꿈.py 가 정리 → 한눈 → 꿀뺌 뒤, 맨 마지막에). 끄기 = 같은 폴더에 밝은파랑.off
+   하는 일은 색뿐: 남색 바탕(#071527·#0C2240·#0E2748·#12305A) → 밝은 파랑, 그 위 판은 흰색, 글자는 흰 판 위 검정(12-25 #1225-220611 — 처음엔 진한 파랑 #0D2B52·#465F80·#56708F)·파랑 바탕 위 흰색.
+   글·자리·크기·여백·숨기기·말줄임은 안 건드림. 스위치 파일·자료 파일도 안 건드림.
+   색 값은 여기 한 곳(아래 이름표)만 고치면 전체가 따라 바뀜. */
+
+/* ── 0. 색 이름표 ── */
+:root{
+  --파랑:#1E88E5;      /* 밝은 파랑(단추·강조) */
+  --파랑바탕:#1976D2;  /* 바탕에 까는 파랑(흰 글자가 또렷이 읽히는 밝기) */
+  --파랑진:#1565C0;    /* 흰 판 위 파랑 글자·작은 이름표 바탕 */
+  --파랑옅:#EAF4FF;    /* 흰 판 안 옅은 칸 */
+  --파랑줄:#CFE0F5;    /* 흰 판 안 가는 줄 */
+  --진글자:#111111;    /* 흰 판 위 글자 = 검정 (12-25 사장님 #1225-220611 "글씨도 검정으로") */
+  --흐린글자:#3A3A3A;  /* 덜 중요한 글자 = 진한 회색 */
+  --옅은글자:#555555;  /* 제일 덜 중요한 글자 = 회색 */
+}
+
+/* ── 1. 바탕: 남색 → 흰색·아주 옅은 파랑, 글자는 진한 파랑 (폰·큰 화면 같이) ── */
+:root{
+  --bg:#F3F8FE; --card:#FFFFFF; --card2:var(--파랑옅); --line:var(--파랑줄);
+  --ink:var(--진글자); --dim:var(--흐린글자); --faint:var(--옅은글자);
+  --point:#1976D2; --point-ink:#FFFFFF; --warn:#C62828; --ok:var(--진글자); --pin:var(--진글자);
+  --먹:var(--진글자); --꿀:#1976D2; --하늘:#1976D2; --금:#1976D2;
+}
+/* 흰 판(목록·카드·상자·광고 띠) */
+.orow,.card,.box,.minebox,.week,.month,.morelist,.hid,.qz-item,.bp-card,.bk .cal,.hgrp,#ad_top,.ad-side{
+  --bg:#FFFFFF; --card:#FFFFFF; --card2:var(--파랑옅); --line:var(--파랑줄); --ink:var(--진글자); --dim:var(--흐린글자); --faint:var(--옅은글자);
+  --warn:#C62828; --ok:var(--진글자); --pin:var(--진글자); color:var(--ink);
+}
+/* 파랑 띠(제목 띠·아래 메뉴) = 파랑 바탕 흰 글자 */
+#nav,.thead{
+  --bg:var(--파랑바탕); --card:#1669C6; --card2:#1260B8; --line:rgba(255,255,255,.34);
+  --ink:#FFFFFF; --dim:#F0F7FF; --faint:#E3F0FD; --warn:#FFE9E6; --ok:#FFFFFF; --pin:#FFFFFF;
+  --point:#FFFFFF; --point-ink:var(--파랑진); --하늘:#FFFFFF; --금:#FFFFFF;
+}
+
+/* ── 2. 남색을 글자로 박아 둔 곳 ── */
+/* 맨 위 이름 띠 */
+#app::before{background-image:url("옷_조각/logo.png"),linear-gradient(90deg,#1565C0,#1E88E5);box-shadow:inset 0 -2px 0 rgba(255,255,255,.35)}
+/* 광고 띠: 흰 판 */
+#ad_top{background:#FFFFFF;border-bottom:1px solid var(--파랑줄)}
+/* 제목 띠: 밝은 파랑 */
+.thead{background:linear-gradient(135deg,#1E7FDC,#1565C0);color:#FFFFFF;box-shadow:none}
+body.hero-on #list .hero-h{background:linear-gradient(135deg,#1E7FDC,#1565C0)!important}
+#list>.tt-sum .tt-who,#list>.tt-sum .tt-unk,#list .tt-sum h1 small{color:#F0F7FF!important}
+.thead>button,.thead [data-tmr]{background:#FFFFFF;color:var(--파랑진)}
+#list>.tt-sum>button{border-color:rgba(255,255,255,.55)!important}
+/* 본문 바탕·아래 메뉴(폰) */
+@media (max-width:839px){
+  #body{background:var(--bg)}
+  #nav{background:var(--파랑진);border-top-color:transparent}
+}
+/* 고르는 칸: 흰 바탕 진한 글자 */
+input,select,textarea{color-scheme:light;border-color:#B8C7DA}
+select{background-image:url("옷_조각/down-ink.svg")}
+/* 작은 이름표·단추 */
+.tag.off{background:var(--파랑진)}
+.plg.on,.pth.lg.on{background:var(--파랑진)!important}
+#oq_panel{border-color:var(--파랑줄)}
+.sp-p{background:var(--파랑옅)!important}
+.ov-today{background:var(--파랑바탕)!important;color:#FFFFFF!important}
+.mo-d.now i{background:var(--파랑진)!important;color:#FFFFFF!important}
+/* 남색 바탕용 옅은 글자가 흰 바탕에 남은 곳 */
+#list:has(>#regchips)>.row>button:not(.on):not([aria-pressed="true"]){color:var(--dim)!important;border-color:#B8C7DA!important}
+.om-near .om-go,.om-title strong{color:#FFFFFF!important}
+#rc .rc-s button{background-color:var(--파랑옅)!important}
+/* 대회 상세 포스터 뒤 받침(닫기 ✕ 가 흰색이라 파랑으로) */
+#ttp>img{background-color:var(--파랑진)!important}
+/* 큰 화면: 맨 위 파랑 띠 안 메뉴 글자 */
+@media (min-width:840px) and (min-height:480px){
+  #nav button{color:#F0F7FF}
+  #nav button.on{background:rgba(255,255,255,.24);color:#FFFFFF}
+}
+
+/* ── 3. 글씨 검정 (12-25 사장님 #1225-220611 "글씨도 검정으로") ──
+   흰 판 위 글자는 전부 검정·회색(위 이름표 진글자·흐린글자·옅은글자). 파랑은 띠·단추·작은 이름표 바탕에만.
+   그대로 둔 것: 파랑 띠 위 흰 글자 · 단추 글자 · 달력 토요일(파랑)·일요일(빨강) · 대회마다 다른 색 날짜 · 붉은 마감 글자. */
+/* 남색·회파랑을 글자로 박아 둔 곳 */
+#pubq0 [data-qclear],#tt>h3,#tt .tt-c>span>small>i:not(.tt-dl),#list .card .row>a.btn,#tt>.cl-mid button,
+#om span:not([class]),#om b:not([class]),#rc .rc-a{color:var(--진글자)!important}
+.month button.out,.hrow.past{color:var(--옅은글자)}
+.month button.out b:not(.no),.sat-pub .sub .tag.off{color:var(--흐린글자)}
+/* 검정 글자 색 이름을 바탕으로 쓰는 곳은 파랑 그대로(흰 글자) */
+.tag.live{background:var(--파랑진)!important;color:#FFFFFF!important}
+.month button.on{background:var(--파랑진);color:#FFFFFF}
+.bk .cal button.on{border-color:var(--파랑진)}
+/* 오늘의 추천 포스터 칸(.rc): 바탕을 '먹' 이름으로 칠하던 곳 → 다른 띠와 같은 밝은 파랑 + 흰 글자 (의견 #Q1125) */
+.rc{background:linear-gradient(135deg,#1E7FDC,#1565C0)!important;border-color:transparent!important;
+  --ink:#FFFFFF; --dim:#F0F7FF; --faint:#E3F0FD; --먹:#FFFFFF; --ok:#FFFFFF; --pin:#FFFFFF}
+.rc,.rc .rc-t,.rc .rc-c,.rc .rc-c b,#tt #rc b:not([class]),#tt #rc em{color:#FFFFFF!important}
+.rc .rc-c .rc-n,.rc .rc-t small{color:#F0F7FF!important}
+/* 달력·대회 창·예상 칸이 스스로 넣는 회파랑 글자(#5F7189·#4A5D78·#3D4E66) → 회색 */
+.mo-d small,.mo-d.out,.mo-d.past:not(.now),.mo-wk small{color:var(--옅은글자)!important}
+.mo-th,.mw-r p,#ttp .in p.tt-wh,.mw .st.dim,.mw .note,.mw-d li small,.mw-rr small,.tt .tt-tip,.tt h3 small,.tt-c small,.tt-c.done,.tt-c.done small,.tt-gt small,.es-pop small,.es-bb small{color:var(--흐린글자)!important}
+#om .om-chips b{color:var(--진글자)!important}
+/* 오늘 탭 목록·대회사 칸·지도 칸에 남은 파랑·남색 글자(큰 화면 포함) → 검정·회색 */
+#tt em,#tt i.tt-dl,#tt b:not([class]),#tt .tt-new>button,#tt .hp-card>button,#om .om-zone>b,#om .om-chips>button.om-chip,
+#spon .sp-h>button,#spon .sp-m>i,#spon .sp-top>button,#spon .sp-r>b{color:var(--진글자)!important}
+#tt .tt-l>span{color:var(--흐린글자)!important}

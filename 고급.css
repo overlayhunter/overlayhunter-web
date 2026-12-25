@@ -1,0 +1,169 @@
+/* ===== 고급판 (12-25 사장님 #1225-221230 "Apis 처럼 싹 다 정리 · 우리 색깔은 살짝만 · 아이콘 정리 · 심플하게 · 고급스럽게 · 모션그래픽이 없어서 허접해 보여") =====
+   b_옷.css 맨 끝(밝은파랑 뒤)에 붙는 덧옷. 끄기 = 같은 폴더에 고급.off
+   하는 일 ① 파랑을 줄임 — 위·아래 띠는 흰색, 파랑은 맨 위 큰 띠 하나·주 단추·지금 고른 메뉴에만
+          ② 아이콘 한 벌 — 가는 선 그림(굵기 1.8)으로 통일. 그림은 고급_아이콘.py 가 이 파일 맨 끝 9번 칸에 채움
+          ③ 결 — 판은 가는 줄 + 아주 옅은 그림자, 둥근 모서리 한 가지, 단추는 두 가지(채운 파랑·흰 바탕 가는 줄)
+          ④ 움직임 — 메뉴 톡 · 화면 떠오르기 · 큰 띠에 스치는 빛 · 참가 가능 점 깜빡 · 눌림. '움직임 줄이기'를 켠 폰에선 다 멈춤
+   ★ 대표 쪽 기준 그대로: 글 숨기기·말줄임·줄 수 자르기·자리 옮기기 없음. 스위치·자료 파일·JS 안 건드림. 바깥 글꼴·바깥 주소 없음. */
+
+/* ── 0. 이름표 ── */
+:root{
+  --고급-결:cubic-bezier(.22,1,.36,1);            /* 움직임 속도 곡선(빨리 나가서 천천히 멈춤) */
+  --고급-그림자:0 1px 2px rgba(16,24,40,.04),0 12px 24px -18px rgba(16,24,40,.20);
+  --고급-파랑그림자:0 10px 20px -12px rgba(21,101,192,.60);
+  --파랑옅:#F0F4F9;   /* 흰 판 안 옅은 칸: 옅은 파랑 → 파랑 기운만 도는 회색 */
+  --파랑줄:#E3E9F1;   /* 가는 줄 */
+  --bg:#F5F7FA;       /* 바탕 */
+}
+
+/* ── 1. 맨 위 띠: 파랑 → 흰색 (로고·이름은 그대로) ── */
+#app::before{background-image:url("옷_조각/logo.png"),linear-gradient(#FFFFFF,#FFFFFF)!important;color:#111111!important;
+  box-shadow:inset 0 -1px 0 var(--파랑줄)!important;letter-spacing:-.02em}
+/* '바로' 단추 그림도 같은 선 그림으로 */
+#oq_btn{background-image:var(--고급-번개흰)}
+#oq:has(#oq_panel.on) #oq_btn{background-image:var(--고급-엑스흰)}
+/* 폰: 위 오른쪽 '바로'·'의견' */
+@media (min-width:360px) and (max-width:599px) and (orientation:portrait){
+  #oq_btn{background-color:#EAF2FE!important;background-image:var(--고급-번개)!important}
+  #oq_btn::after{color:#1565C0!important}
+  #oq:has(#oq_panel.on) #oq_btn{background-image:var(--고급-엑스)!important}
+  #op_btn{border-color:#CBD5E1!important;color:#333333!important}
+}
+
+/* ── 2. 아래 메뉴: 흰 띠 · 회색 선 그림 · 고른 것만 파랑 ── */
+#nav{--bg:#FFFFFF;--card:#FFFFFF;--card2:var(--파랑옅);--line:var(--파랑줄);--ink:#111111;--dim:#3A3A3A;--faint:#5F6B7A;
+  --warn:#C62828;--ok:#111111;--pin:#111111;--point:#1976D2;--point-ink:#FFFFFF;--하늘:#1976D2;--금:#1976D2}
+#nav button::before{opacity:1!important;filter:none!important}
+@media (max-width:839px){
+  #nav{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+    border-top:1px solid var(--파랑줄)!important;box-shadow:0 -10px 24px -20px rgba(16,24,40,.30)}
+  #nav button{position:relative;color:#5F6B7A!important;font-size:12px;font-weight:600;border-top-color:transparent!important;gap:3px;padding-top:5px;transition:color .2s}
+  #nav button.on{color:#1565C0!important;font-weight:700}
+  #nav button::before{background-size:23px 23px}
+  #nav button.on::before{animation:고급톡 .42s var(--고급-결)}
+  /* 고른 메뉴 위 짧은 파랑 줄 */
+  #nav button::after{content:"";position:absolute;top:0;left:50%;width:20px;height:3px;margin-left:-10px;border-radius:0 0 3px 3px;background:#1976D2;
+    transform:scaleX(0);transition:transform .32s var(--고급-결)}
+  #nav button.on::after{transform:scaleX(1)}
+}
+@media (max-width:359px){#nav button{font-size:11.5px}}
+/* 큰 화면: 맨 위 흰 띠 안 메뉴 */
+@media (min-width:840px) and (min-height:480px){
+  #nav button{color:#3A4350!important}
+  #nav button.on{background:#EAF2FE!important;color:#1565C0!important}
+  #nav button:not(.on):hover{background:var(--파랑옅)!important}
+}
+
+/* ── 3. 맨 위 큰 띠(지금 갈 수 있는 대회): 파랑은 여기 하나 — 깊은 파랑 + 스치는 빛 ── */
+.thead,body.hero-on #list .hero-h{
+  background:linear-gradient(105deg,rgba(21,96,196,0) 38%,rgba(255,255,255,.22) 50%,rgba(21,96,196,0) 62%) no-repeat,linear-gradient(135deg,#1F7FE0 0%,#1257BE 100%)!important;
+  background-size:220% 100%,100% 100%!important;background-position:140% 0,0 0;
+  border:0!important;border-radius:18px!important;box-shadow:var(--고급-파랑그림자)!important;animation:고급빛 6s ease-in-out infinite}
+.thead>button,.thead [data-tmr]{border-radius:999px!important}
+.thead h1 em{display:inline-block;animation:고급톡 .6s var(--고급-결) .35s both}   /* 큰 숫자 톡 */
+
+/* ── 4. 판: 가는 줄 + 아주 옅은 그림자 + 둥근 모서리 한 가지 ── */
+.orow,.card,.box,.minebox,.week,.month,.morelist,.hid,.qz-item,.bp-card,.bk .cal,#list>.mo,#mw,#rc,#spon .sp-c,#om .om-card,.tt-big .hgrp{
+  border:1px solid var(--파랑줄)!important;border-radius:16px!important;box-shadow:var(--고급-그림자)!important}
+#ad_top{border-bottom:1px solid var(--파랑줄)!important}
+/* 오늘의 추천 포스터 칸: 파랑 띠 → 흰 판 + 검정 글자 (파랑 큰 칸은 맨 위 띠 하나만) */
+#rc{background:#FFFFFF!important}
+#rc,#rc .rc-t,#rc .rc-c,#rc .rc-c b,#tt #rc b:not([class]),#tt #rc em{color:#111111!important}
+#rc .rc-c .rc-n,#rc .rc-t small{color:#3A3A3A!important}
+#rc .rc-a{background-color:var(--파랑옅)!important}
+
+/* ── 5. 단추: 채운 파랑(주 행동) · 흰 바탕 가는 줄(나머지) ── */
+button,a.btn,select,input{-webkit-tap-highlight-color:transparent}
+button.main,a.btn.main,.mapbtn,[data-fclear],#om .om-go,.om-near .om-go{
+  background-image:linear-gradient(180deg,#1976D2,#1565C0)!important;border-radius:12px!important;box-shadow:var(--고급-파랑그림자)}
+.chips button:not(.on):not([aria-pressed="true"]),#om .om-chips button:not(.on):not([aria-pressed="true"]){
+  background:#FFFFFF!important;border:1px solid var(--파랑줄)!important;color:#111111!important;font-weight:600}
+.chips button.on,.chips button[aria-pressed="true"]{box-shadow:var(--고급-파랑그림자)}
+#list>.fbar select,select,input[type=search],input[type=text],textarea{border-radius:12px!important;border-color:#D5DDE8!important}
+select{background-image:var(--고급-아래)!important}
+input:focus,select:focus,textarea:focus{outline:0!important;border-color:#1976D2!important;box-shadow:0 0 0 3px rgba(25,118,210,.16)!important}
+/* 그림 글자(📍)도 글자 색 한 가지로 */
+#om .om-go,.om-near .om-go{color:transparent!important;text-shadow:0 0 0 #FFFFFF}
+#list>.row>button.sm:not(.on):not([aria-pressed="true"]){color:transparent!important;text-shadow:0 0 0 #222222}
+
+/* ── 6. 더보기 줄: 색 칸 없이 선 그림 + 이름 + 흐린 화살표 ── */
+.morelist{overflow:hidden}
+.morelist button,.morelist a.btn{border-top-color:var(--파랑줄)!important;font-weight:700;font-size:16px;padding-top:0!important}
+.morelist>*::before{background-color:transparent!important;background-size:23px 23px!important;width:26px;margin-top:0!important}
+.morelist span{color:#7A8594!important;font-weight:400;margin-top:0!important}
+
+/* ── 7. 대회 목록 줄 ── */
+#tt .tt-c{transition:background-color .18s}
+#tt .tt-c:active{background:var(--파랑옅)!important}
+/* 참가할 수 있는 대회: 깜빡이는 파란 점 */
+#tt .tt-c>b>u.ok::before{content:"";display:inline-block;width:6px;height:6px;margin:0 4px 1px 0;border-radius:50%;background:#1E88E5;vertical-align:middle;animation:고급숨 1.8s ease-out infinite}
+
+/* ── 8. 움직임 ── */
+.chips button,button.main,a.btn.main,.mapbtn,button.sm,.morelist>button,.morelist>a.btn,.hp-card button,.tpic-open,.ov-row,#spon .sp-c,.card .row>a.btn,.card .row>button{
+  transition:transform .18s var(--고급-결),background-color .18s,color .18s,border-color .18s,box-shadow .18s}
+.chips button:active,button.main:active,a.btn.main:active,.mapbtn:active,button.sm:active,.hp-card button:active,.tpic-open:active,.card .row>a.btn:active,.card .row>button:active{transform:scale(.96)}
+.morelist>button:active,.morelist>a.btn:active,.ov-row:active{background-color:var(--파랑옅)!important}
+/* 화면이 바뀔 때: 통째로 살짝 떠오름 */
+#list>*{animation:고급오름 .46s var(--고급-결) both}
+#list>:nth-child(2){animation-delay:.04s} #list>:nth-child(3){animation-delay:.08s} #list>:nth-child(4){animation-delay:.12s} #list>:nth-child(n+5){animation-delay:.16s}
+#tt .tt-g>.tt-c:nth-child(-n+8),#list>.grid>.card:nth-child(-n+5){animation:고급오름 .5s var(--고급-결) both}
+#tt .tt-g>.tt-c:nth-child(1),#list>.grid>.card:nth-child(1){animation-delay:.14s} #tt .tt-g>.tt-c:nth-child(2),#list>.grid>.card:nth-child(2){animation-delay:.19s}
+#tt .tt-g>.tt-c:nth-child(3),#list>.grid>.card:nth-child(3){animation-delay:.24s} #tt .tt-g>.tt-c:nth-child(4),#list>.grid>.card:nth-child(4){animation-delay:.29s}
+#tt .tt-g>.tt-c:nth-child(5),#list>.grid>.card:nth-child(5){animation-delay:.34s} #tt .tt-g>.tt-c:nth-child(6){animation-delay:.39s}
+#tt .tt-g>.tt-c:nth-child(7){animation-delay:.44s} #tt .tt-g>.tt-c:nth-child(8){animation-delay:.49s}
+@keyframes 고급오름{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes 고급톡{0%{transform:scale(.78) translateY(3px)}55%{transform:scale(1.14) translateY(-2px)}100%{transform:none}}
+@keyframes 고급빛{0%,52%{background-position:140% 0,0 0}100%{background-position:-60% 0,0 0}}
+@keyframes 고급숨{0%{box-shadow:0 0 0 0 rgba(30,136,229,.50)}70%{box-shadow:0 0 0 6px rgba(30,136,229,0)}100%{box-shadow:0 0 0 0 rgba(30,136,229,0)}}
+/* 폰에서 '움직임 줄이기'를 켠 손님: 움직임 다 멈춤 */
+@media (prefers-reduced-motion:reduce){
+  #list>*,#tt .tt-g>.tt-c,#list>.grid>.card,.thead h1 em,#nav button.on::before,.thead,body.hero-on #list .hero-h,#tt .tt-c>b>u.ok::before{animation:none!important}
+  #nav button::after,.chips button,button.main,a.btn.main,.mapbtn,button.sm{transition:none!important}
+}
+
+/* ── 9. 아이콘 한 벌 (고급_아이콘.py 가 아래 두 표시 줄 사이를 채움 — 손으로 고치지 말 것) ── */
+/*아이콘>*/
+#nav [data-tab=today]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11.2 12 4l8 7.2V20H4z'/%3E%3Cpath d='M10 20v-5.5h4V20'/%3E%3C/svg%3E")!important}
+#nav [data-tab=today].on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11.2 12 4l8 7.2V20H4z'/%3E%3Cpath d='M10 20v-5.5h4V20'/%3E%3C/svg%3E")!important}
+#nav [data-tab=cal]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")!important}
+#nav [data-tab=cal].on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")!important}
+#nav [data-tab=over]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 20v-7M12 20V5M18 20V10'/%3E%3C/svg%3E")!important}
+#nav [data-tab=over].on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 20v-7M12 20V5M18 20V10'/%3E%3C/svg%3E")!important}
+#nav [data-tab=pubs]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z'/%3E%3Ccircle cx='12' cy='10.5' r='2.3'/%3E%3C/svg%3E")!important}
+#nav [data-tab=pubs].on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z'/%3E%3Ccircle cx='12' cy='10.5' r='2.3'/%3E%3C/svg%3E")!important}
+#nav [data-tab=bank]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3.5' width='14' height='17' rx='2.5'/%3E%3Cpath d='M9 8.5h6M9 12h6M9 15.5h3.5'/%3E%3C/svg%3E")!important}
+#nav [data-tab=bank].on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3.5' width='14' height='17' rx='2.5'/%3E%3Cpath d='M9 8.5h6M9 12h6M9 15.5h3.5'/%3E%3C/svg%3E")!important}
+#nav [data-tab=more]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E")!important}
+#nav [data-tab=more].on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=sat]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 7h13A1.5 1.5 0 0 1 20 8.5V10a2 2 0 0 0 0 4v1.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 15.5V14a2 2 0 0 0 0-4V8.5A1.5 1.5 0 0 1 5.5 7z'/%3E%3Cpath d='M14 9.2v1.2M14 11.6v1.2M14 14v1.2'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=first]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M9.6 9.6a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2M12 16.8v.1'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/free/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='9.5' rx='1.5'/%3E%3Crect x='3' y='7.5' width='18' height='3.5' rx='1'/%3E%3Cpath d='M12 7.5v13M12 7.5C10.5 4 7.5 3.6 7.2 5.5 7 7 9 7.5 12 7.5zM12 7.5c1.500-3.5 4.5-3.9 4.8-2C17 7 15 7.5 12 7.5z'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/kakao/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 4h11A2.5 2.5 0 0 1 20 6.500v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4z'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=cmp]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='6.5' height='14' rx='1.5'/%3E%3Crect x='13.5' y='5' width='6.5' height='14' rx='1.5'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=pic]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='14' rx='2.5'/%3E%3Cpath d='M3.5 10h17M9.5 10v9'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=my]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8.5' r='3.5'/%3E%3Cpath d='M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=live]::before,.morelist [data-tab=board]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='12' rx='2'/%3E%3Cpath d='M9 20h6M12 16.5V20M7 11h2.2l1.4-3 2.2 5 1.3-2H17'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=club]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4.500h8v5a4 4 0 0 1-8 0zM8 6H5.5v1.500A2.5 2.5 0 0 0 8 10M16 6h2.5v1.500A2.5 2.5 0 0 1 16 10M12 13.5V17M9 20h6M10 17h4'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=tick]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='6' width='17' height='13' rx='2.5'/%3E%3Cpath d='M3.5 10.500h17M7 15h3'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=quiz]::before,.morelist [data-old][href="/quiz/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='3.5' width='12' height='17' rx='2.5'/%3E%3Cpath d='M12 9l2.5 3-2.5 3-2.5-3z'/%3E%3C/svg%3E")!important}
+.morelist [data-app]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='10' height='18' rx='2.5'/%3E%3Cpath d='M11 17.5h2'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/tour/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M3.5 12h17M12 3.5c2.5 2.6 3.8 5.4 3.8 8.5s-1.3 5.9-3.8 8.5c-2.5-2.6-3.8-5.4-3.8-8.5S9.5 6.1 12 3.5z'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/news/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4.5' width='16' height='15' rx='2'/%3E%3Cpath d='M8 9h8M8 12.5h8M8 16h5'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/meetup/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='3'/%3E%3Cpath d='M3.5 19c.5-3 2.6-4.500 5.5-4.500s5 1.500 5.5 4.500M15.500 6.200a3 3 0 0 1 0 5.600M17 14.700c2 .5 3.200 2 3.500 4.300'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/review/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l2.500 5.100 5.600.800-4 3.900.900 5.600L12 16.800 7 19.400l.900-5.600-4-3.900 5.600-.800z'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/about/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 11v5.500M12 7.700v.1'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/corrections/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19l1-4L16.500 4.500a1.800 1.800 0 0 1 2.600 0l.400.400a1.800 1.800 0 0 1 0 2.600L9 18zM14.500 6.500l3 3'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/privacy/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.500l7 2.500v5.500c0 4.300-2.800 7.400-7 9-4.200-1.600-7-4.700-7-9V6z'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/schedule/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/pubs/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z'/%3E%3Ccircle cx='12' cy='10.5' r='2.3'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/guide/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.500C10.500 5.200 8.300 4.500 4 4.500v13c4.300 0 6.500.700 8 2 1.500-1.300 3.700-2 8-2v-13c-4.300 0-6.500.700-8 2zM12 6.500v13'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=owner]::before,.morelist [data-tab=easy]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3 5 13.5h6L10 21l9-11h-6.5z'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=shopin]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 10.500v9h15v-9M3.500 10.500l1.800-6h13.400l1.800 6zM10 19.500V15h4v4.500'/%3E%3C/svg%3E")!important}
+.morelist [data-tab=adreq]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4h3l7 4V6l-7 4zM17 9.500a3.500 3.500 0 0 1 0 5'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/pubs/poster/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='2.5'/%3E%3Ccircle cx='9' cy='10' r='1.600'/%3E%3Cpath d='M4.500 17.500l4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="/ad/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5.5' width='17' height='13' rx='2.5'/%3E%3Cpath d='M4.500 7.500l7.500 6 7.500-6'/%3E%3C/svg%3E")!important}
+.morelist [data-old][href="광고안내/index.html"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 3.500h8l4 4v13h-12zM14.500 3.500v4h4M9.500 12h5M9.500 15.500h5'/%3E%3C/svg%3E")!important}
+.morelist [data-b="mine.go"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2h-14zM10.300 20.500a2 2 0 0 0 3.400 0'/%3E%3C/svg%3E")!important}
+.card[data-q] a.btn[href*="map.kakao"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 4 4 10.500l6.500 2.500L13 19.500z'/%3E%3C/svg%3E")!important}
+:root{--고급-번개:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231565C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3 5 13.5h6L10 21l9-11h-6.5z'/%3E%3C/svg%3E");--고급-번개흰:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3 5 13.5h6L10 21l9-11h-6.5z'/%3E%3C/svg%3E");--고급-엑스:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2733' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");--고급-엑스흰:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");--고급-아래:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")}
+/*<아이콘*/

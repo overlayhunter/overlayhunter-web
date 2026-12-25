@@ -421,6 +421,34 @@ def main():
         if "b_옷.css" not in 바뀜:
             바뀜.append("b_옷.css")
         알림.append("  정리판: b_옷.css 끝에 붙임")
+    # 덧옷 세 장을 정리판 뒤에 차례로 붙임 (12-25 밤 사장님 #1225-214534 한눈판 · #1225-214729 꿀뺌 · #1225-214914 밝은파랑) — 끄기 = 같은 폴더에 <이름>.off
+    for 덧 in ("한눈", "꿀뺌", "글줄임", "밝은파랑", "고급"):  # 고급 = 12-25 #1225-221230, 맨 끝
+        f = os.path.join(HERE, 덧 + ".css")
+        if os.path.isfile(os.path.join(HERE, 덧 + ".off")):
+            알림.append(f"  {덧}: {덧}.off 가 있어 안 붙임"); continue
+        if not os.path.isfile(f) or not os.path.isfile(out):
+            알림.append(f"  {덧}: {덧}.css 가 없어 안 붙임"); continue
+        s = open(out, encoding="utf-8", newline="").read()
+        표 = f"/*덧옷:{덧}*/"
+        if 표 not in s:
+            open(out, "w", encoding="utf-8", newline="").write(s.rstrip("\n") + "\n\n" + 표 + "\n" + open(f, encoding="utf-8").read())
+        if "b_옷.css" not in 바뀜:
+            바뀜.append("b_옷.css")
+        알림.append(f"  {덧}: b_옷.css 끝에 붙임")
+    # 꾸밈 파일이 못 닿는 주황(#F0A53A): 앱 깔기 쪽·끊김 쪽 화면 (12-25 #1225-214729 "노란색 다 없애") — sw.js 는 본판 몫이라 안 건드림
+    for rel in (os.path.join("app", "index.html"), "offline.html", os.path.join("app", "install.js")):
+        f = os.path.join(SRC, rel)
+        if not os.path.isfile(f):
+            continue
+        s0 = open(f, encoding="utf-8", newline="").read()
+        s = s0.replace("background:#F0A53A;color:#141414", "background:#1E88E5;color:#fff").replace("background:var(--osb-accent,#F0A53A);color:#141414", "background:var(--osb-accent,#1E88E5);color:#fff")
+        s = re.sub("#F0A53A", "#1E88E5", s, flags=re.I)
+        if s != s0:
+            o = os.path.join(DST, rel)
+            os.makedirs(os.path.dirname(o), exist_ok=True)
+            open(o, "w", encoding="utf-8", newline="").write(s)
+            if rel not in 바뀜:
+                바뀜.append(rel)
     if 글없음:
         알림.append("  글 페이지 꾸밈(" + "·".join(글없음) + ")은 이 본판에 없어 건너뜀 — 글 페이지는 옛 옷 그대로")
     print(f"바뀐 파일 {len(바뀜)}개 → {DST}")

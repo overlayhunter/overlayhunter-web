@@ -1,0 +1,108 @@
+/* ===== 한눈판 (12-25 사장님 #1225-214534 "apislive 처럼 전체적으로 한눈에 들어오고 조잡한 거 다 빼") =====
+   정리판(정리.css) 뒤에 걸리는 덧옷. 폰·작은 태블릿(839px 이하)만.
+   원칙 ① 목록은 판·그림자·굵은 테두리 없이 바탕 위에 바로 ② 대회 한 줄 = 큰 시각 · 이름 · 큰 금액, 나머지 글은 흐리게
+        ③ 상자 대신 가는 줄 하나 ④ 단추는 채운 색 하나(주 행동)만, 나머지는 옅은 칸
+   ★ 색은 여기서 정하지 않는다 — 전부 변수(--bg --card --card2 --line --ink --dim --faint --ok --warn --point --point-ink).
+     색 값은 맨 끝에 붙는 밝은파랑.css 몫(12-25 사장님 #1225-214914 "남색 말고 밝은 파랑+흰색").
+   ★ 대표 쪽 기준 그대로: 글 숨기기(display:none)·말줄임·줄 수 자르기·자리 옮기기(order) 넣지 않는다. 모양만.
+   끄기 = 같은 폴더에 한눈.off */
+@media (max-width:839px){
+
+/* ── 1. 맨 위: 대회사 칸은 자리 그대로, 키만 낮게 ── */
+#spon{margin:0 0 4px!important}
+#spon .sp-top h2{font-size:15px!important;color:var(--dim)!important;font-weight:700!important}
+#spon .sp-top button,#spon .sp-h button{color:var(--ok)!important;font-size:13px!important;font-weight:600!important}
+#spon .sp-run{align-items:stretch}
+#spon .sp-c{height:auto!important;min-height:82px;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;padding:8px!important;gap:10px;align-items:flex-start}
+#spon .sp-p{align-self:flex-start;width:64px!important;min-width:64px!important;height:64px!important;min-height:64px!important;flex:none;border-radius:10px!important}
+#spon .sp-p .ad-logo{width:64px!important;height:64px!important;border-radius:10px!important;font-size:14px!important}
+#spon .sp-p .ad-logo img{max-width:100%;max-height:100%;object-fit:contain}
+#spon .sp-h b{font-size:16px!important;color:var(--ink)!important}
+#spon .sp-r b{color:var(--ok)!important;font-size:14px!important}
+#spon .sp-b{min-height:0!important;justify-content:flex-start!important;color:var(--ink)!important}
+#spon .sp-s{font-size:13px!important;line-height:1.35!important;color:var(--dim)!important}
+#spon .sp-s b{color:var(--ink)}
+#spon .sp-s i{color:var(--ok)!important}
+#list>.op-trial{font-size:11.5px!important;color:var(--faint)!important;margin:4px 2px 2px!important}
+
+/* 제목 칸: 큰 숫자 하나만 강조 (배경 그림·띠 색은 꿀뺌.css·밝은파랑.css 몫) */
+#list>.tt-sum h1{font-size:20px!important}
+#list>.tt-sum h1 em{font-size:24px!important}
+#list>.tt-sum>button{font-weight:600!important}
+
+/* 거르기 세 칸: 가는 테두리 */
+#list>.fbar select{background-color:var(--card)!important;border:1px solid var(--line)!important;font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
+
+/* ── 2. 대회 목록: 판 없이 바탕 위에 가는 줄로만 ── */
+#tt{background:none!important;border:0!important;box-shadow:none!important;margin:0 0 14px!important;padding:0!important;color:var(--ink)!important}
+#tt>h3{color:var(--ink)!important;font-size:16px!important;margin:18px 2px 6px!important}
+#tt>h3 small{color:var(--faint)!important}
+#tt>.tt-g,#tt .tt-past>.tt-g{background:none!important;border-top:1px solid var(--line)!important;border-bottom:0!important}
+#tt .tt-c{background:none!important;color:var(--ink)!important;border-left:3px solid var(--c,transparent)!important;border-bottom:1px solid var(--line)!important;
+  padding:10px 2px 10px 10px!important;column-gap:10px;align-items:start!important}
+#tt .tt-c.done{background:none!important}
+#tt .tt-c.done>*{opacity:.42}
+/* 왼쪽: 큰 시각 + 상태 */
+#tt .tt-c>b{font-size:20px!important;line-height:1.15!important;font-weight:800;color:var(--ink)!important;letter-spacing:-.03em}
+#tt .tt-c>b>u{font-size:11px!important;font-weight:700!important;color:var(--faint)!important;margin-top:3px;letter-spacing:0;text-decoration:none}
+#tt .tt-c>b>u.ok{color:var(--ok)!important}
+#tt .tt-c>b>u.hu{color:var(--warn)!important}
+/* 가운데: 이름은 진하고 굵게, 나머지는 흐리게 */
+#tt .tt-c>span>b{color:var(--ink)!important;font-size:16px!important;font-weight:700!important}
+#tt .tt-c>span>small{color:var(--faint)!important;font-size:12.5px!important;line-height:1.4!important;margin-top:2px!important}
+#tt .tt-c .tt-nm{color:var(--faint)!important}
+#tt .tt-c .tt-dl{color:var(--dim)!important;font-weight:700!important;font-style:normal}
+#tt .tt-c>span>small>em{color:var(--dim)!important;font-weight:600!important}
+#tt .tt-c>span>small>em.tt-left{color:var(--warn)!important;font-weight:700!important}
+#tt .tt-c .tt-nf{color:var(--faint)!important}
+#tt .tt-c>span>small>i:not(.tt-dl){color:var(--ink)!important}
+#tt .tt-c .plg{border-radius:6px!important}
+/* 오른쪽: 큰 금액 + 작은 이름표 */
+#tt .tt-c .tt-gt{color:var(--ink)!important;font-size:17px!important;font-weight:800!important;line-height:1.15!important;text-align:right}
+#tt .tt-c .tt-gt small{color:var(--ok)!important;font-size:10.5px!important;font-weight:700!important;letter-spacing:.04em;margin-top:2px}
+#tt .tt-c .tt-gt.long{font-size:12.5px!important;color:var(--dim)!important;font-weight:700!important}
+
+/* 목록 사이에 끼어 있는 칸: 자리는 그대로, 상자 없이 얇게 */
+#tt>.tt-tip{color:var(--faint)!important;font-size:12.5px!important;margin:8px 2px 0!important}
+#tt>.tt-new,#list>.tt-new{margin:10px 0 0!important}
+#tt>.tt-new button,#list>.tt-new button{background:var(--card2)!important;border:0!important;color:var(--dim)!important}
+#tt>.tt-new button[aria-pressed="true"],#list>.tt-new button[aria-pressed="true"]{background:var(--point)!important;color:var(--point-ink)!important}
+#tt>.hp-card{margin:10px 0 0!important;gap:6px}
+#tt>.hp-card button{background:var(--card2)!important;border:0!important;color:var(--dim)!important;min-height:40px!important;font-size:13.5px!important;box-shadow:none!important}
+#tt>.hp-card button b{color:var(--ink)}
+#tt>.hp-card .hp-x{background:none!important;color:var(--faint)!important}
+#tt>.cl-mid{margin:8px 0 0!important}
+#tt>.cl-mid button{background:var(--card2)!important;border:0!important;color:var(--dim)!important;min-height:40px!important;font-size:13.5px!important;font-weight:600!important}
+#rc{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;margin:16px 0 4px!important;overflow:hidden}
+#rc .rc-t{font-size:15px!important}
+#rc .rc-a{border-radius:999px!important;width:36px!important;height:36px!important;min-height:36px!important}
+#tt>.tt-past summary{color:var(--dim)!important;font-size:14px!important;font-weight:700!important}
+#tt>.tt-past summary small{color:var(--faint)!important}
+#tt>.tt-l{color:var(--faint)!important;font-size:12px!important}
+
+/* ── 3. 목록 아래 칸들 ── */
+.tt-big h3,#list>h2{font-size:16px!important;margin:22px 2px 8px!important}
+.tt-big .hgrp{background-image:none!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;overflow:hidden}
+.hp-terms .chips button{background:var(--card2)!important;border:0!important;min-height:36px!important;font-size:13px!important;color:var(--dim)!important}
+#list>.note{font-size:12.5px!important;color:var(--faint)!important}
+.tpic-open{background:var(--card2)!important;border:0!important;font-size:14px!important;font-weight:600!important;color:var(--dim)!important}
+.ad-end{background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important}
+#om .om-go{background:var(--point)!important;border:0!important;border-radius:12px!important;color:var(--point-ink)!important}
+/* 지도 칸: 지도 그림은 그대로, 굵은 테두리·기울어진 딱지만 정돈 */
+#om .om-card{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;overflow:hidden}
+#om .om-title strong{transform:none!important;border:0!important;border-radius:999px;padding:5px 10px!important;font-size:13px!important}
+#om .om-chips button{background:var(--card2)!important;border:0!important;color:var(--dim)!important;box-shadow:none!important;border-radius:999px!important}
+
+/* ── 4. 어느 탭이든: 판·카드는 가는 줄 하나 · 그림자 없음 ── */
+.orow,.card,.box,.minebox,.week,.month,.morelist,.hid,.qz-item,.bp-card,.bk .cal,#list>.mo,#mw{
+  border:1px solid var(--line)!important;box-shadow:none!important;border-radius:14px!important}
+#list>.mo,#mw{overflow:hidden}
+}
+
+/* ── 아주 좁은 폰(359px 이하): 본판이 대회사 로고를 이름 줄 앞 작은 딱지(34x24)로 바꾸는 폭 — 여기선 64px 로 키우지 않는다
+      (64px 이면 대회사 이름·새틀 시각을 덮음 — 대표 쪽 기준 '겹치면 안 됨', 12-25 밤 고급 창이 찾음) ── */
+@media (max-width:359px) and (min-height:600px){
+#spon .sp-c{min-height:0}
+#spon .sp-p{width:34px!important;min-width:34px!important;height:24px!important;min-height:24px!important;border-radius:5px!important;left:8px;top:8px}
+#spon .sp-p .ad-logo{width:34px!important;height:22px!important;border-radius:4px!important;font-size:9px!important}
+}

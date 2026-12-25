@@ -1,0 +1,37 @@
+/* ───────── 꿀뺌 (12-25 사장님 #1225-214729 "저기 뒤에 꿀벌이랑 노란색 다 없애") ─────────
+   b_옷.css 맨 끝에 붙는다(바꿈.py 가 정리.css·한눈.css 뒤에). 끄기 = 꿀뺌.off
+   하는 일은 두 가지뿐: ① 첫 화면 꿀 3D 그림(꿀벌·흘러내리는 꿀) 안 보이게 ② 남은 노랑·주황을 파랑·하늘로.
+   글·자리·크기·여백은 안 건드림. 스위치 파일도 안 건드림(그림 기능은 켜진 채 화면에서만 가림).
+   안 바꾼 노랑: 로고(채널 마크), 매장 로고, 카카오 로그인 단추(카카오 정한 색), 포스터·클럽 화면에서 매장이 고르는 색 묶음. */
+
+/* ① 첫 화면 꿀 그림 — 멈춘 그림(still-*.webp)·움직이는 3D 판(.hero-bg)·더보기 탭 꿀 영상(.hero-app) */
+/* 그림 자리엔 무늬 없는 남색 판만(이 칸 글이 밝은 색이라 밝은 바탕에서도 읽히게) */
+body.hero-on #list .hero-h{background:#0C2240!important}
+.hero-bg,.hero-app{display:none!important}
+/* 그림이 없으니 글 뒤 남색 받침도 필요 없음 */
+body.hero-on #list .thead.hero-h>div:first-child{background:none!important}
+
+/* ② 남은 노랑 → 하늘·파랑 */
+:root{--금:#40C4FF}
+/* 즐겨찾기 별 */
+button.fav.on,.orow .fav-star,.card .fav-star{color:#1E88E5!important}
+#detail .sticky button.fav.on{color:#40C4FF!important}
+/* 광고 띠 '멈춤' 그림글자(폰에서 주황 네모로 보임) → 색 뺌 */
+.ad-no{font-variant-emoji:text;filter:grayscale(1)}
+/* 오버레이 탭 이름표·알림 */
+.ov-at em>span:not(:empty),.ov-d.warn,.ov-c.old .ov-t{background:#40C4FF!important;color:#0C2240!important}
+.ov-top.old{border-color:#40C4FF!important}
+/* 엔진 '예상' 이름표 */
+.en-est{background:#40C4FF!important;color:#0C2240!important}
+/* 한 판 풀이 왼쪽 줄 색(노랑·주황 단계) */
+.pdt.g2{border-left-color:#40C4FF!important}
+.pdt.g3{border-left-color:#1E88E5!important}
+/* 클럽 화면 단추 */
+.cl-mid button{background:#40C4FF!important;color:#0C2240!important;border-color:#0C2240!important}
+/* 매장 큰 화면(진행판·준비·퀴즈 쇼) 강조 글 */
+.dk-c b,.dk-s.w,.su .su-n,.su .su-c.need em,.qs-top b,.qs-pot,.qs-ans li>b{color:#40C4FF!important}
+.su .su-c.need{border-color:#40C4FF!important}
+.su .su-tv .lit{border-color:#40C4FF!important;box-shadow:0 0 12px #40C4FF!important}
+.qs-wrap .qs-bar .qs-next{background:#40C4FF!important;border-color:#40C4FF!important;color:#0C2240!important}
+/* 더보기 '현황판 사진' 그림(주황 네모) → 파란 네모 */
+.morelist [data-tab=pic]::before,.morelist [data-old][href="/pubs/poster/"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' fill='%2340C4FF' stroke='%230C2240' stroke-width='2'/%3E%3Cpath d='M3 8.5h18' stroke='%230C2240' stroke-width='2'/%3E%3Cpath d='M6.5 12.5h2M11 12.5h6.5M6.5 16.5h2M11 16.5h6.5' stroke='%230C2240' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important}

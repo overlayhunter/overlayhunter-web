@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>인터넷이 끊겼습니다 - 오버레이 사냥꾼</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E88E5">
+<style>body{margin:0;background:#141414;color:#f4f4f4;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}main{max-width:520px;margin:0 auto;padding:40px 16px;text-align:center}
+img{width:112px;height:112px;border-radius:24px}h1{font-size:22px}button{margin:12px 0 28px;width:100%;padding:14px;border:0;border-radius:12px;background:#1E88E5;color:#fff;font:800 17px system-ui,sans-serif}
+ul{list-style:none;padding:0;text-align:left}li a{display:block;margin:8px 0;padding:12px 14px;border:1px solid #3a3a3a;border-radius:12px;color:#f4f4f4;text-decoration:none}li small{display:block;color:#aaa}li.old small{color:#ff8a80}</style>
+</head><body><main>
+<img src="/app/icons/icon-192.png" alt="">
+<h1>인터넷이 없습니다</h1>
+<p>이 화면은 아직 저장해 둔 것이 없습니다. 인터넷이 돌아오면 다시 눌러 주세요.</p>
+<button type="button" onclick="location.reload()">다시 시도</button>
+<section id="saved" hidden><p>아래는 전에 받아 둔 화면입니다. 저장한 시각을 꼭 확인해 주세요.</p><ul></ul></section>
+</main>
+<script>
+(async function () {
+  var K = 9 * 36e5, day = function (ms) { return new Date(ms + K).toISOString().slice(0, 10); };
+  var list = [];
+  for (var name of await caches.keys()) {
+    if (name.indexOf("osb-pages-") !== 0) continue;
+    var c = await caches.open(name);
+    for (var req of await c.keys()) {
+      var u = new URL(req.url);
+      if (!(u.pathname === "/" || u.pathname.indexOf("/schedule/") === 0)) continue;
+      var r = await c.match(req), saved = Number(r.headers.get("x-osb-saved")) || 0;
+      var m = (await r.text()).match(/<title>([^<|]*)/i);
+      list.push({ path: u.pathname, saved: saved, title: m ? m[1].trim() : u.pathname });
+    }
+  }
+  list.sort(function (a, b) { return b.saved - a.saved; });
+  if (!list.length) return;
+  var ul = document.querySelector("#saved ul");
+  list.slice(0, 8).forEach(function (x) {
+    var li = document.createElement("li"), a = document.createElement("a"), s = document.createElement("small");
+    var t = new Date(x.saved + K), old = day(x.saved) !== day(Date.now());
+    var day2 = x.path.match(/\/schedule\/\d{4}-(\d\d)-(\d\d)\//);
+    a.href = x.path;
+    a.textContent = day2 ? Number(day2[1]) + "월 " + Number(day2[2]) + "일 대회 일정" : x.title;
+    s.textContent = (t.getUTCMonth() + 1) + "월 " + t.getUTCDate() + "일 " + t.getUTCHours() + "시 " + t.getUTCMinutes() + "분에 저장" + (old ? " · 오늘 것이 아닙니다" : "");
+    if (old) li.className = "old";
+    a.appendChild(s); li.appendChild(a); ul.appendChild(li);
+  });
+  document.getElementById("saved").hidden = false;
+})();
+window.addEventListener("online", function () { location.reload(); });
+
+setInterval(function () {
+  var k = "osb-retry:" + location.pathname, n = Number(sessionStorage.getItem(k)) || 0;
+  if (n >= 3) return;
+  fetch("/app/switch.json?now=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (r.ok) { sessionStorage.setItem(k, n + 1); location.reload(); } })
+    .catch(function () {});
+}, 8000);
+</script>
+</body></html>

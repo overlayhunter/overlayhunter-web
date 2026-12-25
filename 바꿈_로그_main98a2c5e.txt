@@ -1,4 +1,4 @@
-바뀐 파일 79개 → 새옷
+바뀐 파일 82개 → C:\오사방_편집팀\홈페이지\새옷_1225_2\새옷
    b_ad.js
    b_adreq.js
    b_bank.js
@@ -78,6 +78,14 @@
    b_play.js
    b_show.js
    카드\(카드 그림 53장)
+   app\index.html
+   offline.html
+   app\install.js
 알림:
   정리판: b_옷.css 끝에 붙임
+  한눈: b_옷.css 끝에 붙임
+  꿀뺌: b_옷.css 끝에 붙임
+  글줄임: b_옷.css 끝에 붙임
+  밝은파랑: b_옷.css 끝에 붙임
+  고급: b_옷.css 끝에 붙임
   글 페이지 꾸밈(s.css·t2.css·b1/b1.css)은 이 본판에 없어 건너뜀 — 글 페이지는 옛 옷 그대로
