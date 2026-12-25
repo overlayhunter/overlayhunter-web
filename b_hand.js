@@ -11,7 +11,7 @@
   const isCard = c => typeof c === 'string' && /^[2-9TJQKA][shdc]$/.test(c), isDay = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && !isNaN(dOf(s));
   const bb = x => +(x / 100).toFixed(2) + 'BB';
   const cents = s => { s = String(s ?? '').trim().replace(/\s*bb$/i, ''); return /^\d{1,4}(\.\d{1,2})?$/.test(s) ? Math.round(+s * 100) : NaN; };
-  const pic = (c, h) => `<span class="hc" style="--h:${h}px">${isCard(c) ? c[0] === 'T' ? CARD[c] : CARD[c[1]].replace('>@<', '>' + c[0] + '<') : CARD['?']}</span>`;
+  const pic = (c, h) => `<span class="hc" style="--h:${h}px">${isCard(c) ? CARD[c] || CARD[c[1]].replace('>@<', '>' + c[0] + '<') : CARD['?']}</span>`;
   const txt = a => a.map(c => isCard(c) ? c[0].replace('T', '10') + { s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]] : '?').join(' ');
   const deal = (x, i) => txt(x.board.slice(i === 1 ? 0 : NEED[i] - 1, NEED[i]));
 

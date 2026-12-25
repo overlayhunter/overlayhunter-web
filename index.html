@@ -9,7 +9,7 @@
 <link rel="alternate" type="application/rss+xml" title="오사방 대회 일정 새 대회" href="글페이지/rss.xml">
 <meta property="og:type" content="website"><meta property="og:title" content="오사방 대회 일정"><meta property="og:description" content="오늘 갈 홀덤 대회를 바로 찾기"><meta property="og:url" content="https://overlayhunter.kr/">
 <meta property="og:image" content="https://overlayhunter.kr/app/icons/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F0A53A">
+<meta name="theme-color" content="#0C2240">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,12 +29,12 @@
 <script src="/app/app.js" defer></script>
 <style>
 
-@font-face{font-family:"OHTitle";src:url("옷_조각/제목.woff2") format("woff2"),url("글꼴/BlackHanSans-Regular.ttf");font-display:swap}
+@font-face{font-family:"OHTitle";src:local("Pretendard ExtraBold"),local("Pretendard-ExtraBold"),url("옷_조각/본문.woff2") format("woff2");font-weight:500 800;font-display:swap}
 @font-face{font-family:"OHBold";src:url("글꼴/GmarketSansBold.ttf");font-display:swap}
 :root{
-  --bg:#0e0f12; --card:#181a20; --card2:#20232b; --line:#2c303a;
-  --ink:#f2f3f5; --dim:#9aa1ad; --faint:#666d79;
-  --point:#ffd23f; --point-ink:#17140a; --warn:#ff7a59; --ok:#58d68d; --pin:#7db7ff;
+  --bg:#071527; --card:#0E2748; --card2:#12305A; --line:#2A4A78;
+  --ink:#F2F7FD; --dim:#A9BDD6; --faint:#8DA3BF;
+  --point:#1E88E5; --point-ink:#fff; --warn:#FF8A80; --ok:#40C4FF; --pin:#40C4FF;
   --r:14px; --gap:12px; --pad:16px; --tap:48px; --fs:16px;
 }
 *{box-sizing:border-box}
@@ -72,7 +72,7 @@ h1{font-size:20px;margin:0 0 10px} h2{font-size:17px;margin:20px 0 8px;color:var
 .name{font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .tag.ga{background:var(--point);color:var(--point-ink)} .tag.pin{border:1px solid var(--pin);color:var(--pin)}
-.tag.off{background:var(--warn);color:#1a0b06} .tag.live{background:var(--ok);color:#06200f} .tag.tmp{border:1px dashed var(--warn);color:var(--warn)}
+.tag.off{background:var(--warn);color:#0C2240} .tag.live{background:var(--ok);color:#06200f} .tag.tmp{border:1px dashed var(--warn);color:var(--warn)}
 .sub{color:var(--dim);font-size:14px} .st{font-size:15px} .st.dim{color:var(--faint)} .st.hot{color:var(--warn);font-weight:700}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
 .chips button{flex:none;min-height:40px;border-radius:999px;font-size:14px}
@@ -86,7 +86,7 @@ h1{font-size:20px;margin:0 0 10px} h2{font-size:17px;margin:20px 0 8px;color:var
 .month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .month button{min-height:var(--tap);padding:0;flex-direction:column;font-size:14px;gap:0}
 .month button b{font-size:11px;color:var(--point)} .month .out{opacity:.3}
-.band{background:var(--warn);color:#1a0b06;border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
+.band{background:var(--warn);color:#0C2240;border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
 .band.soft{background:var(--card2);color:var(--ink);border:1px solid var(--warn);font-weight:400;font-size:14px}
 .trow{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .trow.ga{border-left:3px solid var(--point);padding-left:10px}

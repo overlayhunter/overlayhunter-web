@@ -4,7 +4,7 @@
   const OH = window.OH; if (!OH) return;
   const d = document, b = d.body;
   const css = d.createElement('style');
-  css.textContent = `#op_btn{position:fixed;z-index:8;right:calc(1px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;background:#f5a623;color:#17140a;border:2px solid #17140a;font-size:14px;font-weight:800;white-space:nowrap}
+  css.textContent = `#op_btn{position:fixed;z-index:8;right:calc(1px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:10px;background:#1E88E5;color:#fff;border:1px solid #1E88E5;font-size:14px;font-weight:800;white-space:nowrap}
 #op_btn[hidden]{display:none}
 body.op-on #nav{padding-right:calc(46px + env(safe-area-inset-right))}
 body.op-on #nav button{min-width:44px}

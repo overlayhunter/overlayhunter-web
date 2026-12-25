@@ -31,23 +31,23 @@
   const css = d.createElement('style');
   css.textContent = `#op_win{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;overflow:auto;overscroll-behavior:contain;padding:8px}
 #op_win.on{display:block}
-#op_box{max-width:440px;margin:0 auto;background:#fff;color:#17140a;border:3px solid #17140a;border-radius:12px;padding:10px 12px 14px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}
-#op_box h2{margin:0;font-size:19px;color:#17140a;outline:0}
+#op_box{max-width:440px;margin:0 auto;background:#fff;color:#0C2240;border:1px solid #B8C7DA;border-radius:12px;padding:10px 12px 14px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}
+#op_box h2{margin:0;font-size:19px;color:#0C2240;outline:0}
 #op_box h2::before,#op_box h2::after{display:none}
 #op_box .op-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#op_box button{min-height:44px;background:#f4efe2;color:#17140a;border:2px solid #17140a;border-radius:8px;font-size:15px;font-weight:700;box-shadow:none}
+#op_box button{min-height:44px;background:#FFFFFF;color:#0C2240;border:1px solid #B8C7DA;border-radius:8px;font-size:15px;font-weight:700;box-shadow:none}
 #op_box .op-x{width:48px;font-size:24px;padding:0;border:0;background:none}
 #op_box .op-kinds{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-#op_box .op-kinds button[aria-pressed=true]{background:#17140a;color:#fff}
+#op_box .op-kinds button[aria-pressed=true]{background:#0C2240;color:#fff}
 #op_box .op-kinds button[aria-pressed=true]::before{content:"✓ "}
-#op_box textarea{box-sizing:border-box;width:100%;min-height:72px;font:inherit;font-size:16px;padding:8px;border:2px solid #17140a;border-radius:8px;background:#fff;color:#17140a;resize:vertical}
+#op_box textarea{box-sizing:border-box;width:100%;min-height:72px;font:inherit;font-size:16px;padding:8px;border:1px solid #B8C7DA;border-radius:8px;background:#fff;color:#0C2240;resize:vertical}
 #op_box .op-warn{margin:4px 0 8px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
-#op_box .op-send{width:100%;min-height:52px;background:#f5a623;font-size:18px;font-weight:800}
+#op_box .op-send{width:100%;min-height:52px;background:#1E88E5;font-size:18px;font-weight:800;color:#fff}
 #op_box .op-send:disabled{opacity:.6}
-#op_box .op-msg{margin:8px 0 0;font-size:15px;font-weight:800;color:#a61b1b}
+#op_box .op-msg{margin:8px 0 0;font-size:15px;font-weight:800;color:#C62828}
 #op_box .op-with{margin:8px 0 0;font-size:12px;color:#4d473a}
 #op_box .op-done{text-align:center;font-size:19px;font-weight:800;margin:18px 0}
-#op_toast{position:fixed;left:12px;right:12px;bottom:76px;z-index:99;max-width:420px;margin:0 auto;padding:12px;border-radius:8px;background:#17140a;color:#fff;font-size:15px;text-align:center}`;
+#op_toast{position:fixed;left:12px;right:12px;bottom:76px;z-index:99;max-width:420px;margin:0 auto;padding:12px;border-radius:8px;background:#0C2240;color:#fff;font-size:15px;text-align:center}`;
   d.head.appendChild(css);
   const win = d.createElement('div'); win.id = 'op_win'; d.body.appendChild(win);
 

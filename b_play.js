@@ -9,7 +9,7 @@
   const POS = ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'], ST = ['프리플랍', '플랍', '턴', '리버'], NEED = [0, 3, 4, 5];
   const bb = x => +(x / 10).toFixed(1) + 'BB', suit = { s: '♠', h: '♥', d: '♦', c: '♣' };
   const txt = a => a.map(c => c[0].replace('T', '10') + suit[c[1]]).join(' ');
-  const pic = (c, h) => `<span class="hc" style="--h:${h}px">${c ? c[0] === 'T' ? CARD[c] : CARD[c[1]].replace('>@<', '>' + c[0] + '<') : CARD['?']}</span>`;
+  const pic = (c, h) => `<span class="hc" style="--h:${h}px">${c ? CARD[c] || CARD[c[1]].replace('>@<', '>' + c[0] + '<') : CARD['?']}</span>`;
   const isCard = x => /^[2-9TJQKA][shdc]$/.test(x);
   let on = false, H = null, pre = 0, line = [], picks = [], phase = 'intro', timer = 0, top = false, stop = false, seek = false;
   const wrong = g => g !== '최선' && g !== '보통';

@@ -49,11 +49,11 @@
   }
   function measure(g, r) {
     const L = [], add = (text, px, bold, color) => { if (text) wrap(g, text, font(px, bold), TEXTW).forEach(s => L.push({ s, px, bold, color, h: Math.round(px * 1.32) })); };
-    add(r.shop + (r.area ? ' · ' + r.area : ''), 42, true, '#14110a');
-    add(r.name, 36, false, '#14110a');
-    add(r.who, 32, true, '#14110a');
-    add([r.gtd, r.close && '마감 ' + r.close].filter(Boolean).join(' · '), 34, false, '#14110a');
-    add(r.place, 30, false, '#4a453a');
+    add(r.shop + (r.area ? ' · ' + r.area : ''), 42, true, '#0C2240');
+    add(r.name, 36, false, '#0C2240');
+    add(r.who, 32, true, '#0C2240');
+    add([r.gtd, r.close && '마감 ' + r.close].filter(Boolean).join(' · '), 34, false, '#0C2240');
+    add(r.place, 30, false, '#3D4E66');
     const time = wrap(g, r.time, font(46, true), TIMEW);
     return { L, time, h: 36 + Math.max(L.reduce((n, x) => n + x.h, 0), time.length * 60) };
   }
@@ -71,19 +71,19 @@
       const g = c.getContext('2d'); g.textBaseline = 'top';
       const put = (s, x, y, px, bold, color) => { g.font = font(px, bold); g.fillStyle = color; g.fillText(s, x, y); };
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, c.height);
-      g.fillStyle = '#F5A623'; g.fillRect(0, 0, W, HEAD - 20);
+      g.fillStyle = '#1E88E5'; g.fillRect(0, 0, W, HEAD - 20);
       let px = 64; do g.font = font(px, true); while (g.measureText(head).width > W - PAD * 2 && --px > 30);
-      put(head, PAD, 38, px, true, '#14110a');
-      put(`매장 대회 ${list.length}개 · 시작 시각 순`, PAD, 126, 32, false, '#14110a');
-      if (groups.length > 1) { const n = `${i + 1}/${groups.length}`; g.font = font(40, true); put(n, W - PAD - g.measureText(n).width, 122, 40, true, '#14110a'); }
+      put(head, PAD, 38, px, true, '#0C2240');
+      put(`매장 대회 ${list.length}개 · 시작 시각 순`, PAD, 126, 32, false, '#0C2240');
+      if (groups.length > 1) { const n = `${i + 1}/${groups.length}`; g.font = font(40, true); put(n, W - PAD - g.measureText(n).width, 122, 40, true, '#0C2240'); }
       let y = HEAD;
       grp.forEach(m => {
-        m.time.forEach((s, k) => put(s, PAD, y + k * 60, 46, true, '#14110a'));
+        m.time.forEach((s, k) => put(s, PAD, y + k * 60, 46, true, '#0C2240'));
         let ly = y; m.L.forEach(x => { put(x.s, X, ly, x.px, x.bold, x.color); ly += x.h; });
-        y += m.h; g.fillStyle = '#d9d4c7'; g.fillRect(PAD, y - 20, W - PAD * 2, 2);
+        y += m.h; g.fillStyle = '#D5DEEA'; g.fillRect(PAD, y - 20, W - PAD * 2, 2);
       });
-      put(`overlayhunter.kr · 자료 시각 ${stamp()}`, PAD, y + 20, 32, true, '#14110a');
-      put('가기 전에 매장에 확인해 주세요', PAD, y + 70, 28, false, '#4a453a');
+      put(`overlayhunter.kr · 자료 시각 ${stamp()}`, PAD, y + 20, 32, true, '#0C2240');
+      put('가기 전에 매장에 확인해 주세요', PAD, y + 70, 28, false, '#3D4E66');
       return c.toDataURL('image/png');
     });
   }

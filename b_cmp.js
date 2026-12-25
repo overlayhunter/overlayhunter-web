@@ -46,7 +46,7 @@
       '<div class="note">담은 대회는 이 폰에만 적어 둡니다. 날짜가 지난 대회는 저절로 빠집니다. \'포스터 확인\'은 포스터에는 적혀 있을 수 있다는 뜻입니다.</div>';
   }
   const css = document.createElement('style');
-  css.textContent = `.cmp-add{min-height:44px;margin-top:6px}#ttp .cmp-add{margin:0}#cmpbar{position:fixed;left:50%;transform:translateX(-50%);z-index:55;min-height:48px;padding:0 18px;white-space:nowrap;font-weight:800;background:#141414;color:#fff;border:2px solid #F0A53A}#cmpbar[hidden]{display:none}
+  css.textContent = `.cmp-add{min-height:44px;margin-top:6px}#ttp .cmp-add{margin:0}#cmpbar{position:fixed;left:50%;transform:translateX(-50%);z-index:55;min-height:48px;padding:0 18px;white-space:nowrap;font-weight:800;background:#0C2240;color:#fff;border:2px solid #1E88E5}#cmpbar[hidden]{display:none}
 .cmp-g{display:grid;gap:6px}.cmp-g>div{min-width:0;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;overflow-wrap:anywhere;word-break:keep-all}.cmp-g b,.cmp-g small{display:block}.cmp-g .cmp-pp{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;font-size:13px;line-height:1.35}.cmp-g .cmp-add{width:100%;padding:4px;font-size:13px;line-height:1.3}.cmp-g .btn,.cmp-g button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0 0 4px}.cmp-h{font-size:14px;margin:12px 0 4px}`;
   document.head.appendChild(css);
   OH.reg('cmp', {

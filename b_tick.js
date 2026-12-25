@@ -37,7 +37,7 @@
 
   const css = document.createElement('style');
   css.textContent = `.tk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--point);border-radius:10px;background:var(--card);padding:6px 6px 6px 12px;margin:0 0 10px}.tk-line span{min-width:0;overflow-wrap:anywhere}.tk-line button{min-height:44px;flex:none}
-.tk{margin:0 0 10px}.tk h3{margin:0;font-size:17px;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all}.tk .tk-m{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 8px}.tk .tk-m b{font-size:17px}.tk .hot{color:#a61b1b;font-weight:800}.tk .row{flex-wrap:wrap}.tk .row>*{flex:1 1 40%;min-height:44px}.tk-old{opacity:.75}`;
+.tk{margin:0 0 10px}.tk h3{margin:0;font-size:17px;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all}.tk .tk-m{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 8px}.tk .tk-m b{font-size:17px}.tk .hot{color:#C62828;font-weight:800}.tk .row{flex-wrap:wrap}.tk .row>*{flex:1 1 40%;min-height:44px}.tk-old{opacity:.75}`;
   document.head.appendChild(css);
 
   const dList = () => `<datalist id="tk_pubs">${B.pubs.filter(p => !p.행사장).map(p => `<option value="${esc(p.이름)}">`).join('')}</datalist>`;

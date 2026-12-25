@@ -14,7 +14,7 @@
   let i = 0, step = 0, box = null, oldTitle = '';
 
   const $ = s => box.querySelector(s);
-  const pic = c => `<span class="qs-c">${c[0] === 'T' ? CARD[c] : CARD[c[1]].replace('>@<', '>' + c[0] + '<')}</span>`;
+  const pic = c => `<span class="qs-c">${CARD[c] || CARD[c[1]].replace('>@<', '>' + c[0] + '<')}</span>`;
   const txt = a => a.map(c => c[0].replace('T', '10') + { s: '♠', h: '♥', d: '♦', c: '♣' }[c[1]]).join(' ');
 
   function left(q) {

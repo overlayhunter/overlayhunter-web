@@ -3,11 +3,11 @@
 (() => {
   const OH = window.OH, S = OH.S, base = new URL('hero/', document.currentScript.src).href, $ = q => document.querySelector(q);
   const css = document.createElement('style'); css.textContent = `
-body.hero-on #list .hero-h{isolation:isolate;background:url("${base}still-wide.webp") 100% 0/1180px 110px no-repeat,linear-gradient(#F0A53A 41px,#141414 41px)}
+body.hero-on #list .hero-h{isolation:isolate;background:url("${base}still-wide.webp") 100% 0/1180px 110px no-repeat,linear-gradient(#1E88E5 41px,#0C2240 41px)}
 .hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .35s}.hero-bg.on{opacity:1}.hero-bg canvas{display:block;width:100%;height:100%}
-.hero-app{position:relative;overflow:hidden;border:2px solid #141414;background:#F0A53A;aspect-ratio:2/1;max-width:560px}.hero-app img,.hero-app video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero-app{position:relative;overflow:hidden;border:1px solid #1E88E5;background:#1E88E5;aspect-ratio:2/1;max-width:560px;color:#fff}.hero-app img,.hero-app video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 body.hero-on #list .thead.hero-h::before,body.hero-on #list .thead.hero-h::after{display:none}
-@media (max-width:599px){body.hero-on #list .hero-h{background:url("${base}still-phone.webp") 100% 0/600px 100px no-repeat,linear-gradient(#F0A53A 43px,#141414 43px)}}
+@media (max-width:599px){body.hero-on #list .hero-h{background:url("${base}still-phone.webp") 100% 0/600px 100px no-repeat,linear-gradient(#1E88E5 43px,#0C2240 43px)}}
 @media (forced-colors:active){.hero-bg{display:none}}`;
   const FIRST = /^https?:/.test(location.protocol) && !(navigator.serviceWorker && navigator.serviceWorker.controller);
   const mq = q => matchMedia(q), calm = mq('(prefers-reduced-motion:reduce)');

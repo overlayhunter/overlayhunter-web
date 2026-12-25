@@ -108,7 +108,7 @@ button.fav.on{color:var(--point);border-color:var(--point)}
     const a = [];
     for (const t of OH.base.all()) if (t.날짜 >= OH.TODAY && isFav(t.펍)) for (const c of changes(t)) a.push({ t, c });
     a.sort((x, y) => x.t.날짜 < y.t.날짜 ? -1 : x.t.날짜 > y.t.날짜 ? 1 : 0);
-    return a.slice(0, 3).map(({ t, c }) => `<button data-b="month.go" data-d="${OH.h.esc(t.날짜)}" style="display:block;width:100%;min-height:44px;margin:0 0 4px;text-align:left;background:#FFF3C4;color:#17140a;border:2px solid #17140a;font-weight:700;overflow-wrap:anywhere">${t.날짜 === OH.TODAY ? '' : OH.h.md(t.날짜) + ' '}${OH.h.plg(B.pubById[t.펍])}${OH.h.esc(B.pubById[t.펍].이름)} ${diff(c)} ›</button>`).join('') + (a.length > 3 ? `<div class="sub">바뀐 것 ${a.length - 3}개 더 있습니다</div>` : '');
+    return a.slice(0, 3).map(({ t, c }) => `<button data-b="month.go" data-d="${OH.h.esc(t.날짜)}" style="display:block;width:100%;min-height:44px;margin:0 0 4px;text-align:left;background:#EAF4FF;color:#0C2240;border:1px solid #B8C7DA;font-weight:700;overflow-wrap:anywhere">${t.날짜 === OH.TODAY ? '' : OH.h.md(t.날짜) + ' '}${OH.h.plg(B.pubById[t.펍])}${OH.h.esc(B.pubById[t.펍].이름)} ${diff(c)} ›</button>`).join('') + (a.length > 3 ? `<div class="sub">바뀐 것 ${a.length - 3}개 더 있습니다</div>` : '');
   }
   OH.reg('mine', {
     pipes: { pubList: ps => only ? ps.filter(p => isFav(p.id)) : ps },
@@ -124,7 +124,7 @@ button.fav.on{color:var(--point);border-color:var(--point)}
           ${asApp()/*개발>*/ && !OH.DEV/*<개발*/ ? '' : `<button data-b="mine.panel" class="sm ${panel ? 'on' : ''}">${/*개발>*/OH.DEV ? '🔔 알림 · 홈 화면' : /*<개발*/'📲 홈 화면에 두기'}</button>`}</div>
         ${panel ? panelHtml() : ''}${only && !here().length ? `<div class="st dim" style="margin-bottom:10px">${favs.length ? '즐겨찾기한 펍이 오늘 자료에는 없습니다.' : '아직 즐겨찾기한 펍이 없습니다 — 펍 카드의 ☆ 를 눌러 보세요.'}</div>` : ''}${only && gone() ? `<div class="note" style="margin-bottom:10px">즐겨찾기한 펍 중 ${gone()}곳은 오늘 자료에 없습니다. 즐겨찾기는 그대로 있습니다.</div>` : ''}`,
       chipLine: t => marks(t),
-      popLine: t => changes(t).map(c => `<p><strong style="color:#a61b1b">바뀜</strong> ${diff(c)}</p>`).join(''),
+      popLine: t => changes(t).map(c => `<p><strong style="color:#C62828">바뀜</strong> ${diff(c)}</p>`).join(''),
       tourBadge: t => { const left = window.OH_MONTH ? window.OH_MONTH.남음(t, OH.h) : ''; return (isFav(t.펍) ? '<span class="fav-star" title="즐겨찾기 펍">★</span> ' : '') + (left ? ` <span class="st hot">${left}</span>` : '') + marks(t); },
     },
     act(a, d, el) {

@@ -10,7 +10,7 @@
   const ZONES = [['Asia/Seoul', '한국'], ['Asia/Tokyo', '일본'], ['Asia/Macau', '마카오'], ['Asia/Taipei', '타이베이'], ['Asia/Manila', '마닐라'], ['Asia/Ho_Chi_Minh', '베트남(하노이·호찌민)'],
     ['Asia/Bangkok', '방콕'], ['Asia/Phnom_Penh', '프놈펜'], ['Asia/Singapore', '싱가포르'], ['Europe/Prague', '프라하'], ['Europe/London', '런던'], ['America/Los_Angeles', '라스베이거스']];
   const UNITS = ['원', 'VND', 'JPY', 'USD', '직접 입력'];
-  const COLORS = [['#F0A53A', '주황'], ['#7FB8DE', '하늘'], ['#FF8A66', '다홍'], ['#5C7C2E', '초록'], ['#8D5A2B', '갈색'], ['#5F3DC4', '보라']];
+  const COLORS = [['#1E88E5', '주황'], ['#40C4FF', '하늘'], ['#FF8A80', '다홍'], ['#5C7C2E', '초록'], ['#8D5A2B', '갈색'], ['#5F3DC4', '보라']];
   const COLS = [['d', '날짜'], ['t', '시각'], ['n', '이름'], ['fee', '참가비'], ['gtd', 'GTD'], ['chip', '시작 칩'], ['reg', '참가 마감'], ['장소', '장소'], ['', '안 씀']];
   const HEAD = ['날짜', '시작', '대회 이름', '참가비', 'GTD', '시작 칩', '참가 마감', '장소'].join('\t');
   const MAIL = 'battalions5533@gmail.com';

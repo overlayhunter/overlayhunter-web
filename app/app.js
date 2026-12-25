@@ -54,7 +54,7 @@
 
   function turnOn() {
     head('link[rel="manifest"]', "link", { rel: "manifest", href: "/manifest.webmanifest" });
-    head('meta[name="theme-color"]', "meta", { name: "theme-color", content: "#F0A53A" });
+    head('meta[name="theme-color"]', "meta", { name: "theme-color", content: "#0C2240" });
     if (!sw) return;
     var first = !sw.controller;
 
@@ -135,8 +135,8 @@
       el.style.cssText = "all:initial;display:block;position:fixed;left:0;right:0;bottom:0;z-index:2147483647;box-sizing:border-box;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font:700 14px/1.45 system-ui,sans-serif;text-align:center;word-break:keep-all";
       d.body.appendChild(el);
     }
-    el.style.background = red ? "#b3261e" : "#F0A53A";
-    el.style.color = red ? "#fff" : "#141414";
+    el.style.background = red ? "#C62828" : "#1E88E5";
+    el.style.color = "#fff";
     el.textContent = text + " ";
     var a = d.createElement("a");
     a.href = "";

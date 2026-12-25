@@ -132,7 +132,7 @@
   const TONE = ['#14466b', '#5a2a6e', '#0f5a45', '#7a2f17', '#3a3f86', '#6b1f3d'];
   const mono = s => { const w = String(s).split(/[\s\-·]+/).filter(Boolean), c = [...(w[0] || '')]; return w.length > 1 ? [...w[0]][0] + [...w[1]][0] : c.slice(0, c.length > 3 ? 2 : 3).join(''); };
   function logo(a, now) {
-    const L = LOGO[a.who] || [], src = a.logo || (L[0] ? '광고안내/로고/' + L[0] + '.webp' : ''), tone = esc(a.tone || L[1] || (a.main ? '#5c3d00' : TONE[[...a.who].reduce((n, c) => n + c.charCodeAt(0), 0) % TONE.length]));
+    const L = LOGO[a.who] || [], src = a.logo || (L[0] ? '광고안내/로고/' + L[0] + '.webp' : ''), tone = esc(a.tone || L[1] || (a.main ? '#123A6E' : TONE[[...a.who].reduce((n, c) => n + c.charCodeAt(0), 0) % TONE.length]));
     const m = a.mark || mono(shown(a.who)), txt = !src && m === shown(a.who) ? [...m][0] : m;
     return `<span class="ad-logo" aria-hidden="true" style="background:${tone}">${esc(txt)}${src ? `<img src="${esc(src)}" alt="" style="background:${tone}" loading="${now ? 'eager' : 'lazy'}">` : ''}</span>`;
   }

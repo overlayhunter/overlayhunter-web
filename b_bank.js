@@ -127,7 +127,7 @@
 .bk .cal button.has{background:var(--card);border-color:var(--line);color:inherit}.bk .cal button.on{border-color:var(--point)}.bk .cal button b{font-size:11px;white-space:nowrap;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .bk .bk-day{display:flex;align-items:flex-end;gap:8px}.bk .bk-day label{flex:1;min-width:0}.bk .bk-day button{min-height:44px;flex:none;white-space:nowrap}.bk .bk-day button.on{border-color:var(--point);font-weight:700}
 .bk-line{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--point);border-radius:10px;background:var(--card);padding:6px 6px 6px 12px;margin:0 0 10px}.bk-line span{min-width:0;overflow-wrap:anywhere}.bk-line button{min-height:44px;flex:none;font-weight:700}
-#bk_toast{position:fixed;left:12px;right:12px;top:10px;max-width:520px;margin:0 auto;z-index:10000;display:flex;align-items:center;gap:10px;background:#17140a;color:#fff;border:2px solid #f5a623;border-radius:10px;padding:8px 8px 8px 12px}#bk_toast span{flex:1}#bk_toast button{min-height:44px;flex:none;background:#f5a623;color:#17140a;font-weight:700}
+#bk_toast{position:fixed;left:12px;right:12px;top:10px;max-width:520px;margin:0 auto;z-index:10000;display:flex;align-items:center;gap:10px;background:#0C2240;color:#fff;border:2px solid #1E88E5;border-radius:10px;padding:8px 8px 8px 12px}#bk_toast span{flex:1}#bk_toast button{min-height:44px;flex:none;background:#1E88E5;color:#fff;font-weight:700}
 .bk .now{border-color:var(--point)}.bk .now .clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}`;
   document.head.appendChild(css);
 
@@ -209,11 +209,11 @@
   function repPng() {
     const o = repLines(), c = document.createElement('canvas'); c.width = 720; c.height = 760; const g = c.getContext('2d');
     const line = (t, x, y, px, col, bold, max) => { do g.font = `${bold ? 700 : 400} ${px}px sans-serif`; while (max && g.measureText(t).width > max && --px > 18); g.fillStyle = col; g.fillText(t, x, y); };
-    g.fillStyle = '#17140a'; g.fillRect(0, 0, 720, 760); g.fillStyle = '#f5a623'; g.fillRect(0, 0, 720, 14);
+    g.fillStyle = '#0C2240'; g.fillRect(0, 0, 720, 760); g.fillStyle = '#1E88E5'; g.fillRect(0, 0, 720, 14);
     line(o.head, 48, 98, 46, '#ffffff', true, 624);
-    o.rows.forEach((r, i) => { const y = 170 + i * 108; line(r[0], 48, y, 26, '#b9b3a3'); line(r[1], 48, y + 50, 44, '#ffffff', true, 624); });
-    if (o.foot) line(o.foot, 48, 704, 22, '#b9b3a3', false, 624);
-    line('오버레이 사냥꾼 · 내가 적은 기록', 48, 736, 22, '#f5a623', true);
+    o.rows.forEach((r, i) => { const y = 170 + i * 108; line(r[0], 48, y, 26, '#A9BDD6'); line(r[1], 48, y + 50, 44, '#ffffff', true, 624); });
+    if (o.foot) line(o.foot, 48, 704, 22, '#A9BDD6', false, 624);
+    line('오버레이 사냥꾼 · 내가 적은 기록', 48, 736, 22, '#1E88E5', true);
     c.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = '내성적_' + o.m + '.png'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }, 'image/png');
   }
   function repBox() {
