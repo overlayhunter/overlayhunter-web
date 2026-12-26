@@ -75,7 +75,14 @@
   const K = (r, k, f) => `<span data-ovk="${r.g.id}|${k}">${f[k]}</span>`;
   const STALE = 30, ROUTE_OLD = 60, ROUTE_LEFT = 20;
 
-  const NM = g => OH.h.noMoney({ 이름: g.이름, 펍: [].concat(g.펍)[0] }), GN = g => OH.h.cleanName(g.이름, g.보장), GT = (g, s) => s && NM(g) ? (OH.h.isHost({ 이름: g.이름, 펍: [].concat(g.펍)[0] }) ? OH.h.cleanHost : OH.h.cleanText)(s) : s || '';
+
+
+
+  const flat = s => String(s || '').toUpperCase().replace(/[^A-Z0-9가-힣]/g, '');
+  const sameOrg = (org, name) => { const A = OH.BLOCKS.ad, a = A && A.orgs && A.orgs().find(a => A.isHost({ 이름: org }, a)); return String(org).split(' · ').concat(a ? A.names(a) : []).some(w => { w = flat(w).replace(/^더/, ''); return w && flat(name).includes(w); }); };
+  const orgOf = (p, t) => t.대회사 || (((window.OH_MONTH || {}).큰대회 || []).find(k => k.여는회사 && k.찾기 && k.여는곳 === (B.pubById[p] || {}).이름 && new RegExp(k.찾기, 'i').test(OH.h.raw(t).이름 || '')) || {}).여는회사;
+  const byOrg = g => { const p = [].concat(g.펍)[0]; return !!(g.대회사 || (B.pubById[p] || {}).행사장) || (OH.h.isHost({ 이름: g.이름 }) && B.toursOf(p, D.날).some(t => (o => !!o && sameOrg(o, g.이름))(orgOf(p, t)))); };
+  const NM = g => byOrg(g) ? !OH.h.hostMoney() : !OH.h.shopMoney(), GN = g => NM(g) ? MONEY.test.name(g.이름, g.보장) : String(g.이름 || ''), GT = (g, s) => s && NM(g) ? (byOrg(g) ? OH.h.cleanHost : OH.h.cleanText)(s) : s || '';
   const PZ = g => !!g.상 && (!NM(g) || g.상.every(x => (String(x[1]).match(/\d[\d,.]*\s*\S?/g) || []).every(m => /[장매석]$/.test(m))));
   const WB = w => OH.h.noMoney({ 이름: w.이름 }) ? '' : w.보장;
   const fee = g => g.정가 && g.정가 !== g.바인[0].돈 ? `첫 바인 ${man(g.바인[0].돈)}(원래 ${man(g.정가)})` : '';
@@ -107,6 +114,7 @@
   const WORDS = '<div>남은 인원 50명 중 32 = 들어온 50명 가운데 32명이 아직 앉아 있음</div><div>엔트리 = 참가 횟수. 탈락하고 다시 들어온 것도 셈</div><div>○% 채움 = 모인 참가비가 총 시상(GTD)의 몇 %인지. 100%가 안 되면 모자란 만큼을 주최 측이 채움</div><div>참가비 대비 +20% = 지금 앉으면 계산상 내 몫이 참가비보다 20% 큼(실제로 받는 것이 아님)</div>';
   const helpBox = id => helpId === id ? `<div class="ov-hp">${WORDS}${id === 'words' ? '' : '<div>내 몫 = 내 칩 ÷ 전체 칩(내 칩 포함) × 시상</div><div>참가비 대비 = 내 몫 ÷ 참가비 − 1 (0%면 낸 것과 같음)</div><div>새틀 한 장 셈값 = (참가비 − 내 몫의 이용권) ÷ (내 칩 ÷ 전체 칩 × 자리 수)</div>'}</div>` : '';
   function card(r, n) {
+    const S = SK(); if (S) return S.card(r, r.g, n);
     const g = r.g, old = r.확인, ob = badge(r), hot = !old && (g.표 ? n === 1 : NEW() ? ob > 0 : r.ev >= .05), w = g.길 && D.길[g.길], p = pub(g.펍[0]) || {};
     const tag = old ? '확인 필요' : g.표 ? (hot && !(typeof NM === 'function' && NM(g)) ? '셈값 가장 낮음' : '자리 ' + g.표 + '장') : NEW() && /오버레이/.test(r.딱지) ? '' : r.딱지;
     return `<div class="card ov-c ${hot ? 'hot' : ''}${old ? ' old' : ''}" data-ovc="${g.id}"><div class="ov-h${NEW() ? ' ov-wr' : ''}">${OH.ON('pub') ? `<button class="ov-nm" data-b="over.pub" data-id="${g.펍[0]}">${pubHtml(g)} ›</button>` : `<b class="ov-nm">${pubHtml(g)}</b>`}${tag && !ob ? `<span class="ov-t">${tag}</span>` : ''}</div>
@@ -129,6 +137,7 @@
   const regText = g => g.닫힘 || (g.마감 && KST(g.마감) <= now()) ? '마감됨' : g.마감 ? hc(KST(g.마감)) : g.마감lv ? g.마감lv + '레벨까지' : '';
   const PASSED = '그 뒤 블라인드가 바뀌었습니다 · 새 숫자 기다리는 중';
   function plain(g) {
+    const S = SK(); if (S) return S.card(null, g);
     const n = g.지금, t = KST(n.때), old = mins(now() - t) > 40, cell = (k, v) => v ? `<div><i>${k}</i><b>${v}</b></div>` : '';
     const cells = cell('남은 인원', n.남은 != null ? (n.첫 != null ? '<u>' + num(n.첫) + '명 중 </u>' : '') + num(n.남은) : '') + cell('엔트리', n.엔 != null ? num(n.엔) : '') +
       cell('평균 칩', n.평균 ? chip(n.평균) : '') + cell('레지 마감', regText(g));
@@ -154,6 +163,8 @@
   let at0 = null, slideT = 0, shown = null, skip = null, opened = null;
   const prize = g => `<div class="ov-pz${g.상.length > 12 ? ' many' : ''}"><h3>등수별 시상${g.표 ? `<b>${g.표}자리</b>` : NM(g) ? '' : `<b>총 ${man(g.보장)} 원</b>`}</h3><div class="ls">${g.상.map((x, i) => `<div class="${i ? '' : 'top'}"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>${GT(g, g.상말) ? `<p>${esc(GT(g, g.상말))}</p>` : ''}</div>`;
   function big(id, 손, 장) {
+    const S = SK(), x = S && pick(id);
+    if (x) { clearTimeout(slideT); shown = id; opened = 손 || null; box.className = 'on os-on' + (손 ? ' hv' : ''); box.innerHTML = S.big(x.g, x.r); slide(장 == null ? 1 : 장); return; }
     const r = rows_all().find(r => r.g.id === id) || (NEW() && (items().find(x => x.id === id && x.r) || {}).r); if (!r) return;
     clearTimeout(slideT); shown = id; opened = 손 || null; box.className = 'on' + (손 ? ' hv' : '');
     box.innerHTML = `<div class="pn" role="dialog" aria-label="${esc(pubName(r.g))} 오늘 게임"><div class="hd"><b>${pubHtml(r.g)}</b><button data-ovx="1">닫기</button></div><div class="vw"><div class="mv"><div class="s1">${logo(r.g)}</div><div class="s2${NEW() && r.끝 <= now() ? ' ov-done' : ''}"><h3>${esc(GN(r.g))}</h3>${asOf(r)}${board(r)}${NEW() && r.끝 <= now() ? '' : points(r)}</div><div class="s3">${PZ(r.g) ? prize(r.g) : `<h3>${r.g.상 ? '시상은 포스터에서 볼 수 있습니다' : '시상표 없음'}</h3>`}</div></div></div><div class="ft"><button data-ovs="0">포스터</button><button data-ovs="1">실시간 현황판</button>${PZ(r.g) ? '<button data-ovs="2">시상 보기</button>' : ''}<button class="main" data-b="over.pub" data-id="${r.g.펍[0]}">이 펍으로 ›</button></div></div>`;
@@ -164,7 +175,7 @@
   box.addEventListener('click', e => { const s = e.target.closest('[data-ovs]'); if (s) { clearTimeout(slideT); slide(+s.dataset.ovs); return; } if (e.target.closest('[data-ovx],[data-b]') || !e.target.closest('.pn')) setTimeout(hideBig, 0); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && shown) hideBig(); });
   let hovT = 0, hovId = null, tchT = 0, tch = null, eat = false;
-  const zone = t => t && t.closest && t.closest('.ov-b,.ov-nm') && t.closest('[data-ovc]');
+  const zone = t => t && t.closest && t.closest('.ov-b,.ov-nm,.os-z') && t.closest('[data-ovc]');
   document.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (opened) { const p = box.querySelector('.pn').getBoundingClientRect(), in_ = e.clientX > p.left - 30 && e.clientX < p.right + 30 && e.clientY > p.top - 30 && e.clientY < p.bottom + 30; if (!in_ && Math.hypot(e.clientX - opened.x, e.clientY - opened.y) > 60) hideBig(); return; }
@@ -301,6 +312,7 @@
     if (a === 'pub') { if (!OH.ON('pub')) return false; OH.S.tab = 'pubs'; OH.S.pub = id; setTimeout(() => scrollTo(0, 0), 60); return; }
     if (a === 'big') { big(id); return false; }
     if (a === 'prize') { big(id, null, 2); return false; }
+    if (a === 'poster') { big(id, null, 0); return false; }
     if (a === 'go') { const x = document.querySelector(`[data-ovc="${id}"]`); if (x) x.scrollIntoView({ block: 'start', behavior: 'smooth' }); return false; }
     if (a === 'sort') { if (SORTS[id]) { sortBy = id; was = []; } return; }
     if (a === 'help') { helpId = helpId === id ? null : id; return; }
@@ -367,7 +379,7 @@
       l = l.map((x, i) => at.has(x.id) ? Object.assign(x, { 자리: at.get(x.id)[0], 칸: at.get(x.id)[1] }) : Object.assign(x, { 자리: 1000 + i, 칸: kan(x), 새: true })).sort((a, b) => a.자리 - b.자리);
     } else {
       l.forEach(x => { x.칸 = kan(x); });
-      if (l.some(x => !x.칸 && (x.id === openId || x.id === helpId))) {
+      if (!SK() && l.some(x => !x.칸 && (x.id === openId || x.id === helpId))) {
         const held = x => at.has(x.id) && at.get(x.id)[1] === x.칸;
         const q = l.filter(held).sort((a, b) => a.칸 - b.칸 || at.get(a.id)[0] - at.get(b.id)[0]); let i = 0;
         l = l.map(x => held(x) ? q[i++] : x);
@@ -384,13 +396,30 @@
   OH.h.boardRank = (t, shut) => NEW() ? ((shut == null ? !OH.h.canGo(t) : shut) ? 2 : 0) + (t.대회사 || (!runPub(t.펍) && bigT(t)) ? 0 : 1) : 0;
   OH.h.pubShut = pid => { if (!NEW()) return 0; const ts = B.toursOf(pid, OH.TODAY).filter(t => !t.이벤트); return ts.length && !ts.some(OH.h.canGo) && !OH.h.lateTours().some(t => t.펍 === pid) ? 1 : 0; };
 
-  const shutCard = r => { const g = r.g, p = pub(g.펍[0]) || {}; return `<div class="card ov-g ov-shut" data-ovc="${g.id}"><div class="ov-h ov-wr">${OH.ON('pub') ? `<button class="ov-nm" data-b="over.pub" data-id="${g.펍[0]}">${pubHtml(g)} ›</button>` : `<b class="ov-nm">${pubHtml(g)}</b>`}<span class="ov-gt">${doneR(r) ? '종료' : '레지 마감'}</span></div>
+  const shutCard = r => { const S = SK(); if (S) return S.card(r, r.g); const g = r.g, p = pub(g.펍[0]) || {}; return `<div class="card ov-g ov-shut" data-ovc="${g.id}"><div class="ov-h ov-wr">${OH.ON('pub') ? `<button class="ov-nm" data-b="over.pub" data-id="${g.펍[0]}">${pubHtml(g)} ›</button>` : `<b class="ov-nm">${pubHtml(g)}</b>`}<span class="ov-gt">${doneR(r) ? '종료' : '레지 마감'}</span></div>
       <div class="ov-gn"><span>${esc(typeof GN === 'function' ? GN(g) : g.이름)}<small>${(typeof hc === 'function' ? hc : hm)(r.끝)} 접수 마감 · 남은 ${r.남은}명${r.ps.every(c => c.엔트리 != null || (c.첫 != null && c.리 != null)) ? ' · 엔트리 ' + r.엔 : ''}</small></span></div>
       <div class="ov-f">${stamp(r.때)} 자료</div>
       <div class="row ov-a">${(OH.h.routeBtns ? OH.h.routeBtns(p, true) : '').replace('class="btn"', 'class="btn main"')}<button class="sm" data-b="over.big" data-id="${g.id}">포스터 크게</button></div></div>`; };
 
   const chipText = end => { const m = Math.ceil((end - now()) / 6e4); return m <= 0 ? '레지 마감' : (m <= 30 ? '곧 마감 · ' : '접수 중 · ') + left(m) + ' 남음'; };
   const regChip = g => { if (doneP(g)) return '<span class="ov-gt">종료</span>'; if (!NEW()) return '<span class="ov-gt">진행 현황</span>'; if (shutPlain(g)) return '<span class="ov-gt">레지 마감</span>'; const e = endOf(g); return e == null ? '<span class="ov-gt">진행 현황</span>' : `<span class="ov-gt on${e - now() <= 18e5 ? ' soon' : ''}" data-ovleft="${e}">${chipText(e)}</span>`; };
+
+  const pick = id => { const a = D.판.find(g => g.id === id && !g.미확인); if (a) return { r: work(a), g: a }; const b = 진행.find(g => g.id === id); return b ? { r: null, g: b } : null; };
+  const 옷 = window.OH_OVSKIN ? window.OH_OVSKIN({ D, esc, now, KST, mins, hm, hc, stamp, left, dur, chip, num, man, pct, pub, pubName, pubHtml, clock, gap, endOf, shutPlain, regText, why, fee, logo, prize, NM, GN, PZ, WB, sum1, doneP, doneR, WORDS, PASSED, pick,
+    on: k => OH.ON(k), tab: () => OH.S.tab, route: p => OH.h.routeBtns ? OH.h.routeBtns(p, true) : '' }) : null;
+
+  let 벗음 = OH.store.get('ovskin', 1) === 0;
+  const SK = () => { const v = (window.OHSW || {}).ovSkin; return 옷 && (typeof v === 'boolean' ? v : !벗음) ? 옷 : null; };
+  let wasSkin = !!SK();
+  const change = () => {
+    const v = (window.OHSW || {}).ovSkin; if (typeof v === 'boolean' && v === 벗음) { 벗음 = !v; if (v) OH.store.del('ovskin'); else OH.store.set('ovskin', 0); }
+    if (wasSkin !== !!SK() && !busy()) { wasSkin = !!SK(); kept = {}; if (OH.S.tab === 'over' || document.querySelector('[data-ovc],[data-ovg]')) OH.render(); }
+  };
+  window.addEventListener('ohsw', change);
+  setInterval(() => {
+    change();
+    if (SK() && !document.hidden) SK().tick(((press || finger) && Date.now() - actAt < HOLD) || Date.now() - pressAt < 3000, busy());
+  }, 1000);
   function newList() {
     const l = arranged(), open = l.filter(x => !x.칸), shut = l.filter(x => x.칸 === 1), fin = l.filter(x => x.칸 === 2);
     const low = {}; open.forEach(x => { if (x.r && x.g.표 && !x.r.확인 && (!low[x.g.길] || x.r.본전 < low[x.g.길].본전)) low[x.g.길] = x.r; });
