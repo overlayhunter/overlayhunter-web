@@ -314,6 +314,7 @@ body:not(.ad-on) #list,body:not(.ad-on) #detail{padding-top:26px}
 .morelist [data-old][href="/quiz/"]::before{background-image:url("옷_조각/icon-hand.svg")}
 .morelist [data-old][href="/meetup/"]::before{background-image:url("옷_조각/old-meetup.svg")}
 .morelist [data-old][href="/review/"]::before{background-image:url("옷_조각/old-review.svg")}
+.morelist a.rv-write::before{background-image:url("옷_조각/icon-pen.svg")}
 .morelist [data-old][href="/free/"]::before{background-image:url("옷_조각/icon-gift.svg")}
 .morelist [data-old][href="/kakao/"]::before{background-image:url("옷_조각/old-kakao.svg")}
 .morelist [data-old][href="/about/"]::before{background-image:url("옷_조각/old-about.svg")}

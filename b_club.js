@@ -153,6 +153,7 @@
       <h2>같이 어울리기</h2>
       <a class="btn cl-row" data-old href="/meetup/"><span><b>정모</b><small>정모 날짜와 참가 방법</small></span><i>›</i></a>
       <a class="btn cl-row" data-old href="/review/"><span><b>매장 후기</b><small>다녀온 손님이 쓴 글</small></span><i>›</i></a>
+      <a class="btn cl-row" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzbQ2vXWISMZxaTxfSoPIIbj564PpcpiJyQwwHpEi5YxA6Nb6mfNpWjf7C7xGtIFQnaLg/exec"><span><b>후기 쓰기</b><small>핀볼 이용권으로 다녀오신 분</small></span><i>›</i></a>
       ${rooms()}${devBox()}
       <h2>처음 가는 날 챙길 것 <small>${o.챙김.length}/${CHECK.length}</small></h2>
       ${CHECK.map((t, i) => `<button class="cl-row" data-b="club.check" data-id="${i}" aria-pressed="${o.챙김.includes(i)}"><span>${o.챙김.includes(i) ? '✅' : '⬜'} ${esc(t)}</span></button>`).join('')}

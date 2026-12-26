@@ -1000,7 +1000,7 @@ function render() {
     (window.OH && OH.DEV && ON('mine') && ON('pub') ? '<button data-b="mine.go">알림 · 홈 화면에 두기<span>›</span></button>' : '') +
 /*<개발*/
     (asApp ? '' : `<a class="btn" data-app href="${location.protocol === 'file:' ? 'app/index.html' : '/app/'}">${ml('/app/', '앱 설치 (폰에 깔기)')}<span>›</span></a>`) + '</div>' +
-    '<h2>읽을거리 · 오사방 안내</h2><div class="morelist">' + pick(k => !k).map(mA).join('') + '</div>' +
+    '<h2>읽을거리 · 오사방 안내</h2><div class="morelist">' + pick(k => !k).map(x => mA(x) + (x[0] === '/review/' ? '<a class="btn rv-write" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzbQ2vXWISMZxaTxfSoPIIbj564PpcpiJyQwwHpEi5YxA6Nb6mfNpWjf7C7xGtIFQnaLg/exec"><b class="ml">후기 쓰기<small>핀볼 이용권으로 다녀오신 분</small></b><span>›</span></a>' : '')).join('') + '</div>' +
     '<details class="morefold"><summary>글 목록 더 보기</summary><div class="morelist">' + pick(k => k === 'fold').map(mA).join('') + '</div></details>' +
     '<h2>사장님이세요?</h2><div class="morelist">' + boss.map(mBtn).join('') + pick(k => k === 'boss').map(mA).join('') + '</div>' };
   if (more.length) main.push(moreTab);
