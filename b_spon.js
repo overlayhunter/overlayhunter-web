@@ -77,14 +77,16 @@
   }
   const place = r => (p => p ? p.이름 : '')(r.펍 && OH.base.pubById[r.펍]);
   const short = n => String(n).replace(/^풀팟홀덤 X 에이피에스\s*/, '').replace(/^(?:APL (?:WINTER GAMES|SEOUL)\s+)+/, '');
+  const 내려받기 = 키 => OH.ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row(키) : '';
   function card(c) {
     const s = c.sat, g = s && goal(s), n = c.next, o = c.on[0], x = c.front;
     const S = s ? `<span class="sp-s"><i>${c.far ? '그 뒤 새틀' : '새틀'}</i> <b>${esc(when(s))}</b> ${esc(place(s))} ${g ? `→ <b>${esc(g)}</b>${/milestone/i.test(s.이름) ? ` <small>${esc(short(s.이름))}</small>` : ''}` : esc(short(s.이름))}</span>` : '';
     const N = n ? `<span class="sp-m"><i>${c.isMain ? '본 대회' : '다음 대회'}</i> <b>${esc(when(n))}</b> ${gtd(n) ? `<b>${esc(gtd(n))}</b> ` : ''}${esc([gtd(n) ? short(n.이름).replace(/\s*[\d,]+\s*GTD\b/i, '') : short(n.이름), place(n)].filter(Boolean).join(' · '))}</span>` : '';
     const R = c.n1 ? `<span class="sp-r"><b>새틀 ${c.n1}개 보기</b></span>` : c.r1 ? `<span class="sp-r"><b>제휴 러너펍 매장 게임 보기</b></span>` : '';
-    return `<div class="sp-c" data-who="${esc(c.o.who)}"><button class="sp-p" data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(shown(c.o.who))} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(shown(c.o.who))}</b>`}</button>
+    const 단추 = 내려받기([c.o.who]);
+    return `<div class="sp-c${단추 ? ' sp-has' : ''}" data-who="${esc(c.o.who)}"><button class="sp-p" data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(shown(c.o.who))} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(shown(c.o.who))}</b>`}</button>
       <div class="sp-t"><div class="sp-h"><b>${esc(shown(c.o.who))}</b>${n || s ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>${(c.o.ment || []).map(x => `<p class="sp-word">${esc(x)}</p>`).join('')}
-      ${n || s || o || R ? `<button class="sp-b${s && o ? ' sp-3' : ''}" data-b="spon.open" data-who="${esc(c.o.who)}">${R}${c.far ? N : S}${o ? `<span class="sp-o"><i>온라인 새틀</i> <b>${esc(when(o))}</b> → <b>${esc(o.가는)}</b>${o.무료 ? ' · 무료' : ''}<small>게임머니(현금 아님) · ${esc(o.확인)} 확인</small></span>` : ''}${c.far ? S : N}</button>` : ''}</div></div>`;
+      ${n || s || o || R ? `<button class="sp-b${s && o ? ' sp-3' : ''}" data-b="spon.open" data-who="${esc(c.o.who)}">${R}${c.far ? N : S}${o ? `<span class="sp-o"><i>온라인 새틀</i> <b>${esc(when(o))}</b> → <b>${esc(o.가는)}</b>${o.무료 ? ' · 무료' : ''}<small>게임머니(현금 아님) · ${esc(o.확인)} 확인</small></span>` : ''}${c.far ? S : N}</button>` : ''}${단추}</div></div>`;
   }
   let left0 = 0;
   function view() {
@@ -97,7 +99,7 @@
     const seen = new Set(), L = roster().flatMap(o => rowsOf(o).rows.filter(r => r.날짜 === OH.TODAY).map(r => ({ o, r }))).sort((a, b) => rank(a.r) - rank(b.r) || byAt(a.r, b.r)).filter(x => { const k = x.o.who + x.r.시작 + x.r.이름; return seen.has(k) ? false : seen.add(k); });
 
     const one = L.filter((x, i) => L.findIndex(y => y.o.who === x.o.who) === i), two = one.concat(L.filter(x => !one.includes(x))).slice(0, 2);
-    return L.length ? `<section class="sp-ov"><h2>오늘 대회사 대회</h2>${two.sort((a, b) => byAt(a.r, b.r)).map(({ o, r }) => `<button data-b="spon.cal" data-who="${esc(o.who)}" data-d="${r.날짜}"><b>${esc(r.시작 || '시간 미정')}${r.시차분 ? ' 현지' : ''}</b><span><b>${esc(o.who)}</b> ${esc(short(r.이름))}${gtd(r) ? ` · ${esc(gtd(r))}` : ''}</span><i>›</i></button>`).join('')}<small>올라온 일정 기준 · 참가 인원은 자료가 없어 적지 않습니다</small></section>` : '';
+    return L.length ? `<section class="sp-ov"><h2>오늘 대회사 대회</h2>${two.sort((a, b) => byAt(a.r, b.r)).map(({ o, r }) => `<button data-b="spon.cal" data-who="${esc(o.who)}" data-d="${r.날짜}"><b>${esc(r.시작 || '시간 미정')}${r.시차분 ? ' 현지' : ''}</b><span><b>${esc(o.who)}</b> ${esc(short(r.이름))}${gtd(r) ? ` · ${esc(gtd(r))}` : ''}</span><i>›</i></button>`).join('')}${내려받기(two.map(x => x.o.who))}<small>올라온 일정 기준 · 참가 인원은 자료가 없어 적지 않습니다</small></section>` : '';
   }
   const css = document.createElement('style');
   css.textContent = `.sp{margin:0 0 8px;min-width:0}.sp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.sp-top h2{margin:0;font-size:17px;line-height:1.25}.sp-top button,.sp-h button{flex:none;min-height:44px;border:0;background:none;padding:0 6px;font-size:14px;font-weight:700;color:var(--point);white-space:nowrap}

@@ -355,6 +355,8 @@ const MODULES = [
   { key: 'sat', name: '새틀 잇기', on: true },
   { key: 'spon', name: '대회사 칸', on: true },
   { key: 'online', name: '대회사 온라인 새틀', on: true },
+  { key: 'storebtn', name: '앱 내려받기 단추', on: true },
+  { key: 'lulu', name: '포커룰루 현수막·페이지', on: true },
   { key: 'help', name: '처음 오신 분 안내·말 뜻', on: true },
   { key: 'mine', name: '즐겨찾기·알림', on: true },
   { key: 'kakao', name: '카톡 글', on: true },
@@ -805,7 +807,7 @@ function pubFind() {
   const hs = q.length < 2 ? [] : (D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= TODAY && [h.이름, h.큰대회, h.장소, h.장소_주소].filter(Boolean).join('|').replace(/\s/g, '').toLowerCase().includes(q));
   const hb = document.getElementById('pubqh'); hb.hidden = !hs.length;
   if (hb.dataset.q !== q) { hb.dataset.q = q; const on = hostsOn(TODAY).map(x => x.h); hb.innerHTML = hs.map(h => { const now = on.includes(h), go = ON('month') ? (now ? `data-b="month.bundle" data-h="${esc(h.이름)}"` : `data-b="month.host" data-h="${esc(h.이름)}" data-d="${h.기간.시작 > TODAY ? h.기간.시작 : TODAY}"`) : 'data-tab="today"';
-    return `<button ${go} style="width:100%;margin-bottom:8px">${esc(h.이름)} · ${esc(h.장소 || h.장소말 || '장소 확인 못 함')} 대회는 '${now ? '오늘' : '달력'}' 화면에서 보기 ›</button>`; }).join(''); }
+    return `<button ${go} style="width:100%;margin-bottom:8px">${esc(h.이름)} · ${esc(h.장소 || h.장소말 || '장소 확인 못 함')} 대회는 '${now ? '오늘' : '달력'}' 화면에서 보기 ›</button>`; }).join('') + (ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row(hs.map(h => h.이름)) : ''); }
 
   const qt = document.getElementById('pubqt'), num = /^\d/.test(q00), EN = [[/^새틀/, 'satel'], [/^프리롤/, 'freeroll'], [/^하이롤러/, 'highroller'], [/^바운티/, 'bounty'], [/^딥스택/, 'deepstack'], [/^터보/, 'turbo'], [/^메인/, 'mainevent']].find(x => x[0].test(q00)), tHit = s => { const x = s.replace(/\s/g, '').toLowerCase(), i = x.indexOf(q00); if (EN && x.includes(EN[1])) return true; return i >= 0 && !(num && /[\d.,]/.test(x[i - 1] || '')); };
   const ts = q00.length < 2 || !ON('month') ? [] : OH.base.all().filter(t => t.날짜 >= TODAY && !isOver(t) && pubById[t.펍] && [t.이름, feeOf(t), gtdText(t)].some(s => s && tHit(String(s)))).sort((a, b) => a.날짜.localeCompare(b.날짜) || byTime(a, b));
@@ -906,6 +908,7 @@ function hostBlock(day, flt) {
         ${h.장소_주소 ? `<div class="sub">${esc(h.장소_주소)}</div>` : ''}${(h.좌표 || h.장소_주소) && !rs.every(rowPub) ? routeBtns({ 이름: h.장소 || h.이름, 좌표: h.좌표, 주소: h.장소_주소 || h.장소, 해외: h.지역 === '해외' }, true) : ''}
         ${(id => id ? `<div class="row hgo"><button type="button" class="sm" data-b="sat.go" data-id="${esc(id)}">이 대회 새틀(참가권 대회) 보기 ›</button></div>` : '')(ON('sat') && OH.BLOCKS.sat && OH.BLOCKS.sat.find ? OH.BLOCKS.sat.find(h.이름) : '')}
         ${ON('seo') ? `<div class="row hgo"><button type="button" class="sm" data-b="seo.host" data-h="${esc(h.이름)}" data-d="${day}">이 대회 보내기</button></div>` : ''}
+        ${ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row([h.이름]) : ''}
         <div class="note">대회사 일정표 기준 · 이미 시작한 대회의 레지 마감은 대회장에 확인해 주세요 · 정보가 틀렸으면 <a href="mailto:battalions5533@gmail.com?subject=${encodeURIComponent('대회 정보 고쳐 주세요 - ' + h.이름)}" style="color:inherit;display:inline-block;padding:8px 0">메일로 알려 주세요</a></div></div>` : ''}</div>`;
   }).join('');
 }
@@ -1195,6 +1198,7 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 <script src="data_ad.js"></script>
 <script src="b_ad.js"></script>
 <script src="b_adreq.js" type="oh-lazy" data-k="adreq"></script>
+<script src="b_storebtn.js"></script>
 <script src="b_online_data.js"></script>
 <script src="data_sat.js"></script>
 <script src="글페이지/주소표.js"></script>

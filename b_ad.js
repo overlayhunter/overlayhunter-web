@@ -6,6 +6,7 @@
 (function () {
   "use strict";
   const OH = window.OH, esc = OH.h.esc;
+  const 내려받기 = k => OH.ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row([k]) : '';
 
 
 
@@ -23,6 +24,8 @@
   const names = a => [a.who].concat(a.al || ALIAS[a.who] || []);
   const BASE_IDS = new Set(MAIN.concat(ORGS).map(a => a.id));
 
+  ORGS.push({ id: 'o_lulu', who: '포커룰루', kind: '온라인 게임 페이지', web: true, sw: 'lulu' });
+
   [[MAIN, DATA.main], [ORGS, DATA.orgs]].forEach(([list, more]) => (more || []).forEach(m => { const x = m.sub ? Object.assign({ ownSub: true }, m) : m; const i = list.findIndex(a => a.id === x.id); if (i < 0) list.push(Object.assign({}, x)); else list[i] = Object.assign({}, list[i], x); }));
 
   const WORD = {
@@ -38,11 +41,13 @@
 
 
   const PIC = {
+
+    o_lulu: { tone: ['#0a0504', '#2e1507'], arts: [{ k: 'lulu', tw: [.892, 3.308], to: '9999', full: ['front/ad/lulu_p1.webp', 'front/ad/lulu_p2.webp', 'front/ad/lulu_p3.webp'] }] },
     o_APL: { tone: ['#0d1a33', '#1f3157'], arts: [{ k: 'apl', tw: [1.509, 2.3], to: '2026-12-27', full: ['front/apl-2026winter.webp'] }] },
     o_WPL: { tone: ['#5a0a0e', '#1c0d08'], arts: [{ k: 'wpl', tw: [1.509, 1.625], to: '2027-01-03', full: ['front/ad/WPL_p1.webp', 'front/ad/WPL_p2.webp'] }] },
     m_jtm: { tone: ['#4a3308', '#140f08'], arts: [{ k: 'upt', tw: [1.436, 1.438], to: '2026-12-30', full: ['front/jtm/103_02.webp', 'front/jtm/103_01.webp'] }, { k: 'team', tw: [1.509, 2.812], to: '2027-01-03', full: ['front/jtm/103_01.webp'] }] },
     o_APS: { tone: ['#4a0e1a', '#1c0b30'], arts: [{ k: 'aps', tw: [1.509, 2.308], to: '2027-01-17', full: ['front/ad/APS_p1.webp', 'front/ad/APS_p2.webp'] }] },
-    o_AWS: { tone: ['#0c0807', '#2a1f0e'], lt: ['#080505', '#5f5d5c'], logo: 'aws', arts: [{ k: 'aws', tw: [1.177, 1.175], to: '2026-12-31', full: ['front/ad/AWS_p1.webp'] }] },
+    o_AWS: { tone: ['#0c0807', '#2a1f0e'], lt: ['#080505', '#5f5d5c'], logo: 'aws', arts: [{ k: 'aws', tw: [1.177, 1.175], to: '2026-12-31', full: ['front/aws-series-0101.jpg', 'front/ad/AWS_p1.webp'] }, { k: 'aws', tw: [1.177, 1.175], to: '2027-01-01', full: ['front/aws-series-0101.jpg'] }] },
     'o_러너1': { tone: ['#101f3b', '#060a14'], lt: ['#091119', '#5d5f5b'], logo: 'runner1', arts: [{ k: 'runner1', tw: [0.791, 3.529], to: '2027-03-07', full: ['front/ad/R1_p1.webp'] }] },
   };
   const picOf = a => { const p = PIC[a.id]; if (!p) return null; const x = (p.arts || []).find(r => OH.TODAY <= r.to);
@@ -50,6 +55,7 @@
 
 
   const BAN = {
+    o_lulu: [{ k: 'lulu0', to: '9999', t: '포커룰루 공식 앰버서더' }],
     o_APL: [{ k: 'apl', to: '2026-12-27', t: '윈터 게임즈 2026, 12.23 ~ 12.27' }, { k: 'apl0', to: '9999', t: 'APL 에이스 포커 리그' }],
     o_WPL: [{ k: 'santa', to: '2026-12-27', t: 'WPL 산타 시리즈, 11.30 ~ 12.27, 확률형 아이템 포함' }, { k: 'wpl28', to: '2027-01-03', t: '28DAYS ALLIN, 2026.12.7 ~ 2027.1.3 야자수 서울센터' }, { k: 'wpl0', to: '9999', t: 'WPL' }],
     m_jtm: [{ k: 'upt', to: '2026-12-30', t: 'UPT 포커 토너먼트 2026 GOOD BYE, 12월 30일 오후 6시' }, { k: 'upt27', to: '2027-01-03', t: 'UPT 3인 팀전, 27년 첫 이벤트, 1월 3일 정오 12시' }, { k: 'upt0', to: '9999', t: 'UPT 포커 토너먼트' }],
@@ -61,7 +67,8 @@
   const banner = (a, b, i) => { const TAG = tagOf(a), src = 'front/ad/ban_' + b.k; return `<${TAG} ${TAG === 'button' ? '' : 'role="group" '}class="ad-slide ban" style="--bi:url(${src}_pc.webp)" data-b="ad.go" data-id="${a.id}" aria-label="광고 · ${esc(shown(a.who))} · ${esc(b.t)}"><b aria-hidden="true">${esc(shown(a.who))}</b><picture aria-hidden="true"><source media="(min-width:600px)" srcset="${src}_pc.webp"><img src="${src}_m.webp" alt="" loading="${i ? 'lazy' : 'eager'}"></picture></${TAG}>`; };
 
   const HP_NOTE = {
-    o_AWS: { line: '일정은 어썸 오피셜방에서' },
+    o_lulu: {},
+    o_AWS: { line: '일정은 어썸 오피셜방에서', stay: true },
     'o_러너1': { line: '시즌2 2027.02.25 ~ 03.07', to: '2027-03-07', sat: 'r1' },
   };
   const pics = (p, now) => p.logo ? `<span class="ad-big" aria-hidden="true"><img src="광고안내/로고/${esc(p.logo)}.webp" alt="" loading="${now ? 'eager' : 'lazy'}"></span>`
@@ -70,21 +77,23 @@
   const MONEY = /\d\s*(억|천만|만|원)|GTD|KRW|\d\s*[MB]\b/i;
   const noMoney = s => String(s || '').split(' · ').filter(x => !MONEY.test(x)).join(' · ');
   /*제휴펍>*/
-  const PUBS = [["광교 야자수", "🎮WPL시트는 광교야자수에서🎮"], ["건대 야자수", "🌴레2년의 새사냥터 건자수🌴"], ["방이 야자수", "🏝서울중심 방이동에 야자수심다🏝"], ["역삼 러너펍", "🍄‍🟫직원들이 유쾌한곳 역삼러너펍🍄‍🟫"], ["강남 아띠", "🍅강남서 시트따기좋은곳 아띠🍅"], ["일산 키키", "🥝일산 초대형 키키스타디움🥝"], ["부천 그리드", "🌰부천그리드에서 새틀하고 시트겟🌰"], ["파주 88", "🥥파주 8888888888홀덤🥥"], ["홍대 아이란도", ""], ["강남 클럽도파", "🥝강남홀덤클럽1위 클럽도파홀덤🥝"], ["당산 베네핏", "🍎엄청재밋는 배네핏이 당산에🍎"], ["홍대 쟈니하우스", "🍋홍대에서 WPL은 쟈니하우스🍋"], ["상암 홀덤월드", "🍖상암홀덤월드서 방송타자🍖"], ["다산 로티", "🍒다산에서 WPL새틀하는 로티🍒"], ["의정부 베가라운지", "🍈드디어 의정부에 wpl새틀하는곳🍈"], ["평택 홀덤펍", "🍏평택에서 히트치는 홀덤펍🍏"], ["역삼 ZOO", "🐵역삼에 동물원..아니 zoo홀덤🐵"], ["홍대 넛츠", "🥜홍대에 넛이되겟다는 홍대넛츠🥜"], ["잭펍스타디움", "🥭잭펍 본거지 잭펍스타디움🥭"], ["영등포 써밋", "🍐영등포 wpl매일딸수잇는 써밋🍐"], ["면목 스카이라운지", "🍚면목역 빅 스타디움 스카이라운지🍚"], ["분당 트리플라운지", "🥑분당 트리플라운지 분위기좋다🥑"], ["건대 러너펍", "🍍러너러너 건대점 오픈🍍"], ["부천 타이틀", "🍋부천에서 타이틀메이드됏다🍋"], ["청량리 T9", "🫛청량리에 10.9수딧 오픈🫛"], ["사당 두랩 도너츠", "🍩두랩 도너츠 사당 APL, JOPT🍩"], ["용인 버튼", "🍈용인에서 포지션좋은 버튼홀덤🍈"], ["인천 퀸홀덤카페", "🥑인천에서 사이즈 큰 대회장🥑"], ["방이 러너펍", "🍋‍🟩방이동에서 간판제일큰 러너펍🍋‍🟩"], ["러너펍 분당야탑점", "🍓야탑러너는 러너시트따기좋은곳🍓"], ["먹골 TT홀덤", "🍐먹골에서 가장핫한 TT홀덤🍐"], ["선릉 라쿤", ""], ["야자수 동탄점", ""], ["야자수 서현점", ""], ["야자수 미사점", ""], ["야자수 대전점", ""], ["야자수 기흥구청점", ""], ["야자수 별내점", ""]];
+  const PUBS = [["광교 야자수", "🎮WPL시트는 광교야자수에서🎮"], ["건대 야자수", "🌴레2년의 새사냥터 건자수🌴"], ["방이 야자수", "🏝서울중심 방이동에 야자수심다🏝"], ["역삼 러너펍", "🍄‍🟫직원들이 유쾌한곳 역삼러너펍🍄‍🟫"], ["강남 아띠", "🍅강남서 시트따기좋은곳 아띠🍅"], ["일산 키키", "🥝일산 초대형 키키스타디움🥝"], ["부천 그리드", "🌰부천그리드에서 새틀하고 시트겟🌰"], ["파주 88", "🥥파주 8888888888홀덤🥥"], ["홍대 아이란도", ""], ["강남 클럽도파", "🥝강남홀덤클럽1위 클럽도파홀덤🥝"], ["당산 베네핏", "🍎엄청재밋는 배네핏이 당산에🍎"], ["홍대 쟈니하우스", "🍋홍대에서 WPL은 쟈니하우스🍋"], ["상암 홀덤월드", "🍖상암홀덤월드서 방송타자🍖"], ["다산 로티", "🍒다산에서 WPL새틀하는 로티🍒"], ["의정부 베가라운지", "🍈드디어 의정부에 wpl새틀하는곳🍈"], ["평택 홀덤펍", "🍏평택에서 히트치는 홀덤펍🍏"], ["역삼 ZOO", "🐵역삼에 동물원..아니 zoo홀덤🐵"], ["홍대 넛츠", "🥜홍대에 넛이되겟다는 홍대넛츠🥜"], ["잭펍스타디움", "🥭잭펍 본거지 잭펍스타디움🥭"], ["영등포 써밋", "🍐영등포 wpl매일딸수잇는 써밋🍐"], ["면목 스카이라운지", "🍚면목역 빅 스타디움 스카이라운지🍚"], ["분당 트리플라운지", "🥑분당 트리플라운지 분위기좋다🥑"], ["건대 러너펍", "🍍러너러너 건대점 오픈🍍"], ["부천 타이틀", "🍋부천에서 타이틀메이드됏다🍋"], ["청량리 T9", "🫛청량리에 10.9수딧 오픈🫛"], ["사당 두랩 도너츠", "🍩두랩 도너츠 사당 APL, JOPT🍩"], ["용인 버튼", "🍈용인에서 포지션좋은 버튼홀덤🍈"], ["먹골 TT홀덤", "🍐먹골에서 가장핫한 TT홀덤🍐"], ["인천 퀸홀덤카페", "🥑인천에서 사이즈 큰 대회장🥑"], ["방이 러너펍", "🍋‍🟩방이동에서 간판제일큰 러너펍🍋‍🟩"], ["러너펍 분당야탑점", "🍓야탑러너는 러너시트따기좋은곳🍓"], ["선릉 라쿤", ""], ["야자수 대전점", ""], ["야자수 동탄점", ""], ["야자수 서현점", ""], ["야자수 미사점", ""], ["야자수 기흥구청점", ""], ["야자수 별내점", ""]];
   /*<제휴펍*/
 
   const mdS = d => (+d.slice(5, 7)) + '/' + (+d.slice(8));
   const ADS = [];
   const SLOT = { top: true, feed: true, pub: true, todayEnd: true, calEnd: true, pubs: true };
   const spin = /*개발>*/OH.DEV ? 0 : /*<개발*/Math.floor(Math.random() * ORGS.length);
-  const live = a => a.on !== false && (!a.from || OH.TODAY >= a.from) && (!a.to || OH.TODAY <= a.to);
+  const 꺼둠 = k => [].concat((window.OHSW || {}).off || []).includes(k) || (OH.MODULES || []).some(m => m.key === k && m.on === false);
+  const live = a => a.on !== false && !(a.sw && 꺼둠(a.sw)) && (!a.from || OH.TODAY >= a.from) && (!a.to || OH.TODAY <= a.to);
 
   const TURN = ['o_APL', 'o_WPL', 'm_jtm'];
   const running = a => (OH.D.대회사일정 || []).some(h => h.기간 && !h.시차분 && h.기간.시작 <= OH.TODAY && OH.TODAY <= h.기간.끝 && hostIs(h, a));
   const turn = a => running(a) ? (TURN.indexOf(a.id) + 1 || 50) : 99;
-  let adDay = '';
+  let adDay = '', adWho = '';
+  const 실린 = () => MAIN.concat(ORGS).filter(live).map(a => a.id).join();
   function pick() {
-    adDay = OH.TODAY;
+    adDay = OH.TODAY; adWho = 실린();
     ADS.splice(0, ADS.length, ...MAIN.concat(ORGS.slice(spin), ORGS.slice(0, spin)).filter(live).map(a => Object.assign({}, a)).sort((a, b) => turn(a) - turn(b)));
     for (let i = 1; i < ADS.length; i++) if (ADS[i].who === ADS[i - 1].who) { const j = ADS.findIndex((a, n) => n > i && a.who !== ADS[i].who); if (j > 0) ADS.splice(i, 0, ADS.splice(j, 1)[0]); }
 
@@ -165,6 +174,7 @@
 
   const hostOf = a => (OH.D.대회사일정 || []).find(h => names(a).includes(h.이름) && h.기간 && h.기간.끝 >= OH.TODAY);
   function dest(a) {
+    if (a.web) return live(a) ? ['page', a.id] : null;
     if (/^https:\/\//.test(a.link || '')) return ['link', a.link];
     if (a.room) return HP_NOTE[a.id] && !hostOf(a) ? ['page', a.id] : ['room', a.id];
     const h = hostOf(a), m = OH.BLOCKS.month, s = OH.BLOCKS.sat, n = a.next, cal = OH.ON('month') && m && m.goDay;
@@ -236,7 +246,7 @@
   function redo() { ready = true; pick(); run.innerHTML = ADS.map(slide).join(''); slides = [...run.children]; artOn(); cur = 0; mark(); if (band.isConnected) { fit(); run.scrollLeft = 0; } }
   function after() {
     skin();
-    if (adDay !== OH.TODAY || !ready) redo();
+    if (adDay !== OH.TODAY || !ready || adWho !== 실린()) redo();
     else fresh_next();
     const off = noAd(); watch();
     document.body.classList.toggle('ad-on', !off);
@@ -280,7 +290,7 @@
   }
 
   const dated = () => ADS.filter(a => gtdOf(a) || a.day || a.lead || a.next);
-  const spot = (name, n) => { if (!SLOT[name]) return ''; const f = dated(); return f.length ? card(f[(Math.floor(Date.now() / 600000) + n) % f.length], 'end') : ''; };
+  const spot = (name, n) => { if (!SLOT[name]) return ''; const f = dated(); const a = f[(Math.floor(Date.now() / 600000) + n) % f.length]; return a ? card(a, 'end') + 내려받기(a.who) : ''; };
 
 
   let roomBox = null;
@@ -297,7 +307,7 @@
     const P = picOf(a), full = (P && P.full) || [];
     roomBox = document.createElement('div'); roomBox.id = 'ad_room';
     roomBox.innerHTML = `<div class="rm-in" role="dialog" aria-modal="true" aria-label="${esc(shown(a.who))}"><div class="rm-top"><span class="ad-tag">광고</span><h2>${esc(shown(a.who))}</h2><button type="button" class="rm-x" data-b="ad.close" aria-label="닫기">×</button></div>${full.map((p, i) => `<a class="rm-pic rm-full" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${esc(shown(a.who))} 포스터 ${i + 1} 원본" loading="eager"></a>`).join('')}${far ? '' : list}
-      <a class="rm-go" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a>${far ? list : ''}${(a.posters || []).filter(p => !full.includes(p)).map((p, i) => `<a class="rm-pic" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${esc(a.who)} 포스터 ${i + 1}" loading="lazy"></a>`).join('')}</div>`;
+      <a class="rm-go" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a>${내려받기(a.who)}${far ? list : ''}${(a.posters || []).filter(p => !full.includes(p)).map((p, i) => `<a class="rm-pic" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${esc(a.who)} 포스터 ${i + 1}" loading="lazy"></a>`).join('')}</div>`;
     roomBox.addEventListener('click', e => { if (e.target === roomBox) closeRoom(); });
     roomBox.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.parentNode.remove(); }, true);
     if (a.link2 && a.ment2) { const g = roomBox.querySelector('.rm-go'); if (g) g.insertAdjacentHTML('afterend', `<a class="rm-go rm-go2" href="${esc(a.link2)}" target="_blank" rel="noopener">${esc(a.ment2)}</a>`); }
@@ -430,6 +440,7 @@ body #ad_top.ad-art,body #ad_top.ad-art.ad-low{position:relative;padding:0;gap:0
 
 
   const SKIN = {
+    o_lulu: { bg: ['#0a0504', '#2e1507'], pt: '#ff7a1c', ln: '#8a3c12' },
     o_APL: { bg: ['#0d1a33', '#1f3157'], pt: '#cba164', ln: '#496092' },
     o_WPL: { bg: ['#5a0a0e', '#1c0d08'], pt: '#d3ac5f', ln: '#980c14' },
     m_jtm: { bg: ['#4a3308', '#140f08'], pt: '#be8850', ln: '#4379a0' },
@@ -441,7 +452,7 @@ body #ad_top.ad-art,body #ad_top.ad-art.ad-low{position:relative;padding:0;gap:0
   const mix = (a, b, k) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round(((x >> s) & 255) * (1 - k) + ((y >> s) & 255) * k).toString(16).padStart(2, '0')).join(''); };
   function skinOf(name) {
     if (!name) return null;
-    const all = MAIN.concat(ORGS); const a = all.find(x => hostIs({ 이름: name }, x));
+    const all = MAIN.concat(ORGS); const a = all.find(x => hostIs({ 이름: name }, x) && (!x.sw || live(x)));
     const s = a && SKIN[a.id]; if (!s) return null;
     const [d, l] = lum(s.bg[0]) <= lum(s.bg[1]) ? s.bg : [s.bg[1], s.bg[0]];
     const card = mix(d, l, .55), n = parseInt(d.slice(1), 16);
@@ -462,7 +473,7 @@ body #ad_top.ad-art,body #ad_top.ad-art.ad-low{position:relative;padding:0;gap:0
   function hpHead(k) {
     const ment = [k.a.ment, k.a.ment2].filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('');
     const r = k.art, pic = r ? `<picture class="hp-art" aria-hidden="true"><source media="(min-width:840px)" srcset="front/ad/art_${esc(r.k)}_pc.webp"><img src="front/ad/art_${esc(r.k)}_m.webp" alt="" decoding="async"></picture>` : logo(k.a, true);
-    return `<div id="hp_head" class="${r ? 'hp-pic' : ''}" data-h="${esc(k.name)}" data-k="${r ? esc(r.k) : ''}"${r ? ` style="--tw:${r.tw[0]};--tp:${r.tw[1]}"` : ''}>${pic}<span class="hp-t"><span class="hp-k">대회사 페이지</span><b>${esc(k.name)}</b>${ment}</span><button type="button" class="sm hp-x" data-b="ad.hpx" aria-label="대회사 페이지 나가기">✕</button></div>`;
+    return `<div id="hp_head" class="${r ? 'hp-pic' : ''}" data-h="${esc(k.name)}" data-k="${r ? esc(r.k) : ''}"${r ? ` style="--tw:${r.tw[0]};--tp:${r.tw[1]}"` : ''}>${pic}<span class="hp-t"><span class="hp-k">${esc(k.a.kind || '대회사 페이지')}</span><b>${esc(k.name)}</b>${ment}</span><button type="button" class="sm hp-x" data-b="ad.hpx" aria-label="${esc(k.a.kind || '대회사 페이지')} 나가기">✕</button></div>`;
   }
 
   const clean = s => String(s || '').split(/\s+/).filter(w => !MONEY.test(w) && !/보장|상금|시상/.test(w)).join(' ');
@@ -479,10 +490,12 @@ body #ad_top.ad-art,body #ad_top.ad-art.ad-low{position:relative;padding:0;gap:0
   }
   function hpSolo(k, nt) {
     const a = k.a, P = picOf(a), full = P && P.full && P.full.length;
+    if (a.web) return 내려받기(a.who) + (full ? `<div class="hp-pics">${P.full.map((p, i) => `<img src="${esc(p)}" alt="${esc(shown(a.who))} 포스터 ${i + 1}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>` : '');
     const line = nt.line && (!nt.to || OH.TODAY <= nt.to) ? `<h2 class="hp-h hp-line">${esc(nt.line)}</h2>` : '';
     const acts = a.room || full ? `<div class="hp-acts">${a.room ? `<a class="hp-room" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a>` : ''}${full ? `<button type="button" class="hp-poster" data-b="ad.room" data-id="${esc(a.id)}">포스터 크게 보기</button>` : ''}</div>` : '';
-    return line + acts + (nt.sat ? hpSat(nt.sat) : '');
+    return line + acts + 내려받기(a.who === 'APL' ? '포커룰루' : a.who) + (nt.sat ? hpSat(nt.sat) : '');
   }
+  const hpStay = a => { const nt = HP_NOTE[a.id]; return nt && nt.stay && a.room ? `<div class="hp-acts"><a class="hp-room" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a></div>` : ''; };
 
   function fold(k) {
     const L = document.getElementById('list'); if (!L || !document.documentElement.classList.contains('hp-on')) return;
@@ -493,8 +506,8 @@ body #ad_top.ad-art,body #ad_top.ad-art.ad-low{position:relative;padding:0;gap:0
       const at = k.name + '|' + S.tab + '|' + day; if (at !== hpAt) { hpAt = at; hpOpen = false; setTimeout(() => { L.scrollTop = 0; }, 0); setTimeout(() => { if (hpAt === at) L.scrollTop = 0; }, 120); }
       const chip = d => `<button type="button" class="hp-day${d === day ? ' on' : ''}" data-b="month.host" data-h="${esc(k.name)}" data-d="${d}" aria-pressed="${d === day}">${H.md(d)}<small>${H.DOW[H.dOf(d).getDay()]}${d === OH.TODAY ? ' 오늘' : ''}</small></button>`;
       const nt = !g && !ds.length && HP_NOTE[k.a.id];
-      if (nt) L.insertAdjacentHTML('afterbegin', `<section id="hp_main" class="hp-solo">${hpSolo(k, nt)}<button type="button" id="hp_more" data-b="ad.hpmore" aria-expanded="${hpOpen}" aria-controls="hp_rest">다른 대회 보기</button></section><div id="hp_rest"${hpOpen ? '' : ' hidden'}></div>`);
-      else L.insertAdjacentHTML('afterbegin', `<section id="hp_main">${ds.length > 1 || (ds.length && ds[0] !== day) ? `<h2 class="hp-h">대회 날짜</h2><div class="hp-days">${ds.map(chip).join('')}</div>` : ''}<h2 class="hp-h">${H.md(day)}(${H.DOW[H.dOf(day).getDay()]}) 대회</h2>${g ? '' : '<div class="st dim hp-none">이날은 이 대회사 일정이 없습니다</div>'}<button type="button" id="hp_more" data-b="ad.hpmore" aria-expanded="${hpOpen}" aria-controls="hp_rest">다른 대회 보기</button></section><div id="hp_rest"${hpOpen ? '' : ' hidden'}></div>`);
+      if (nt) L.insertAdjacentHTML('afterbegin', `<section id="hp_main" class="hp-solo">${hpSolo(k, nt)}${k.a.web ? '' : `<button type="button" id="hp_more" data-b="ad.hpmore" aria-expanded="${hpOpen}" aria-controls="hp_rest">다른 대회 보기</button>`}</section><div id="hp_rest"${hpOpen ? '' : ' hidden'}></div>`);
+      else L.insertAdjacentHTML('afterbegin', `<section id="hp_main">${hpStay(k.a)}${내려받기(k.a.who === 'APL' ? '포커룰루' : k.a.who)}${ds.length > 1 || (ds.length && ds[0] !== day) ? `<h2 class="hp-h">대회 날짜</h2><div class="hp-days">${ds.map(chip).join('')}</div>` : ''}<h2 class="hp-h">${H.md(day)}(${H.DOW[H.dOf(day).getDay()]}) 대회</h2>${g ? '' : '<div class="st dim hp-none">이날은 이 대회사 일정이 없습니다</div>'}<button type="button" id="hp_more" data-b="ad.hpmore" aria-expanded="${hpOpen}" aria-controls="hp_rest">다른 대회 보기</button></section><div id="hp_rest"${hpOpen ? '' : ' hidden'}></div>`);
       main = document.getElementById('hp_main'); rest = document.getElementById('hp_rest');
       if (g) main.insertBefore(g, document.getElementById('hp_more'));
     }
@@ -573,6 +586,8 @@ html.hp-on .hgrp .hhead i,.hgrp.hp-box .hhead i{filter:invert(1)}
 #hp_main .hgrp{margin:0 2px 8px}#hp_main .hp-none{margin:0 2px 8px}
 #hp_more{display:block;width:calc(100% - 4px);margin:14px 2px 10px;min-height:48px;background:var(--hp-card2);color:#fff;border:1px solid var(--hp-pt);font-size:16px;font-weight:800}
 #hp_main .hp-line{font-size:18px;color:var(--hp-pt)}
+#hp_main .hp-pics{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:8px 2px;max-width:900px}#hp_main .hp-pics img{display:block;flex:1 1 100%;min-width:0;width:100%;height:auto;border-radius:var(--r)}
+@media (min-width:840px){#hp_main .hp-pics img:not(:first-child){flex-basis:calc(50% - 5px);width:auto}}
 #hp_main .hp-acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 2px 6px}
 #hp_main .hp-room,#hp_main .hp-poster{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:6px 12px;box-sizing:border-box;border-radius:var(--r);font-size:16px;font-weight:800;text-align:center;text-decoration:none;white-space:normal;word-break:keep-all}
 #hp_main .hp-room{background:var(--hp-pt);color:#141008}#hp_main .hp-poster{background:var(--hp-card2);color:#fff;border:1px solid var(--hp-pt)}
@@ -608,8 +623,8 @@ html.hp-on .hgrp .hhead i,.hgrp.hp-box .hhead i{filter:invert(1)}
   OH.reg('ad', {
     pipes: { bigTour },
     slots: {
-      feedAd: i => { const M = MAIN.filter(live); return SLOT.feed && M.length && i > 0 && i % FEED_EVERY === 0 ? card(M[(i / FEED_EVERY | 0) % M.length], 'feed') : ''; },
-      pubDetail: () => { const f = dated(), M = f.length ? f : MAIN.filter(live); return SLOT.pub && M.length ? card(M[k++ % M.length], 'small') : ''; },
+      feedAd: i => { const M = MAIN.filter(live); const a = SLOT.feed && M.length && i > 0 && i % FEED_EVERY === 0 ? M[(i / FEED_EVERY | 0) % M.length] : null; return a ? card(a, 'feed') + 내려받기(a.who) : ''; },
+      pubDetail: () => { const f = dated(), M = f.length ? f : MAIN.filter(live); const a = SLOT.pub && M.length ? M[k++ % M.length] : null; return a ? card(a, 'small') + 내려받기(a.who) : ''; },
       pubTop: p => { const x = PUBS.find(x => x[0] === p.이름 && x[1]); return x ? `<p class="ad-word">${esc(x[1])}</p>` : ''; },
       todayEnd: () => spot('todayEnd', 0), calEnd: () => spot('calEnd', 1),
     },
@@ -617,7 +632,7 @@ html.hp-on .hgrp .hhead i,.hgrp.hp-box .hhead i{filter:invert(1)}
     snap: () => { const S = OH.S, p = S.hostPg; return p && p.tab === 'today' && S.tab === 'today' && S.openH === p.h && !S.pub ? p.h : ''; },
     restore: v => { const S = OH.S; if (v) { S.hostPg = { h: v, tab: 'today' }; S.openH = v; } else if (S.hostPg && S.hostPg.tab === 'today') { S.hostPg = null; S.openH = null; } },
     room: who => { const a = ADS.find(x => x.who === who && x.room); if (a) openRoom(a); return !!a; },
-    orgs: () => MAIN.concat(ORGS).filter(live), isHost: hostIs, named: namedBy, names, logoOf: a => logo(a, true), hostPage: hpEnter,
+    orgs: () => MAIN.concat(ORGS).filter(a => live(a) && !a.web), isHost: hostIs, named: namedBy, names, logoOf: a => logo(a, true), hostPage: hpEnter,
     test: { ADS, MAIN, ORGS, SLOT, dest, redo, /*개발>*/RULE, /*<개발*/SIDE_W, SIDE_MIN, SLIDE_SEC, cnt: () => cnt, cur: () => cur, step: () => show(cur + 1), tick, hold: v => { hov = !!v; }, fit, wide, timerOn: () => !!timer, slide, card, fill },
   });
 })();

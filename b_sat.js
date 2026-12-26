@@ -46,6 +46,7 @@
   const ownerOf = s => { const a = adB(); return a ? a.orgs().find(o => a.names(o).some(w => s.이름 === w || s.re.test(w)) || (OH.D.대회사일정 || []).some(h => h.큰대회 === s.id && a.isHost(h, o))) || null : null; };
   const isAlly = s => adB() ? !!ownerOf(s) : !!s.제휴;
   const onB = () => OH.ON('online') && OH.BLOCKS.online && OH.BLOCKS.online.of ? OH.BLOCKS.online : null, online = s => onB() ? onB().of(s.id) : [];
+  const 내려받기 = k => OH.ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row([k]) : '';
   const hostOf = s => (OH.D.대회사일정 || []).find(h => h.큰대회 === s.id && h.기간.끝 >= OH.TODAY);
 
   const inHall = h => h ? h.일정.filter(r => /satelli|새틀/i.test(r.이름 || '') && r.날짜 >= OH.TODAY && !OH.h.started(Object.assign({ 시차분: h.시차분 }, r))) : [];
@@ -98,6 +99,7 @@
     const onl = x => onB() ? onB().html(x.s.id) : '';
     const box = x => `<div class="box sat-box ${focus === x.s.id ? 'sat-on' : ''}" id="sat_${x.s.id}">
         <div class="name"><span>${esc(x.s.이름)}${x.s.풀이 ? ` <span class="sub">${esc(x.s.풀이)}</span>` : ''}</span>${x.sats.length ? `<span class="tag satn">${(n => n ? `갈 수 있는 새틀 ${n}개` : '오늘 새틀은 마감')(x.sats.filter(go).length)} · 펍 ${new Set(x.sats.map(t => t.펍)).size}곳</span>` : ''}</div>
+        ${내려받기(x.s.id)}
         ${x.s.id === 'r1' && onB() ? onB().link(x.s.id) : ''}${way(x)}
         ${x.s.id === 'r1' ? runHtml(x) : ''}
         ${host(x) ? head(host(x)) : x.mains.length ? `<div class="sub" style="margin-top:6px">본 대회: ${x.mains.slice(0, 2).map(t => `${day(t.날짜)} ${esc(t.시작 || '')} ${esc(t.이름)} · ${OH.h.plg(B.pubById[t.펍])}${esc(B.pubById[t.펍].이름)}`).join(' / ')}${x.mains.length > 2 ? ` 외 ${x.mains.length - 2}개` : ''}</div>`

@@ -4,6 +4,8 @@
   const { esc, md, DOW, dOf, addDay } = OH.h;
   const MIN = 6e4, GAP = 300;          // 5분마다 다시 받음
   const OLD = 90, GONE = 720;          // 확인한 지 90분이 넘으면 상태 대신 '마지막 확인 몇 시', 12시간이 넘으면 숨김
+  const SOON = 2160;                   // 아직 시작 전인 줄은 하루 반까지 '마지막 확인'을 붙여 남김
+  const 내려받기 = 앱들 => OH.ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row(앱들) : '';
   const NEAR = 720, PLAY = 180, SHUT = 60;         // 마감 시각을 모르는 줄은 시작 3시간 뒤, 마감된 줄은 1시간 뒤 뺌
   const on = () => (window.OHSW || {}).online === true && !OH.PIN;
   const S = v => typeof v === 'string' ? v.trim() : '', T = v => { const n = Date.parse(v || ''); return isNaN(n) ? null : n; };
@@ -35,7 +37,7 @@
     const now = Date.now();
     return DATA.filter(r => {
       const s = T(r.시), e = T(r.끝);
-      return now - T(r.확) <= GONE * MIN && (e != null ? now < e + SHUT * MIN : now < s + PLAY * MIN);
+      return now - T(r.확) <= (now < s ? SOON : GONE) * MIN && (e != null ? now < e + SHUT * MIN : now < s + PLAY * MIN);
     }).map(r => Object.assign({ 날짜: dd(r.시), 시작: hm(r.시), 무료: r.비 === '무료', 확인: `${md(dd(r.확))} ${hm(r.확)}`, st: state(r, now) }, r))
       .sort((a, b) => T(a.시) - T(b.시) || a.앱.localeCompare(b.앱, 'ko'));
   }
@@ -60,12 +62,13 @@
   }
     function top() {
     const l = live().filter(r => !shut(r) && !later(r));
-    return l.length ? `<section id="onlTop"><h2>온라인 앱 새틀 ${l.length}개</h2><div class="note">${NOTE}</div>${list(l)}</section>` : '';
+    return l.length ? `<section id="onlTop"><h2>온라인 앱 새틀 ${l.length}개</h2><div class="note">${NOTE}</div>${내려받기(live().map(r => r.앱))}${list(l)}</section>` : '';
   }
   function end() {
     const L = live(), a = L.filter(r => !shut(r) && later(r)), b = L.filter(shut);
     const box = (k, h, l) => l.length ? `<details class="onl-d" data-onld="${k}"${seen[k] ? ' open' : ''}><summary>${h} ${l.length}개</summary>${list(l)}</details>` : '';
-    return box('next', '다음 온라인 앱 새틀', a) + box('shut', '마감·진행 중이거나 확인이 오래된 온라인 새틀', b);
+    const h = box('next', '다음 온라인 앱 새틀', a) + box('shut', '마감·진행 중이거나 확인이 오래된 온라인 새틀', b);
+    return h && !L.some(r => !shut(r) && !later(r)) ? 내려받기(L.map(r => r.앱)) + h : h;   // 위 칸이 있으면 단추는 거기에만
   }
     const today = () => OH.ON('sat') ? rows().filter(r => r.날짜 === OH.TODAY).map(r => Object.assign(r, { 온라인: 1, 분: +r.시작.slice(0, 2) * 60 + +r.시작.slice(3) })) : [];
   const chip = r => `<button class="tt-c tt-on${dim(r) ? ' done' : ''}" data-b="sat.go" data-id="${esc(r.큰대회)}" data-on="1"><b>${esc(r.시작)}${r.st.갔 ? '<u>시작함</u>' : ''}${r.st.글 && r.st.k !== 'old' ? `<u class="${r.st.k === 'ok' ? 'ok' : ''}">${esc(r.st.글)}</u>` : ''}</b><span><b><i class="tt-ont">온라인</i>${esc(r.앱)}</b><small>${r.st.끝 ? `<i class="tt-dl">${esc(r.st.끝)}</i> ` : ''}<em>참가 ${esc(money(r))}</em> <span class="tt-nm">${esc(coin(r.이름))}${r.티켓 && !r.이름.includes(r.티켓) ? `<span class="tt-ong"> · ${esc(r.티켓)}</span>` : ''}</span><span class="tt-onc">${r.st.k === 'old' ? esc(r.st.글) : esc(chk(r)) + ' 확인'}</span></small></span>${r.티켓 ? `<strong class="tt-gt long">${esc(r.티켓)}</strong>` : ''}</button>`;
@@ -102,9 +105,10 @@
   document.head.appendChild(css);
 
   OH.reg('online', {
+    store: l => 내려받기(l.map(r => r.앱)),   // 오늘 시간표 밑에 한 번
     get rows() { return rows(); },   // 남은 줄(마감 뺌). 대회사 칸(b_spon.js)이 다음 온라인 새틀 한 줄을 여기서 고름
     of: id => rows().filter(r => r.큰대회 === id), html, link, today, chip, top, end,
-    slots: { overTop: top, overEnd: end, frontMore(x) { const s = OH.ON('sat') && OH.BLOCKS.sat && OH.BLOCKS.sat.test.SERIES.find(s => s.re.test(x.이름 || '')), n = s ? rows().filter(r => r.큰대회 === s.id).length : 0; return n ? `<div class="bt"><button data-b="sat.go" data-id="${esc(s.id)}" data-on="1">온라인 새틀 ${n}개 보기</button></div>` : ''; } },   // 대회사 포스터 창
+    slots: { overTop: top, overEnd: end, frontMore(x) { const s = OH.ON('sat') && OH.BLOCKS.sat && OH.BLOCKS.sat.test.SERIES.find(s => s.re.test(x.이름 || '')), n = s ? rows().filter(r => r.큰대회 === s.id).length : 0; return (n ? `<div class="bt"><button data-b="sat.go" data-id="${esc(s.id)}" data-on="1">온라인 새틀 ${n}개 보기</button></div>` : '') + (s ? 내려받기([s.id]) : ''); } },   // 대회사 포스터 창
     after() { sig = key(); if (!timer) { timer = setInterval(tick, 15000); tick(); } },
     stop() { clearInterval(timer); timer = 0; },
     test: { take, live, state, money, coin, key, pull, get data() { return DATA; } },
