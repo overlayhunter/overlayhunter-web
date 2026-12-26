@@ -27,7 +27,7 @@
   const pic = (i, big) => `<button class="bp-pic ${i.old ? 'old' : ''}" data-b="boardpic.open" data-id="${i.pid}" title="크게 보기"><img loading="lazy" alt="${esc(B.pubById[i.pid].이름)} 현황판 ${i.when}" src="${esc(big ? i.x.큰 : i.x.작은)}"></button>`;
 
   function menuHtml() {
-    const all = B.pubs.map(p => info(p.id)).filter(i => i && !clockOn(i.pid)).sort((a, b) => b.ms - a.ms);
+    const all = B.pubs.map(p => info(p.id)).filter(i => i && !clockOn(i.pid)).sort((a, b) => (OH.h.pubShut ? OH.h.pubShut(a.pid) - OH.h.pubShut(b.pid) : 0) || b.ms - a.ms);
     const card = i => `<div class="bp-card"><div class="row" style="justify-content:space-between"><b>${OH.h.pubLink(i.pid)}</b></div>${pic(i)}<div>${label(i)}</div></div>`;
     const now = all.filter(i => !i.old), old = all.filter(i => i.old);
     const last = Math.max(0, ...Object.values(pics()).map(x => +x.때 * 1000 || 0)), d = new Date(last);

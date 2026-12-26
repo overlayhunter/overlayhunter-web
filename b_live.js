@@ -36,7 +36,7 @@
     if (!p || !(t.날짜 === OH.TODAY || !OH.PIN && t.날짜 === OH.h.addDay(OH.TODAY, -1)) || (p.end && p.over > KEEP && !regOpen(t))) { delete st[id]; save(); return null; }
     return { t, s, p };
   }
-  const running = () => Object.keys(st).map(live).filter(Boolean);
+  const running = () => Object.keys(st).map(live).filter(Boolean).sort((a, b) => OH.h.boardRank ? OH.h.boardRank(a.t) - OH.h.boardRank(b.t) : 0);
 
   function tick() {
     const now = Date.now();

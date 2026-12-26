@@ -9,13 +9,14 @@
   const TERM = [['1', '1개월'], ['3', '3개월']];
   const STEPS = ['자리 보기', '고르기', '광고 문구', '보내기'];
   const LIM = { who: 10, sub: 14, gtd: 10 };
+  const M = () => OH.h.hostMoney(), DAY = () => M() ? '대회 GTD 금액이나 날짜' : '대회 날짜';
 
   const PLACES = [
     { id: 'top', name: '맨 위 띠', ok: () => true, tag: '지금 됩니다', where: '거의 모든 화면의 맨 위. 한 칸씩 6초마다 다른 광고와 돌아가며 나옵니다. 대회를 관리하는 사장님 화면에는 안 나옵니다.', text: '상호 10자, 작은 설명 14자, 누르면 열릴 주소. 둘 다 길게 쓰면 폰에서 잘려서 미리 보기에서 알려 드립니다.' },
-    { id: 'spon', name: "'오늘' 화면 대회사 칸", ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'오늘' 화면에서 맨 위 띠 바로 아래. 매장 대회보다 먼저 보입니다. 대회사마다 카드 한 장이고 옆으로 넘겨 봅니다.", text: '대회 포스터, 다음 새틀 시각과 따면 가는 대회, 본 대회 날짜와 GTD. 앞으로 열리는 일정이 있는 대회사만 나옵니다.' },
+    { id: 'spon', name: "'오늘' 화면 대회사 칸", ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'오늘' 화면에서 맨 위 띠 바로 아래. 매장 대회보다 먼저 보입니다. 대회사마다 카드 한 장이고 옆으로 넘겨 봅니다.", get text() { return `대회 포스터, 다음 새틀 시각과 따면 가는 대회, 본 대회 날짜${M() ? '와 GTD' : ''}. 앞으로 열리는 일정이 있는 대회사만 나옵니다.`; } },
     { id: 'pub', name: '펍 소개 화면 맨 아래', ok: () => false, tag: '메일로 물어봐 주세요', where: '손님이 펍 하나를 눌렀을 때 그 펍 소개 맨 아래.', text: '상호와 짧은 글. 지금은 이미 실린 광고주들이 번갈아 쓰고 있는 자리입니다. 새로 실을 수 있는지는 메일로 답해 드립니다.' },
-    { id: 'today', name: '오늘 일정 아래', ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'오늘' 화면의 대회 표가 끝나는 곳. 목록 맨 아래라 끝까지 내려야 보입니다. 여러 광고가 번갈아 나옵니다.", text: '대회 GTD 금액이나 날짜가 있는 대회 광고만 나옵니다. 다른 업종은 메일로 물어봐 주세요.' },
-    { id: 'cal', name: '달력 아래', ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'달력' 화면의 맨 아래. 끝까지 내려야 보입니다. 여러 광고가 번갈아 나옵니다.", text: '대회 GTD 금액이나 날짜가 있는 대회 광고만 나옵니다. 다른 업종은 메일로 물어봐 주세요.' },
+    { id: 'today', name: '오늘 일정 아래', ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'오늘' 화면의 대회 표가 끝나는 곳. 목록 맨 아래라 끝까지 내려야 보입니다. 여러 광고가 번갈아 나옵니다.", get text() { return DAY() + '가 있는 대회 광고만 나옵니다. 다른 업종은 메일로 물어봐 주세요.'; } },
+    { id: 'cal', name: '달력 아래', ok: b => b === 'org', tag: '대회사는 지금 됩니다', where: "'달력' 화면의 맨 아래. 끝까지 내려야 보입니다. 여러 광고가 번갈아 나옵니다.", get text() { return DAY() + '가 있는 대회 광고만 나옵니다. 다른 업종은 메일로 물어봐 주세요.'; } },
     { id: 'partner', name: '제휴 펍 자리', ok: () => false, tag: '메일로 물어봐 주세요', where: "'펍' 목록의 큰 카드에 나옵니다.", text: '제휴한 홀덤펍만 나옵니다.' },
   ];
   const BLANK = () => ({ biz: '', slots: [], start: '', term: '1', who: '', sub: '', gtd: '', day: '', place: '', link: '' });
@@ -59,7 +60,7 @@
     const url = t.match(/https?:\/\/|www\.|[a-z0-9-]+\.(com|net|kr|io|gg|me)\b/i);
     return url ? url[0] : null;
   }
-  const textKeys = () => d.biz === 'org' ? ['who', 'sub', 'gtd', 'day', 'place'] : ['who', 'sub'];
+  const textKeys = () => d.biz === 'org' ? ['who', 'sub', ...(M() ? ['gtd'] : []), 'day', 'place'] : ['who', 'sub'];
   const NAME = { who: '상호', sub: '작은 설명', gtd: 'GTD 금액', day: '날짜', place: '장소' };
   function check() {
     const bad = [];
@@ -90,7 +91,7 @@
     const sl = PLACES.filter(p => d.slots.includes(p.id)).map(p => `- ${p.name} (${can(p, d.biz) ? '지금 되는 자리' : '되는지 여쭙니다'})`);
     const v = k => d[k].trim() || '(없음)';
     return ['[광고 신청]', `업종: ${bizName()}`, '원하는 자리:', ...sl, `시작 날짜: ${d.start === NODATE ? '아직 안 정함' : d.start}`, `기간: ${(TERM.find(t => t[0] === d.term) || TERM[0])[1]}`, '',
-      `상호: ${v('who')}`, `작은 설명: ${v('sub')}`, ...(d.biz === 'org' ? [`GTD 금액: ${v('gtd')}`, `대회 날짜: ${v('day')}`, `장소: ${v('place')}`] : []),
+      `상호: ${v('who')}`, `작은 설명: ${v('sub')}`, ...(d.biz === 'org' ? [...(M() ? [`GTD 금액: ${v('gtd')}`] : []), `대회 날짜: ${v('day')}`, `장소: ${v('place')}`] : []),
       `누르면 열릴 주소: ${v('link')}`, '', '로고가 있으면 이 메일에 붙이겠습니다.', '금액을 안내해 주세요.'].join('\n');
   }
   const mailto = () => `mailto:${MAIL}?subject=${encodeURIComponent('광고 신청 - ' + d.who.trim())}&body=${encodeURIComponent(text().replace(/\n/g, '\r\n'))}`;
@@ -98,8 +99,8 @@
 
   const KINDS = [
     { id: 'org', name: '대회사', biz: 'org', slots: ['top', 'spon', 'today', 'cal'], who: '이번 주, 다음 주에 열리는 큰 대회를 찾는 손님이 봅니다.',
-      where: "맨 위 띠와 '오늘' 화면의 대회사 칸에 나옵니다. 둘 다 매장 대회보다 위입니다. 대회 GTD 금액이나 날짜가 있으면 '오늘'·'달력' 화면 아래에도 나옵니다." },
-    { id: 'pub', name: '홀덤펍', biz: 'pub', slots: ['partner'], who: '오늘 어디서 칠지 찾는 손님이 봅니다. 대회 시간, 참가비, 길찾기를 보러 들어옵니다.',
+      get where() { return `맨 위 띠와 '오늘' 화면의 대회사 칸에 나옵니다. 둘 다 매장 대회보다 위입니다. ${DAY()}가 있으면 '오늘'·'달력' 화면 아래에도 나옵니다.`; } },
+    { id: 'pub', name: '홀덤펍', biz: 'pub', slots: ['partner'], get who() { return `오늘 어디서 칠지 찾는 손님이 봅니다. 대회 시간, ${OH.h.shopMoney() ? '참가비' : '마감 시각'}, 길찾기를 보러 들어옵니다.`; },
       where: "'펍' 목록의 큰 카드에 나옵니다. 제휴한 홀덤펍만 싣는 자리입니다." },
     { id: 'gear', name: '홀덤 용품', biz: 'gear', slots: ['top'], shot: 'biz', who: '홀덤 대회를 치러 다니는 손님이 봅니다. 칩, 테이블, 보관 가방처럼 홀덤에 쓰는 물건을 파는 곳에 맞습니다.',
       where: '맨 위 띠에 다른 광고와 돌아가며 나옵니다. 다른 자리는 메일로 물어봐 주세요.' },
@@ -162,7 +163,7 @@
   function S2() {
     const ends = d.biz === 'org' && d.slots.some(x => x === 'today' || x === 'cal');
     return `<div class="card aq" data-form="adreq"><p>적으시면 아래 <b>미리 보기</b>에 폰·PC 모양으로 바로 나타납니다.</p>${field('who', `상호 (${LIM.who}자까지)`)}${field('sub', `작은 설명 (${LIM.sub}자까지, 비워도 됩니다)`)}
-      ${d.biz === 'org' ? field('gtd', `GTD 금액 (${LIM.gtd}자까지, 비워도 됩니다)`) + field('day', '대회 날짜 (비워도 됩니다)') + field('place', '대회 장소 (비워도 됩니다)') + '<p class="aq-note">날짜와 장소는 폰에서 두 줄까지 보입니다. 넘치면 아래 미리 보기에서 몇 자까지 보이는지 알려 드립니다.</p>' : ''}
+      ${d.biz === 'org' ? (M() ? field('gtd', `GTD 금액 (${LIM.gtd}자까지, 비워도 됩니다)`) : '') + field('day', '대회 날짜 (비워도 됩니다)') + field('place', '대회 장소 (비워도 됩니다)') + '<p class="aq-note">날짜와 장소는 폰에서 두 줄까지 보입니다. 넘치면 아래 미리 보기에서 몇 자까지 보이는지 알려 드립니다.</p>' : ''}
       ${field('link', '누르면 열릴 주소 (https:// 로 시작, 비워도 됩니다)', 'https://', 'inputmode="url" autocapitalize="off" spellcheck="false"')}
       <p>로고가 있으면 메일에 붙여 주세요. 없으면 상호 글자로 만든 표시가 붙습니다. 도박 사이트 광고는 받지 않습니다.</p><p class="aq-saved" role="status">${note}</p></div>
       <div class="card aq"><b class="aq-h">글 검사</b><div id="aq_check" aria-live="polite">${checkHtml()}</div></div>
@@ -192,8 +193,8 @@
   }
   function inner(end) {
     const t = OH.BLOCKS.ad.test, a = sample(), box = document.createElement('div');
-    if (end) box.innerHTML = a.gtd || a.day ? t.card(a, 'end') : '<p style="margin:0;padding:12px;font:14px sans-serif">GTD 금액이나 날짜가 있어야 이 자리에 나옵니다.</p>';
-    else box.innerHTML = `<div id="ad_top" class="${a.gtd || t.ADS.some(x => x.gtd) ? '' : 'ad-low'}"><span class="ad-meta"><span class="ad-tag">광고</span><button class="ad-no">⏸ 1/${t.ADS.length + 1}</button></span><div class="ad-run">${t.slide(a)}</div></div>`;
+    if (end) box.innerHTML = (M() && a.gtd) || a.day ? t.card(a, 'end') : `<p style="margin:0;padding:12px;font:14px sans-serif">${M() ? 'GTD 금액이나 날짜가' : '대회 날짜가'} 있어야 이 자리에 나옵니다.</p>`;
+    else box.innerHTML = `<div id="ad_top" class="${M() && (a.gtd || t.ADS.some(x => x.gtd)) ? '' : 'ad-low'}"><span class="ad-meta"><span class="ad-tag">광고</span><button class="ad-no">⏸ 1/${t.ADS.length + 1}</button></span><div class="ad-run">${t.slide(a)}</div></div>`;
     box.querySelectorAll('[data-b]').forEach(e => { e.removeAttribute('data-b'); e.removeAttribute('data-id'); });
     return box.innerHTML;
   }

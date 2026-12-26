@@ -59,8 +59,8 @@
   var css = ":host{display:block;font:16px/1.6 system-ui,sans-serif;color:var(--osb-ink,#f4f4f4);word-break:keep-all}" +
     ":host([hidden]){display:none}" +
     ".box{background:var(--osb-card,#1f1f1f);border:1px solid var(--osb-line,#3a3a3a);border-radius:16px;padding:18px}" +
-    "h2{margin:0 0 8px;font-size:20px;color:var(--osb-accent,#F0A53A)}p{margin:8px 0}ol{margin:8px 0;padding-left:22px}li{margin:8px 0}" +
-    ".btn{display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px;border:0;border-radius:12px;background:var(--osb-accent,#F0A53A);color:#141414;font:800 17px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}" +
+    "h2{margin:0 0 8px;font-size:20px;color:var(--osb-accent,#1E88E5)}p{margin:8px 0}ol{margin:8px 0;padding-left:22px}li{margin:8px 0}" +
+    ".btn{display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px;border:0;border-radius:12px;background:var(--osb-accent,#1E88E5);color:#fff;font:800 17px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}" +
     ".sub{background:transparent;color:inherit;border:1px solid var(--osb-line,#555)}.ico{display:inline-block;border:2px solid currentColor;border-radius:4px;padding:0 4px;line-height:1.2}";
 
   class OsbInstall extends HTMLElement {

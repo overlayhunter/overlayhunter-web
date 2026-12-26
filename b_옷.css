@@ -436,6 +436,7 @@ button:not(.ad-slide):active,a.btn:active{translate:0 2px;filter:brightness(.92)
 
 
 @media (max-width:359px){#nav button{min-width:44px;padding-left:0;padding-right:0} body.oq-on #nav{padding-left:48px}}
+@media (max-width:319px){body #nav button,body.op-on #nav button{min-width:0;padding-left:0;padding-right:0;letter-spacing:-.6px}}
 @media (max-width:599px){.mo .mo-g .mo-b{margin-left:0;margin-right:0;box-shadow:inset 0 0 0 1px var(--종이,#FFFFFF)}}
 @media (max-width:420px){a.btn[href^="https://map.kakao.com/link/search/"],a.btn[href^="https://map.naver.com/"]{font-size:14px;padding-left:4px;padding-right:4px;word-break:keep-all;letter-spacing:-.04em;line-height:1.25}}
 @media (max-width:420px){.row:has(>a[href^="https://map.kakao.com/link/search/"]){flex-wrap:wrap}.row>a[href^="https://map.kakao.com/link/search/"],.row>a[href^="https://map.kakao.com/link/search/"]~a{flex:1 1 100%!important}}

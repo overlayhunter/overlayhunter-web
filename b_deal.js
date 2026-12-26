@@ -48,7 +48,7 @@
 
   function calc(x) {
     const n = x.p.length, st = x.p.map(r => chip(r[1])), pay = Array.from({ length: n }, (_, i) => cash(x.pay[i])), keep = cash(x.keep), who = i => x.p[i][0].trim() || (i + 1) + '번';
-    let i = st.findIndex(Number.isNaN); if (i >= 0) return { err: `${who(i)} 칩을 읽지 못했습니다. 숫자나 125만·850k 처럼 적어 주세요.` };
+    let i = st.findIndex(Number.isNaN); if (i >= 0) return { err: `${who(i)} 칩을 읽지 못했습니다. 1,250,000 이나 850k 처럼 적어 주세요.` };
     i = pay.findIndex(Number.isNaN); if (i >= 0) return { err: `${i + 1}등 상금은 숫자만 적어 주세요.` };
     if (Number.isNaN(keep)) return { err: '1등에게 남겨 둘 돈은 숫자만 적어 주세요.' };
     i = st.indexOf(0); if (i >= 0) return { wait: st.every(s => !s) && pay.every(s => !s) ? '남은 사람의 칩과 남은 상금을 적으면 여기에 바로 나옵니다.' : `${who(i)} 칩을 적어 주세요.` };
@@ -99,7 +99,7 @@
       <div role="status">${note ? `<div class="band soft">${esc(note)}</div>` : ''}</div>
       ${guest ? '<div class="band soft">받은 링크의 숫자입니다. 내가 적어 둔 숫자는 그대로 있습니다.<div class="row" style="margin-top:8px"><button class="sm" data-b="deal.mine">내 숫자로 돌아가기</button><button class="sm" data-b="deal.take">이 숫자를 내 것으로</button></div></div>' : ''}
       <h2 style="margin-top:8px">남은 사람 ${n}명 <span class="sub">이름은 안 적어도 됩니다</span></h2>
-      ${d.p.map((r, i) => `<div class="p"><input data-f="n${i}" maxlength="12" value="${esc(r[0])}" placeholder="${i + 1}번" aria-label="${i + 1}번 이름" autocomplete="off"><input data-f="c${i}" maxlength="20" value="${esc(r[1])}" placeholder="칩 (예: 125만)" aria-label="${i + 1}번 칩" autocomplete="off"><button data-b="deal.del" data-i="${i}" aria-label="${i + 1}번 빼기" ${n <= 2 ? 'disabled' : ''}>✕</button></div>`).join('')}
+      ${d.p.map((r, i) => `<div class="p"><input data-f="n${i}" maxlength="12" value="${esc(r[0])}" placeholder="${i + 1}번" aria-label="${i + 1}번 이름" autocomplete="off"><input data-f="c${i}" maxlength="20" value="${esc(r[1])}" placeholder="칩 (예: 1,250,000)" aria-label="${i + 1}번 칩" autocomplete="off"><button data-b="deal.del" data-i="${i}" aria-label="${i + 1}번 빼기" ${n <= 2 ? 'disabled' : ''}>✕</button></div>`).join('')}
       <div class="row"><button class="sm" data-b="deal.add" ${n >= MAX ? 'disabled' : ''}>＋ 사람 더하기</button><button class="sm" data-b="deal.reset">${ask ? '한 번 더 누르면 비워집니다' : '모두 비우기'}</button></div>
       <h2>남은 상금</h2><div class="w">${d.p.map((_, i) => `<label>${i + 1}등 (${UNIT[d.unit]})${IN('w' + i, d.pay[i] || '', '0', i + 1 + '등 상금')}</label>`).join('')}</div>
       <div class="w" style="margin-top:8px"><label>돈 단위<select data-f="unit">${UNIT.map((u, i) => `<option value="${i}" ${d.unit === i ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
@@ -156,7 +156,7 @@
   OH.reg('deal', { keep: { key: '딜', label: '적어 둔 딜 계산', unit: '개', tab: 'bank', keys: ['딜'], count: () => OH.store.get('딜', null) ? 1 : 0, give: () => OH.store.get('딜', null),
       take(v) { if (!v || typeof v !== 'object' || OH.store.get('딜', null)) return 0; const old = d; d = clean(v); if (OH.store.set('딜', d)) return 1; d = old; return -1; } },
     get tab() { return inBank() ? null : { id: 'deal', label: '딜 계산', solo: true, view }; }, act, input,
-    slots: { bankTop: () => '<div class="row" style="margin-top:10px"><button style="flex:1" data-b="deal.open">마지막 테이블 상금 나누기 계산 (딜 · ICM)</button></div>' },
+    slots: { bankTop: () => '<div class="row" style="margin-top:10px"><button style="flex:1" data-b="deal.open">마지막 테이블 시상 나누기 계산 (딜 · ICM)</button></div>' },
     snap: () => ({ o: open }), restore: v => { open = !!(v && v.o); },
     pipes: { bankView: h => open ? view() : h },
     test: { icm, chop, cut, chip, cash, calc, clean, shareText } });

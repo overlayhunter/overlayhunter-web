@@ -32,7 +32,7 @@
     let x = d.p != null ? fr[+d.p] : null, day = d.d;
     if (!x) {
       const h = (OH.D.대회사일정 || []).find(h => h.이름 === d.h); if (!h) return '';
-      const name = String(h.이름).toUpperCase(), f = fr.find(f => { const b = String(f.이름).toUpperCase(); return (b === name || b.startsWith(name + ' ')) && /총/.test(f.글 || ''); });
+      const name = String(h.이름).toUpperCase(), f = fr.find(f => { const b = String(f.이름).toUpperCase(); return (b === name || b.startsWith(name + ' ') || name === 'APS · CENTER-P' && b.startsWith('CENTER-P ')) && /총/.test(f.글 || ''); });
       x = { 이름: h.이름, 시작: h.기간.시작, 끝: h.기간.끝, 곳: h.장소 || h.장소말, 글: f && f.글 };
     }
     if (!day) day = x.시작 > OH.TODAY ? x.시작 : OH.TODAY;

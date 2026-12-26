@@ -131,15 +131,16 @@
   const AUTO = ['#5C7C2E', '#8D5A2B', '#5F3DC4', '#495057'];
   let SR = null, SRk = null, SRm = null;
   function series() {
-    if (SR && SRk === D.대회사일정 && SRm === H.shopMoney()) return SR;
-    SRk = D.대회사일정; SRm = H.shopMoney();
-    const out = C.큰대회.map(r => ({ ...r, 왜: r.대회사 || /WPL|APL|APS|UPT|CENTER|CPM|에이피에스/i.test(r.이름) ? r.왜 : H.cleanText(r.왜), 날: {} })), put = (s, d, x) => (s.날[d] = s.날[d] || []).push(x), etc = {};
+    const sw = H.shopMoney() + '|' + H.hostMoney();
+    if (SR && SRk === D.대회사일정 && SRm === sw) return SR;
+    SRk = D.대회사일정; SRm = sw;
+    const out = C.큰대회.map(r => { const h = r.대회사 || /WPL|APL|APS|UPT|CENTER|CPM|에이피에스/i.test(r.이름), cut = h ? !H.hostMoney() : !H.shopMoney(); return { ...r, 이름: cut && r.이름_금액뺌 || r.이름, 왜: cut && r.왜_금액뺌 || (h ? H.cleanHost : H.cleanText)(r.왜), 날: {} }; }), put = (s, d, x) => (s.날[d] = s.날[d] || []).push(x), etc = {};
     for (const h of D.대회사일정) {
-      let s = out.find(r => r.대회사 === h.이름 || (h.큰대회 && r.키 === h.큰대회)); if (!s) out.push(s = { 키: 'h' + out.length, 이름: h.이름, 색: AUTO[out.length % 4], 왜: h.왜 ? h.왜 : h.장소 ? h.장소 + '에서 열리는 대회사 일정입니다.' : '날마다 여는 곳이 다릅니다. 가기 전에 대회사에 확인하세요.', 날: {} });
+      let s = out.find(r => r.대회사 === h.이름 || (h.큰대회 && r.키 === h.큰대회)); if (!s) out.push(s = { 키: 'h' + out.length, 이름: h.이름, 색: AUTO[out.length % 4], 왜: h.왜 ? H.cleanHost(h.왜) : h.장소 ? h.장소 + '에서 열리는 대회사 일정입니다.' : '날마다 여는 곳이 다릅니다. 가기 전에 대회사에 확인하세요.', 날: {} });
       if (h.장소) s.곳 = h.장소; h.일정.forEach(r => { if (r && r.날짜 && r.이름) put(s, r.날짜, { 시작: r.시작, 이름: r.이름, 핵심: !s.핵심 || new RegExp(s.핵심, 'i').test(r.이름) && !/satellite/i.test(r.이름), 보장: r.보장 }); });
     }
     for (const t of OH.base.all()) {
-      const p = OH.base.pubById[t.펍], s = out.find(r => r.찾기 && new RegExp(r.찾기, 'i').test(t.이름 || ''));
+      const p = OH.base.pubById[t.펍], s = out.find(r => r.찾기 && new RegExp(r.찾기, 'i').test(H.raw(t).이름 || ''));
       const nm = H.shown(t).이름, r0 = H.raw(t), x = { 시작: t.시작, 이름: nm, 펍: p.이름, 핵심: true, 보장: H.shown(t).보장 };
       if (s) { if (!(s.대회사 && (s.날[t.날짜] || []).some(y => y.시작 === x.시작 && y.이름 === x.이름))) put(s, t.날짜, x); }
       else if (amt(r0.보장) >= 1e7) { const k = r0.이름; if (!etc[k]) out.push(etc[k] = { 키: 'e' + out.length, 이름: nm.length > 24 ? short(nm) : nm, 색: AUTO[out.length % 4], 왜: '', 곳: p.이름, 돈: H.gtdText(t), 날: {} }); put(etc[k], t.날짜, x); }
@@ -309,7 +310,7 @@
 
 
   const man = H.man, bare = (x, l) => l && x.toUpperCase().startsWith(l.이름.toUpperCase() + ' ') ? x.slice(l.이름.length + 1) : l ? x.replace(/^(?:\d+\s*(?:TH|회)\s*)?(?:THE HOLDEM MASTERS|더 홀덤 마스터즈)\s+(?=\S)/i, '') : x;
-  const feeS = t0 => { const t = H.shown(t0); if (H.feeWon(t) != null && !/첫\s*바|리바/.test(t.참가비)) return H.wonText(H.feeWon(t)); if (/^free$/i.test(String(t.참가비 || '').trim())) return '무료'; const x = String(t.참가비 || '').replace(/\(.*?\)/g, '').split(/\s+(?:or|\/)\s+/i)[0].replace(/\b(\d{1,3}),?0000?\b(?!\d)/g, (a, n) => { const v = +a.replace(/,/g, ''); return v >= 1e4 && v % 1e4 === 0 ? v / 1e4 + '만' : a; }).replace(/^매장\s*시설\s*이용료\s*/, '').replace(/\s+/g, ' ').trim(); const y = x.replace(/^(?:매장|야자수)\s*이용권/, '이용권'); return y && y.length <= 9 ? y : ''; };
+  const feeS = t0 => { const t = H.shown(t0); if (/\(베트남 동\)/.test(t.참가비 || '')) return String(t.참가비).replace(/\s*\((?!베트남 동)[^()]*\)/g, ''); if (H.feeWon(t) != null && !/첫\s*바|리바/.test(t.참가비)) return H.wonText(H.feeWon(t)); if (/^free$/i.test(String(t.참가비 || '').trim())) return '무료'; const x = String(t.참가비 || '').replace(/\(.*?\)/g, '').split(/\s+(?:or|\/)\s+/i)[0].replace(/\b(\d{1,3}),?0000?\b(?!\d)/g, (a, n) => { const v = +a.replace(/,/g, ''); return v >= 1e4 && v % 1e4 === 0 ? v / 1e4 + '만' : a; }).replace(/^매장\s*시설\s*이용료\s*/, '').replace(/\s+/g, ' ').trim(); const y = x.replace(/^(?:매장|야자수)\s*이용권/, '이용권'); return y && y.length <= 9 ? y : ''; };
   const gtdFirst = t => { const n = String(t.이름 || '대회'), g0 = String(t.보장 || '').trim(), g = man(g0); if (!g || g.length > 18) return n; const rest = n.replace(g0, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim(); return rest ? g + ' · ' + rest : g; };
   const st2 = t => { return state(t); };
   let dup = {};
@@ -383,7 +384,7 @@
   pop.addEventListener('touchstart', e => { y0 = pop.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
   pop.addEventListener('touchend', e => { if (y0 != null && innerWidth < 600 && pop.classList.contains('pin') && !pop.classList.contains('big') && pop.scrollTop <= 0 && e.changedTouches[0].clientY - y0 > 90) hide(); y0 = null; }, { passive: true });
   const hide = () => { pop.className = ''; document.querySelectorAll('.tt-c.hot').forEach(x => x.classList.remove('hot')); };
-  const hostOf = o => (D.대회사일정 || []).find(h => { const a = String(h.이름).toUpperCase(), b = String(o.이름).toUpperCase(); return b === a || b.startsWith(a + ' '); });
+  const hostOf = o => (D.대회사일정 || []).find(h => { const a = String(h.이름).toUpperCase(), b = String(o.이름).toUpperCase(); return b === a || b.startsWith(a + ' ') || a === 'APS · CENTER-P' && b.startsWith('CENTER-P '); });
   const bundleOf = x => { if (!x.찾기) return null; const re = new RegExp(x.찾기); return H.hostsOn(OH.TODAY).find(({ h, rs }) => re.test(h.이름) || rs.some(r => re.test(r.이름)) || [].concat(C.큰대회 || []).some(k => k.키 === h.큰대회 && k.찾기 === x.찾기)); };
   function front(o) { if (!o) return; hide(); pop.innerHTML = `<button class="x" data-b="month.close" aria-label="닫기">×</button><img data-b="month.big" src="${esc(o.사진)}" alt="${esc(o.이름)} 포스터"><div class="in"><b>${esc(o.이름)}</b><p><strong>${fDays(o.x)}</strong></p><p>${esc(o.x.곳)}</p>${o.x.글 ? `<p>${esc(o.x.글)}</p>` : ''}${(h => h ? `<div class="bt"><button class="main" data-b="month.host" data-h="${esc(h.이름)}" data-d="${o.x.시작 > OH.TODAY ? o.x.시작 : OH.TODAY}">일정 보기</button>${h.좌표 || h.장소_주소 ? H.routeBtns({ 이름: h.장소 || h.이름, 좌표: h.좌표, 주소: h.장소_주소 || h.장소, 해외: h.지역 === '해외' }, true) : ''}</div>` : bundleOf(o.x) && !(o.x.시작 === o.x.끝 && frontT(o.x).filter(t => t.날짜 === o.x.시작).length === 1) ? `<div class="bt"><button class="main" data-b="month.bundle" data-h="${esc(bundleOf(o.x).h.이름)}">오늘 대회 보기</button></div>` : (t => t ? `<div class="bt"><button class="main" data-b="month.show" data-id="${esc(t.id)}">${t.날짜 === OH.TODAY ? '오늘' : fDays({ 시작: t.날짜, 끝: t.날짜 })} 대회 보기</button></div>` : '')(frontT(o.x)[0]))(hostOf(o))}${OH.ON('seo') ? `<div class="bt2"><button type="button" data-b="seo.host" data-p="${(OH.D.앞포스터 || []).indexOf(o.x)}">이 대회 보내기</button></div>` : ''}</div>`; const sb = pop.querySelector('.bt2>button'), bb = pop.querySelector('.bt'); if (sb && bb) { sb.parentNode.remove(); bb.appendChild(sb); }
     pop.className = 'on pin fr'; mid(); }
@@ -467,6 +468,8 @@
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ttp [data-b="help.go"]')) hide(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tt-now') && e.target.dataset.b) { e.preventDefault(); e.target.click(); } });
 
+
+  const hostPage = h => { if (h && OH.ON('ad') && OH.BLOCKS.ad && OH.BLOCKS.ad.hostPage) OH.BLOCKS.ad.hostPage(h); };
   function act(a, d, el) {
     if (a === 'week') { wk = d.w; day = null; jump = true; }
     else if (a === 'day') { const same = day === d.d; if (d.w) wk = d.w; day = same && !d.w ? null : d.d; S.day = d.d; jump = !!d.w; }
@@ -490,8 +493,8 @@
     else if (a === 'newb') { newb = !newb; perk = false; }
     else if (a === 'ics') { const t = OH.base.tourById(d.id); if (t && el) ics(t, el); return false; }
     else if (a === 'bundle') { hide(); listMode = false; perk = newb = false; S.tab = 'today'; S.pub = null; S.openH = d.h; if (!H.hostsOn(OH.TODAY).some(x => x.h.이름 === d.h && x.rs.some(r => H.hostRegOk(x.h, r)))) S.fr = '';
-      setTimeout(() => { const e = [...document.querySelectorAll('#list .hhead')].find(x => x.dataset.horg === d.h); if (e) e.scrollIntoView({ block: 'start' }); }, 80); }
-    else if (a === 'host') { hide(); S.tab = 'cal'; S.pub = null; S.openH = d.h; S.calAt = S.day = d.d; wk = monday(d.d); day = d.d; jump = true; }
+      setTimeout(() => { const e = [...document.querySelectorAll('#list .hhead')].find(x => x.dataset.horg === d.h); if (e) e.scrollIntoView({ block: 'start' }); }, 80); hostPage(d.h); }
+    else if (a === 'host') { hide(); S.tab = 'cal'; S.pub = null; S.openH = d.h; S.calAt = S.day = d.d; wk = monday(d.d); day = d.d; jump = true; hostPage(d.h); }
   }
   function after() {
     if (S.tab !== 'today') hide();

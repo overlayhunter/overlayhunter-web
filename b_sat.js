@@ -75,7 +75,7 @@
     return h && h.sats ? h.sats().map(c => { const hit = SERIES.filter(s => s.re.test(c.대회 + ' ' + c.이름)); return Object.assign({ sid: c.큰대회 || (hit.length === 1 ? hit[0].id : '') }, c); }) : [];
   }
   const chosenHtml = L => L.map(c => `<div class="sat-pub"><div class="row" style="justify-content:space-between"><b>${esc(c.회사)} 새틀 펍</b><span class="tag satn">대회사 지정</span></div>
-      <div class="sub">${day(c.날짜)} ${esc(c.시작 || '시간 미정')} · ${esc(c.이름)}${c.시작함 ? ' (시작함)' : ''}${c.GTD ? ` · GTD ${esc(c.GTD)}` : ''}</div>
+      <div class="sub">${day(c.날짜)} ${esc(c.시작 || '시간 미정')} · ${esc(c.이름)}${c.시작함 ? ' (시작함)' : ''}${c.GTD && OH.h.hostMoney() ? ` · GTD ${esc(c.GTD)}` : ''}</div>
       <div class="row">${c.펍.map(id => OH.ON('pub') ? `<button class="sm" data-b="sat.pub" data-id="${esc(id)}">${OH.h.plg(B.pubById[id])}${esc(B.pubById[id].이름)}</button>` : `<b>${OH.h.plg(B.pubById[id])}${esc(B.pubById[id].이름)}</b>`).join('')}</div></div>`).join('');
 
   const runHtml = x => {

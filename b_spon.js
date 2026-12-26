@@ -21,6 +21,7 @@
   function gtd(r) {
     if (!r.보장) return '';
     if (!r.곳) return H.gtdText(r);
+    if (!H.hostMoney()) return r.보장;
     if (r.해외) { const c = /VND|USD|PHP|JPY|TWD|KRW|원|동/.test(r.보장) ? '' : CUR[r.대회]; return c === undefined ? '' : bare(r.보장) + (c ? ' ' + c : ''); }
     return /KRW/.test(r.보장) ? bare(r.보장) : H.hostGtd(r.보장);
   }
@@ -49,7 +50,7 @@
   const proof = t => t.새틀 !== 'r1' || /러너\s*원|RUNNER\s*ONE|\bR1\b/i.test(JSON.stringify(Object.assign({}, t, { 새틀: 0, 사진: 0, 펍: 0 }))) || !!(satBlock() && satBlock().test.runPubs().some(p => p.id === t.펍));
   function rowsOf(o) {
     const hosts = (OH.D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= OH.TODAY && o.host(h)), sid = hosts.map(h => h.큰대회).filter(Boolean);
-    const mine = hosts.flatMap(h => (h.일정 || []).filter(r => r && r.이름).map(r => ({ 날짜: r.날짜, 시작: r.시작, 이름: r.이름, 보장: r.보장, 본대회: r.본대회, 펍: r.펍, 시차분: h.시차분 || 0, 해외: !!h.시차분 || h.지역 === '해외', 곳: h.이름, 대회: h.큰대회 })));
+    const mine = hosts.flatMap(h => (h.일정 || []).filter(r => r && r.이름).map(r => ({ 날짜: r.날짜, 시작: r.시작, 이름: r.이름, 보장: r.보장, 걸림: !!H.raw(r).보장, 본대회: r.본대회, 펍: r.펍, 시차분: h.시차분 || 0, 해외: !!h.시차분 || h.지역 === '해외', 곳: h.이름, 대회: h.큰대회 })));
     const key = r => [r.날짜, r.시작, r.펍].join(), have = new Set(mine.filter(r => r.펍).map(key));
     const pub = OH.base.all().filter(t => t.날짜 >= OH.TODAY && OH.base.pubById[t.펍] && (o.hit(H.raw(t).이름) || (t.새틀 && (sid.includes(t.새틀) || (s => !!s && o.hit(s.이름))(match(t))))) && !have.has(key(t)));
     const ok = pub.filter(proof), cut = pub.filter(left).length > ok.filter(left).length;
@@ -91,7 +92,7 @@
     return `<section class="sp" id="spon" aria-label="대회사 대회 · 새틀"><div class="sp-top"><h2>대회사 대회 · 새틀</h2>${OH.ON('sat') ? '<button data-b="sat.go">새틀 모두 ›</button>' : ''}</div><div class="sp-run">${last.map(card).join('')}</div></section>`;
   }
 
-  const rank = r => r.본대회 || (MAINW.test(r.이름) && !isSat(r)) ? 0 : r.보장 && !isSat(r) ? 1 : 2;
+  const rank = r => r.본대회 || (MAINW.test(r.이름) && !isSat(r)) ? 0 : (r.걸림 ?? !!H.raw(r).보장) && !isSat(r) ? 1 : 2;
   function over() {
     const seen = new Set(), L = roster().flatMap(o => rowsOf(o).rows.filter(r => r.날짜 === OH.TODAY).map(r => ({ o, r }))).sort((a, b) => rank(a.r) - rank(b.r) || byAt(a.r, b.r)).filter(x => { const k = x.o.who + x.r.시작 + x.r.이름; return seen.has(k) ? false : seen.add(k); });
 

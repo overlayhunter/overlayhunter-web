@@ -97,10 +97,10 @@
     return out;
   }
 
-  const num = x => x >= 10000 ? +(x / 10000).toFixed(1) + '만' : Math.round(x).toLocaleString('ko-KR');
+  const num = x => Math.round(x).toLocaleString('ko-KR');
 
   const nums = p => p.표 ? `<details class="pnum"><summary>숫자 자세히 보기</summary><div class="sub">지금 이길 확률 <b>${Math.round(p.승률 * 100)}%</b> · 선택마다 평균으로 얻는 값(EV)</div>${p.표.map(o => `<div class="pnr${o.나 ? ' mine' : ''}"><span>${G[o.급][0]} ${esc(o.글)}${o.나 ? ' <small>내 선택</small>' : ''}</span><b>${o.EV > .5 ? '+' : ''}${bb(o.EV)}</b></div>`).join('')}</details>` : '';
-  const cost = p => p.손해 > .5 ? `<div class="pcost"><div>이번 한 번에 평균 <b>-${bb(p.손해)}</b></div><details><summary>이런 자리를 거듭 만나면</summary><div class="pn3">${[[1000, '1,000번'], [10000, '1만 번'], [100000, '10만 번']].map(([n, t]) => `<span><small>${t}</small><b>-${num(p.손해 * n / 10)}BB</b></span>`).join('')}</div><div class="pok">'${esc(p.최선)}'로 고치면 그만큼 더 법니다.</div></details></div>` : '';
+  const cost = p => p.손해 > .5 ? `<div class="pcost"><div>이번 한 번에 평균 <b>-${bb(p.손해)}</b></div><details><summary>이런 자리를 거듭 만나면</summary><div class="pn3">${[[1000, '1,000번'], [10000, '10,000번'], [100000, '100,000번']].map(([n, t]) => `<span><small>${t}</small><b>-${num(p.손해 * n / 10)}BB</b></span>`).join('')}</div><div class="pok">'${esc(p.최선)}'로 고치면 그만큼 더 법니다.</div></details></div>` : '';
   function warn() {
     const p = picks[picks.length - 1];
     return `<div class="card big pdt pstop g${Object.keys(G).indexOf(p.등급)}" role="alert"><div class="name">${G[p.등급][0]} 잠깐 — ${p.등급}입니다</div>

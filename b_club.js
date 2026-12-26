@@ -139,7 +139,7 @@
     const stamps = stampList(), src = sources();
     return `<div class="cl"><h1>자랑 · 할 거리</h1>
       <h2>자랑 카드 만들기</h2>
-      <div class="sub">입상·참가권·기록을 그림 한 장으로. 별명만 들어가고 돈 액수는 가려집니다.</div>
+      <div class="sub">입상·참가권·기록을 그림 한 장으로. 별명만 들어가고 시상 숫자는 가려집니다.</div>
       <div class="cl-g">${KINDS.map(([k, t]) => `<button class="main" data-b="club.new" data-id="${k}">${t}</button>`).join('')}</div>
       ${src.length ? `<div class="sub" style="margin-top:10px">내가 적어 둔 것으로 바로 만들기</div>${src.map(x => `<button class="cl-row" data-b="club.pick" data-id="${esc(x.id)}"><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><i>›</i></button>`).join('')}` : ''}
       <h2>오늘 할 거리</h2>
@@ -202,7 +202,7 @@
       ${c.kind === 'seat' ? field('seat', '참가권 이름', 40, '메인 대회 참가권') : ''}
       ${c.kind === 'prize' || c.kind === 'seat' ? field('title', '대회 이름', 40, '안 적어도 됨') + field('place', '매장', 30, '안 적어도 됨') + `<label class="cl-f"><span>날짜</span><input data-f="date" type="date" value="${esc(c.date)}"></label>` : ''}
       ${field('say', '한마디', 30, '안 적어도 됨')}
-      ${c.kind === 'prize' || c.kind === 'month' ? `<button class="cl-row" data-b="club.money" aria-pressed="${c.money}"><span>${c.money ? '✅ 돈 액수 보이는 중' : '🙈 돈 액수 가리는 중'}<small>${c.money ? '다시 누르면 가립니다' : '누르면 상금이 그림에 나옵니다'}</small></span></button>${c.money && c.kind === 'prize' ? field('prize', '상금 (원)', 12, '숫자만', 1) : ''}` : ''}
+      ${c.kind === 'prize' || c.kind === 'month' ? `<button class="cl-row" data-b="club.money" aria-pressed="${c.money}"><span>${c.money ? '✅ 시상 숫자 보이는 중' : '🙈 시상 숫자 가리는 중'}<small>${c.money ? '다시 누르면 가립니다' : '누르면 적은 시상이 그림에 나옵니다'}</small></span></button>${c.money && c.kind === 'prize' ? field('prize', '상금 (원)', 12, '숫자만', 1) : ''}` : ''}
       <div class="sub" style="margin-top:8px">색</div><div class="cl-g cl-t">${THEMES.map((t, i) => `<button data-b="club.theme" data-id="${i}" class="${c.theme === i ? 'on' : ''}" aria-pressed="${c.theme === i}">${t[0]}</button>`).join('')}</div>
       <div class="note">그림에는 주소와 전화번호가 들어가지 않습니다.</div></div>`;
   }

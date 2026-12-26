@@ -94,7 +94,7 @@
       (c >= 1320 && !t.장소미정 && !t.장소 && p && !p.해외 && Array.isArray(p.좌표) && OH.ON('route') ? `<p class="es-homep"><a class="btn es-home" target="_blank" rel="noopener" href="https://map.kakao.com/link/from/${encodeURIComponent(p.이름)},${p.좌표.join(',')}">끝나고 집에 가는 길</a></p>` : '');
   }
   const running = () => B.toursOf(null, OH.TODAY).map(t => ({ t, s: state(t) })).filter(x => x.s)
-    .sort((a, b) => key(a.s) - key(b.s) || byTime(a.t, b.t));
+    .sort((a, b) => (OH.h.boardRank ? OH.h.boardRank(a.t, a.s.toReg != null && a.s.toReg <= 0) - OH.h.boardRank(b.t, b.s.toReg != null && b.s.toReg <= 0) : 0) || key(a.s) - key(b.s) || byTime(a.t, b.t));
   const key = s => s.toReg == null ? 5000 : s.toReg > 0 ? s.toReg : 10000 - s.toReg;
   const card = ({ t, s }) => `<div class="es-card"><div class="es-h"><b>${pubLink(t.펍)}</b><span>${esc(t.시작 || '')} ${esc(t.이름 || '대회')}</span></div>
     <div class="es-m">${span(t, 'lv', s, 'strong')}<span><small>${span(t, 'what', s)}</small> ${span(t, 'left', s, 'b')}</span></div>

@@ -28,7 +28,7 @@
     ['레지(참가 신청) 마감', closeText],
     ['참가비', t => OH.h.feeOf(t)],
     ['첫 바인 값', first, () => '<span class="sub">따로 적힌 값 없음</span>'],
-    [() => OH.h.shopMoney() ? 'GTD' : '걸린 것', t => t.보장 ? OH.h.gtdText(t) : ''],
+    [() => OH.h.anyMoney() ? 'GTD' : '걸린 것', t => t.보장 ? OH.h.gtdText(t) : ''],
     ['시작칩', t => num(c(t).칩)],
     ['시작 BB (1레벨 기준)', t => c(t).bb ? c(t).bb + 'BB' : ''],
     ['리엔트리(다시 참가) 칩', t => [].concat(c(t).재칩 || []).map(num).join(' · ')],

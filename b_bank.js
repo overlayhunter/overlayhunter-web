@@ -15,7 +15,7 @@
     return Math.round(t);
   }
   const NOW = '지금 치는 중인 대회는 보관 파일에 들어가지 않습니다. 끝내고 기록한 뒤 보관해 주세요.';
-  const MONEY = ['바이인', '경비', '상금', '얼리', '티켓값', '리바인값'], MLABEL = { 티켓값: '이용권 산 값', 리바인값: '리바인 값' }, HOWTO = '30000, 30만, 3만5천 처럼 적어 주세요.';
+  const MONEY = ['바이인', '경비', '상금', '얼리', '티켓값', '리바인값'], MLABEL = { 티켓값: '이용권 산 값', 리바인값: '리바인 값' }, HOWTO = '30000 또는 30,000 처럼 적어 주세요.';
   const dec = x => { const n = Number(String(x ?? '').replace(/,/g, '')); return Number.isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; };
   const given = x => x != null && String(x).trim() !== '';
   const isDay = s => /^\d{4}-\d\d-\d\d$/.test(s || '') && !isNaN(dOf(s));
@@ -62,6 +62,7 @@
   function fee(x) {
     const o = { 돈: 0, 이름: '', 장: 0, 먼저: '', 리글: '', 리장: null, 리돈: null };
     const s = String(x || '').replace(/^ENTRY\s*CONDITION\s*:\s*/i, '');
+    if (s.includes('(베트남 동)')) return o;
     if (/^(free|무료)(\s*\(\s*프리롤\s*\))?$/i.test(s.trim())) o.무료 = true;
     const re = (/\(([^()]*리바(?:인|이)[^()]*)\)/.exec(s) || [])[1];
     if (re && !/리바\S*\s*동일/.test(re)) {
@@ -239,7 +240,7 @@
       return `<button data-b="bank.day" data-d="${s}" class="${has ? 'has' : ''}${day === s ? ' on' : ''}" aria-label="${mo}월 ${i + 1}일 ${has ? d[s] == null ? '값 모름' : sg(d[s]) : '기록 없음'}">${i + 1}${has ? `<b>${d[s] == null ? '?' : short(d[s])}</b>` : ''}</button>`;
     }).join('')}</div>`;
   }
-  const BAND = [[5e4, '5만원까지'], [1e5, '5만~10만원'], [3e5, '10만~30만원'], [1e6, '30만~100만원'], [Infinity, '100만원 넘음']];
+  const BAND = [[5e4, '50,000까지'], [1e5, '50,000~100,000'], [3e5, '100,000~300,000'], [1e6, '300,000~1,000,000'], [Infinity, '1,000,000 넘음']];
   const DIM = {
     월: r => [r.날짜.slice(0, 7), mName(r.날짜.slice(0, 7))],
     주: r => { const d = dOf(r.날짜); const m = isoD(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); return [m, md(m) + '부터 한 주']; },
@@ -341,7 +342,7 @@
         ${tk(f) ? `<label>참가권 이름<input data-f="티켓이름" maxlength="40" value="${esc(f.티켓이름 || '')}" placeholder="예: WPL 메인 이벤트 참가권"></label>${N('티켓', '한 번 바인에 몇 장?', '몇 장')}<label class="wide">이용권 한 장 산 값 (${c[1]}) <span class="sub">공짜로 받았으면 0 · 모르면 비움</span><input inputmode="numeric" data-f="티켓값" value="${esc((f.못읽음 || {}).티켓값 ?? f.티켓값 ?? '')}" placeholder="비우면 '값 모름'"></label>` : N('바이인', `바이인 (${c[1]})`, '')}${N('리바인', '리바인 횟수', '0')}
         ${needFee() ? `<div class="band wide" id="bk_nofee" role="alert">${nofee()} <span class="sub">(돈을 안 냈으면 0)</span></div>` : ''}
         ${f.리바인글 ? `<label class="wide">${tk(f) ? '리바인 한 번에 몇 장?' : `리바인 한 번에 낸 돈 (${c[1]})`} <span class="sub">적힌 글: ${esc(f.리바인글)}</span><input inputmode="numeric" data-f="리바인값" value="${esc((f.못읽음 || {}).리바인값 ?? f.리바인값 ?? '')}" placeholder="리바인했으면 적어 주세요"></label>` : ''}
-        ${f.얼리받음 ? tk(f) ? N('얼리장', '얼리로 덜 낸 장수', '0') : N('얼리', `얼리 할인 금액 (${c[1]})`, '예: 1만', `<span class="note" id="bk_over" role="alert"${earlyOver() ? '' : ' hidden'}>얼리 할인이 바이인보다 큽니다</span>`) : ''}
+        ${f.얼리받음 ? tk(f) ? N('얼리장', '얼리로 덜 낸 장수', '0') : N('얼리', `얼리 할인 금액 (${c[1]})`, '예: 10,000', `<span class="note" id="bk_over" role="alert"${earlyOver() ? '' : ' hidden'}>얼리 할인이 바이인보다 큽니다</span>`) : ''}
         ${!tk(f) ? `<div class="note wide" id="bk_lv1"${lv1(f, '바이인 칸을') ? '' : ' hidden'}>${lv1(f, '바이인 칸을')}</div>` : ''}
         <label${f.통화 === 'KRW' ? ' class="wide"' : ''}>${tk(f) ? '상금·경비의 돈 종류' : '돈 종류'}<select data-f="통화">${Object.keys(CUR).map(x => `<option value="${x}"${f.통화 === x ? ' selected' : ''}>${CUR[x][0]}</option>`).join('')}</select></label>
         ${f.통화 !== 'KRW' ? `<label>환율 — ${c[2]}${c[1]}이 몇 원?<input inputmode="decimal" data-f="환율" value="${f.환율 || ''}" placeholder="그날 환율"></label>` : ''}

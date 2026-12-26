@@ -40,7 +40,7 @@
     const chips = 3855000, my = 55000 / (chips + 55000) * 800, ev = Math.round((my / 10 - 1) * 100);
     return `<div class="card ez-a"><b class="ez-t">대회 중에는 사람 수만</b><p>레벨과 남은 시간은 포스터로 계산합니다. ${OH.h.md(DAY)} 22시 30분을 계산하면 10레벨, 19분 38초 남음. 매장 시계와 똑같았습니다.</p>
       <div class="row ez-w">${Object.keys(WAYS).map(k => btn('way', WAYS[k][0], way === k ? 'main' : '', `data-v="${k}"`)).join('')}</div><p>${WAYS[way][1]}</p></div>
-      <div class="ez-2 ez-3"><img src="${P}clock.jpg" alt="평택 HIT 22시 30분 대회 시계"><div class="card ez-a"><b>들어온 숫자</b><div class="ez-k">${[['남은 사람', '29'], ['첫 바인', '36'], ['리엔트리', '25'], ['총 칩', '385.5만']].map(kv).join('')}</div></div></div>
+      <div class="ez-2 ez-3"><img src="${P}clock.jpg" alt="평택 HIT 22시 30분 대회 시계"><div class="card ez-a"><b>들어온 숫자</b><div class="ez-k">${[['남은 사람', '29'], ['첫 바인', '36'], ['리엔트리', '25'], ['총 칩', '3,855,000']].map(kv).join('')}</div></div></div>
       <div class="card ez-a ez-q"><b class="ez-t">손님 화면에 바로 나갑니다</b><p>${W(`GTD 800만 가운데 610만어치만 모였습니다. 10만 내고 지금 앉으면 칩 값이 ${(Math.round(my * 10) / 10)}만, <b>+${ev}%</b>입니다.`, `모인 참가비가 걸린 시상보다 적습니다. 지금 앉으면 칩 값이 참가비보다 <b>${ev}%</b> 큽니다.`)}</p>
       <div class="row">${OH.ON('over') ? '<button class="main" data-tab="over">오버레이 화면 보기</button>' : ''}${btn('go', '처음부터 다시', '', 'data-n="0"')}</div><p>${OH.ON('shop') ? '<button class="main" data-tab="shopin" style="width:100%">우리 매장도 쓰고 싶어요</button>' : '<a class="btn main" href="/ad/" data-old style="width:100%;text-align:center">우리 매장도 쓰고 싶어요</a>'}</p></div>`;
   }

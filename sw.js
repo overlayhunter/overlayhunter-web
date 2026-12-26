@@ -1,7 +1,7 @@
 
 
 
-const VERSION = "1224-dc9cdaed";
+const VERSION = "1226-c9e5c726";
 const PREFIX = "osb-";
 const NAME = k => PREFIX + k + "-" + VERSION;
 const TIMEOUT = 4000;
@@ -227,7 +227,7 @@ function when(ms) {
 async function stalePage(hit, saved, why) {
   const old = !saved || kstDay(saved) !== kstDay(Date.now());
   const reason = why === "slow" ? "인터넷이 느려" : why === "server" ? "홈페이지가 잠깐 답이 없어" : "인터넷이 안 돼";
-  const bar = `<div id="osb-stale" role="status" data-saved="${saved}" style="all:initial;display:block;position:fixed;left:0;right:0;bottom:0;z-index:2147483647;box-sizing:border-box;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font:700 14px/1.45 system-ui,sans-serif;text-align:center;word-break:keep-all;background:${old ? "#b3261e" : "#F0A53A"};color:${old ? "#fff" : "#141414"}">` +
+  const bar = `<div id="osb-stale" role="status" data-saved="${saved}" style="all:initial;display:block;position:fixed;left:0;right:0;bottom:0;z-index:2147483647;box-sizing:border-box;padding:10px 14px calc(10px + env(safe-area-inset-bottom));font:700 14px/1.45 system-ui,sans-serif;text-align:center;word-break:keep-all;background:${old ? "#b3261e" : "#1E88E5"};color:#fff">` +
     `<span data-osb="head">${old ? "오늘 일정이 아닐 수 있습니다. " : ""}</span>${saved ? when(saved) : "시각을 알 수 없는 때"}에 저장한 화면입니다. ${reason} 새 일정을 못 받았습니다. ` +
     `<a href="" style="color:inherit;text-decoration:underline;cursor:pointer">다시 받기</a></div>`;
   let html = await hit.text();

@@ -93,10 +93,10 @@ with sync_playwright() as p:
                 if o: over.append(tag + ':' + ','.join(o))
                 pg.screenshot(path=str(out / f'{name}_{tag}.png'))
             pg.click('[data-tab=pubs]'); shot('1_펍목록')
-            t = pg.evaluate('''()=>{const b=document.getElementById('ad_top'),s=b.querySelector('.ad-slide'),px=q=>parseFloat(getComputedStyle(s.querySelector(q)).fontSize),bx=s.getBoundingClientRect();
-              return {h:b.offsetHeight, who:Math.max(px('.ad-who b'),...[...b.querySelectorAll('.ad-who b')].map(e=>parseFloat(getComputedStyle(e).fontSize))), gtd:px('.ad-gtd'), line:px('.ad-line'),
+            t = pg.evaluate('''()=>{const b=document.getElementById('ad_top'),s=b.querySelector('.ad-slide'),px=q=>{const e=s.querySelector(q);return e?parseFloat(getComputedStyle(e).fontSize):0},bx=s.getBoundingClientRect();
+              return {h:b.offsetHeight, who:Math.max(px('.ad-who b'),...[...b.querySelectorAll('.ad-who b')].map(e=>parseFloat(getComputedStyle(e).fontSize))), gtd:px('.ad-gtd'), line:px('.ad-line'), ban:!!s.querySelector('img[src^="front/ad/ban_"]'),
                 cut:[...b.querySelectorAll('.ad-who')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).length, inside:[...s.children].every(e=>{const r=e.getBoundingClientRect();return r.top>=bx.top-1&&r.bottom<=bx.bottom+1&&r.right<=bx.right+1})}}''')
-            ok(t['gtd'] > t['who'] > t['line'] and t['h'] <= h / 5 and not t['cut'] and t['inside'], f"{name} 가로 배너: 높이 {t['h']}(화면의 1/5 = {h // 5} 안) · 글자 크기 보장 금액 {t['gtd']:.0f} > 이름 {t['who']:.0f} > 날짜·장소 {t['line']:.0f} · 이름 잘림 {t['cut']}곳")
+            ok((not t['gtd'] or t['gtd'] > t['who']) and (t['who'] > t['line'] if t['who'] else t['ban']) and t['h'] <= h / 5 and not t['cut'] and t['inside'], f"{name} 가로 배너: 높이 {t['h']}(화면의 1/5 = {h // 5} 안) · 글자 크기 보장 금액 {t['gtd']:.0f} > 이름 {t['who']:.0f} > 날짜·장소 {t['line']:.0f} · 이름 잘림 {t['cut']}곳")
             pg.click(B('boost.rule')); shot('1_펍목록_규칙'); pg.click(B('boost.rule'))
             pg.click('button[data-pub=x12]'); shot('2_펍한장')
             pg.click('[data-tab=cal]'); shot('3_달력'); pg.click('.mo-d.now'); shot('3_달력_날펼침')
@@ -123,22 +123,22 @@ with sync_playwright() as p:
         r = pg.evaluate("""()=>{const b=OH.BLOCKS.board.test,q=OH.BLOCKS.quick.test,a=OH.BLOCKS.ad.test,m=b.mine();
           return {mine:m.length, hand:m[0]&&m[0].b, ban:[b.banned('텔레 아이디 주세요 충전'),b.banned('버블에서 폴드')].map(x=>!!x), boards:b.BOARDS.filter(x=>!x.hidden).length,
             stack:q.stack.length, rooms:q.ROOMS.length, ads:a.ADS.length, pubs:document.querySelectorAll('#ad_top .ad-pub').length+a.ADS.filter(x=>x.pub).length, seen:Object.values(a.cnt()).reduce((s,x)=>s+x.보임,0),
-            flow:[...document.querySelectorAll('#adslot #ad_top .ad-run>.ad-slide')].filter(e=>e.querySelector('.ad-who b')&&e.querySelector('.ad-gtd')&&e.querySelector('.ad-line')).length, img:document.querySelectorAll('#ad_top img:not([src^="광고안내/로고/"]):not([src^="펍로고/"]),#ad_top canvas,#ad_top video').length, sec:a.SLIDE_SEC,
+            flow:[...document.querySelectorAll('#adslot #ad_top .ad-run>.ad-slide')].filter(e=>e.classList.contains('ban')?e.querySelector('img[src^="front/ad/ban_"]')&&/^광고 · .+ · .+/.test(e.getAttribute('aria-label')):e.querySelector('.ad-who b')&&(e.querySelector('.ad-gtd')||!OH.h.hostMoney())&&e.querySelector('.ad-line')).length, bans:document.querySelectorAll('#ad_top .ad-slide.ban').length, img:document.querySelectorAll('#ad_top img:not([src^="광고안내/로고/"]):not([src^="펍로고/"]):not([src^="front/ad/art_"]):not([src^="front/ad/ban_"]),#ad_top canvas,#ad_top video').length, sec:a.SLIDE_SEC,
             made:a.ADS.filter(x=>x.gtd||x.day||x.place).length, emp:document.querySelectorAll('#ad_top .ad-fact .emp').length, names:a.ADS.filter(x=>!x.pub).map(x=>x.who), roomUrl:q.ROOMS.filter(x=>/^https:\/\/open\.kakao\.com\/o\//.test(x.url)).length, room0:q.ROOMS[0].name,
             app:[b.banned('온라인 포커 앱 새틀라이트로 참가권 땄어요'),b.banned('총판 구합니다')].map(x=>!!x)}}""")
         ok(r['mine'] == 1 and r['hand'] == 'hand', f"쓴 글이 내 글에 남음({r['mine']}개, 핸드 질문)"); ok(r['ban'] == [True, False], '홍보·머니 거래 말은 막고 보통 글은 통과')
         lk = pg.evaluate("()=>{const b=OH.BLOCKS.board.test; return [b.banned('영상 보세요 https://youtu.be/abc123'), b.banned('일정은 overlayhunter.kr/schedule/2026-12-23/ 참고'), b.banned('여기 가입 https://example-site.com/join')].map(x=>!!x)}")
         ok(lk == [False, False, True], f'글 속 주소 = 유튜브·우리 주소만 통과, 다른 주소는 막힘(설계 18장): {lk}')
         ok(r['boards'] == 6, f"게시판 {r['boards']}개(+공지 고정)"); ok(r['stack'] > 3 and r['rooms'] == 2, f"이동 바가 지나온 자리 {r['stack']}곳 기억 · 카톡방 자리 {r['rooms']}개")
-        ok(r['ads'] == 7 and r['pubs'] == 0 and r['seen'] > 0 and r['flow'] == 7, f"맨 위 띠 = 메인 1 + 대회사 6 = {r['ads']}칸, 제휴 펍 칸 {r['pubs']}개, 대회사 가로 배너 {r['flow']}칸 모두 이름 + 보장 금액 + 날짜·장소 줄(띠가 보인 화면 {r['seen']} 기록)")
+        ok(r['ads'] == 6 and r['pubs'] == 0 and r['seen'] > 0 and r['flow'] == 6, f"맨 위 띠 = 메인 1 + 대회사 5 = {r['ads']}칸, 제휴 펍 칸 {r['pubs']}개, 대회사 가로 배너 {r['flow']}칸 모두 현수막 그림 + 읽어 주는 글(현수막 {r['bans']}칸) 또는 이름 + 날짜·장소 줄(띠가 보인 화면 {r['seen']} 기록)")
         앞 = [w for w, s, e in [('APL', '2026-12-23', '2026-12-27'), ('WPL', '2026-12-20', '2027-01-03'), ('적토마의 K스타오디션', '2026-12-30', '2027-01-03')] if s <= D0 <= e]
-        ok(r['names'] == 앞 + [w for w in ['적토마의 K스타오디션', 'WPL', 'APS', 'AWS', '러너1', 'APL', 'CENTER-P'] if w not in 앞], f"띠 순서 = 대회 기간인 대회사(APL → WPL → 적토마) 먼저 → 메인 → 나머지: {r['names']}")
-        ok(r['img'] == 0 and 5 <= r['sec'] <= 7, f"띠에 그림 파일 없음(받은 로고만 · 포스터 ❌) · 한 칸 {r['sec']}초")
-        ok(r['made'] == 3 and r['emp'] == 11, f"받은 금액·날짜가 없는 칸은 지어내지 않고 '자리'로 보임({r['emp']}줄) · 날짜·장소가 채워진 곳 {r['made']}곳")
+        ok(r['names'] == 앞 + [w for w in ['적토마의 K스타오디션', 'WPL', 'APS', 'AWS', '러너1', 'APL'] if w not in 앞], f"띠 순서 = 대회 기간인 대회사(APL → WPL → 적토마) 먼저 → 메인 → 나머지: {r['names']}")
+        ok(r['img'] == 0 and 5 <= r['sec'] <= 7, f"띠에 그림은 받은 로고와 가로 배너 그림만(세로 포스터 통째 ❌) · 한 칸 {r['sec']}초")
+        ok(r['made'] == 2 and (r['emp'] == 0 if r['bans'] == 6 else r['emp'] <= 10), f"받은 금액·날짜가 없는 칸은 지어내지 않고 '자리'로 보임({r['emp']}줄) · 날짜·장소가 채워진 곳 {r['made']}곳")
         nx = pg.evaluate("()=>{const g=w=>OH.BLOCKS.ad.test.ADS.find(x=>x.who===w),n=w=>(x=>x?x.day+' '+x.time:'')(g(w).next);return {aps:n('APS'),r1:n('러너1'),apl:g('APL').lead}}")
         if D0 == '2026-12-24': ok(nx['aps'] == '2026-12-26 13:00' and nx['r1'].endswith('14:00') and nx['apl'].startswith('총 19억 GTD · 12/23~27'), f'띠의 다음 대회 = 별명까지 찾음(APS·러너1), 앞포스터 기간이면 기간·금액 먼저: {nx}')
         fx = pg.evaluate("()=>OH.BLOCKS.ad.test.ADS.filter(x=>x.day||x.place||x.gtd).map(x=>[x.who,x.day,x.place,x.gtd||''])")
-        ok(sorted(fx) == [['APL', '12/23~27', '세종대학교 광개토관', ''], ['CENTER-P', '1/3~14', '하노이 (베트남)', ''], ['적토마의 K스타오디션', '12/30~1/3', '', '']], f"띠의 날짜·장소 = 대회사일정 자료 그대로(금액 없음): {fx}")
+        ok(sorted(fx) == [['APL', '12/23~27', '세종대학교 광개토관', ''], ['적토마의 K스타오디션', '12/30~1/3', '', '']], f"띠의 날짜·장소 = 대회사일정 자료 그대로(금액 없음): {fx}")
         c3 = b.new_context(viewport={'width': 390, 'height': 780}); p3 = c3.new_page(); watch(p3); p3.goto(url); p3.wait_for_timeout(500)
         sp = p3.evaluate('''()=>{const e=document.getElementById('spon'),t=document.querySelector('#list .tt-c'),a=document.getElementById('ad_top'),n=document.getElementById('nav');if(!e||!t)return null;const R=x=>x.getBoundingClientRect();
           return {h:Math.round(R(e).height),order:R(a).bottom<=R(e).top&&R(e).bottom<=R(t).top,row:R(t).bottom<=Math.min(innerHeight,n.offsetParent||getComputedStyle(n).position==='fixed'?R(n).top:innerHeight),fold:(g=>!g||R(t).bottom<=R(g).top)(document.querySelector('#list .hgrp')),who:[...e.querySelectorAll('.sp-c')].map(x=>x.dataset.who),empty:[...e.querySelectorAll('.sp-b')].filter(x=>!x.textContent.trim()).length,over:[...document.querySelectorAll('.rc-s button')].length}}''')
@@ -152,14 +152,14 @@ with sync_playwright() as p:
           for(let i=0,n=0;i<60&&n<4;i++){if(a.cur()===0&&run.scrollLeft===0)n++;else{n=0;run.scrollTo({left:0,behavior:'instant'})}await wait(60)} a.tick(); await wait(700); o.auto=[a.cur(),at(),no()];
           a.hold(true); a.tick(); await wait(300); o.held=a.cur(); a.hold(false);
           run.scrollTo({left:4*w,behavior:'instant'}); await wait(150); o.swipe=[a.cur(),no()];
-          for(let i=0;i<3;i++)a.step(); await wait(150); o.wrap=[a.cur(),at()];
+          for(let i=0;i<2;i++)a.step(); await wait(150); o.wrap=[a.cur(),at()];
           a.step(); a.step(); document.querySelector('[data-tab=cal]').click(); await wait(80); document.querySelector('[data-tab=pubs]').click(); await wait(80);
           const r2=document.querySelector('#ad_top .ad-run'); o.keep=[a.cur(),Math.round(r2.scrollLeft/r2.clientWidth)]; return o}''')
-        ok(s['auto'] == [1, 1, '⏸ 2/7'], f"때가 되면 다음 칸으로 한 칸 넘어감({s['auto']})"); ok(s['held'] == 1, '손·마우스를 대고 있으면 안 넘어감')
-        ok(s['swipe'] == [4, '⏸ 5/7'], f"손으로 밀어 넘기면 몇 번째인지 따라감({s['swipe']})"); ok(s['wrap'] == [0, 0], f"마지막 칸 다음 = 첫 칸({s['wrap']})")
+        ok(s['auto'] == [1, 1, '⏸ 2/6'], f"때가 되면 다음 칸으로 한 칸 넘어감({s['auto']})"); ok(s['held'] == 1, '손·마우스를 대고 있으면 안 넘어감')
+        ok(s['swipe'] == [4, '⏸ 5/6'], f"손으로 밀어 넘기면 몇 번째인지 따라감({s['swipe']})"); ok(s['wrap'] == [0, 0], f"마지막 칸 다음 = 첫 칸({s['wrap']})")
         ok(s['keep'] == [2, 2], f"다른 메뉴에 다녀와도 보던 칸 그대로({s['keep']})")
         c2 = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); p2 = c2.new_page(); watch(p2); p2.goto(url)
-        s = p2.evaluate('''async()=>{const a=OH.BLOCKS.ad.test;a.tick();await new Promise(r=>setTimeout(r,300));const run=document.querySelector('#ad_top .ad-run');return [a.cur(),run.scrollWidth>run.clientWidth*6]}''')
+        s = p2.evaluate('''async()=>{const a=OH.BLOCKS.ad.test;a.tick();await new Promise(r=>setTimeout(r,300));const run=document.querySelector('#ad_top .ad-run');return [a.cur(),run.scrollWidth>run.clientWidth*5]}''')
         ok(s == [0, True], "'움직임 줄이기' 켠 기기 = 저절로 안 넘어감 · 손으로 밀어 볼 수는 있음"); c2.close()
         c2 = b.new_context(viewport={'width': 1100, 'height': 800}); p2 = c2.new_page(); watch(p2); p2.goto(url); p2.click('[data-tab=pubs]')
         A = 'OH.BLOCKS.ad.test'; cur = lambda: p2.evaluate(f"()=>{A}.cur()"); tick = lambda: (p2.evaluate(f"()=>{A}.tick()"), p2.wait_for_timeout(900))
@@ -180,8 +180,9 @@ with sync_playwright() as p:
             c2 = b.new_context(viewport={'width': w, 'height': h}); p2 = c2.new_page(); watch(p2); p2.goto(url)
             v = p2.evaluate('''(txt)=>{document.querySelectorAll('#ad_top .ad-gtd').forEach(e=>{e.textContent=txt});OH.BLOCKS.ad.test.fit();const b=document.getElementById('ad_top');
               return {h:b.offsetHeight, cut:[...b.querySelectorAll('.ad-gtd,.ad-who')].filter(e=>e.scrollWidth>e.clientWidth+1).length, over:document.documentElement.scrollWidth>innerWidth,
-                small:[...b.querySelectorAll('.ad-slide:not(.ad-pub)')].filter(s=>parseFloat(getComputedStyle(s.querySelector('.ad-gtd')).fontSize)<=parseFloat(getComputedStyle(s.querySelector('.ad-who b')).fontSize)).length}}''', txt)
-            ok(v['h'] <= h / 5 and not v['cut'] and not v['over'] and not v['small'], f"{w}x{h} 시험글 금액 '{txt}'({len(txt)}자): 모든 칸 안 잘림(잘림 {v['cut']}) · 금액이 이름보다 큼(어김 {v['small']}) · 띠 높이 {v['h']} ≤ {h // 5}"); c2.close()
+                small:[...b.querySelectorAll('.ad-slide:not(.ad-pub):not(.ban)')].filter(s=>parseFloat(getComputedStyle(s.querySelector('.ad-gtd')).fontSize)<=parseFloat(getComputedStyle(s.querySelector('.ad-who b')).fontSize)).length}}''', txt)
+            top = max(h / 5, min(w / 7.8, 160) + 2) if w >= 600 else h / 5
+            ok(v['h'] <= top and not v['cut'] and not v['over'] and not v['small'], f"{w}x{h} 시험글 금액 '{txt}'({len(txt)}자): 모든 칸 안 잘림(잘림 {v['cut']}) · 금액이 이름보다 큼(어김 {v['small']}) · 띠 높이 {v['h']} ≤ {int(top)}"); c2.close()
         ok(r['roomUrl'] == 2 and r['room0'] == '오사방 2번 방', f"오사방 방 단추 3개 모두 주소 있음 · 맨 앞 = {r['room0']}")
         ok(r['app'] == [False, True], '포커 앱 얘기는 통과, 총판 글은 막음')
         go_tab(pg, 'board'); ok(pg.evaluate("()=>!!document.getElementById('ad_top')"), '게시판 맨 위에 광고 띠'); pg.click(B('board.write'))

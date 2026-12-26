@@ -194,6 +194,24 @@ canvas.pv{display:block;width:100%;max-width:340px;height:auto;border-radius:12p
 @media (min-width:840px) and (min-height:480px){#app:has(#boot) #adslot{min-height:84px}}
 </style>
 <link rel="stylesheet" href="b_옷.css" data-first>
+<link rel="stylesheet" href="옷_조각/셋째판.css" data-skin3>
+<script>
+
+(function (w, d) {
+  var K = 'oh_skin3', m = d.querySelector('meta[name="theme-color"]'), 옛띠 = m && m.content, on = true;
+  try { on = localStorage.getItem(K) !== '0'; } catch (e) {}
+  function go() {
+    [].forEach.call(d.querySelectorAll('link[data-skin3]'), function (l) { if ((l.media === 'not all') === on) l.media = on ? 'all' : 'not all'; });
+    if (m) { var c = on && !d.documentElement.classList.contains('hp-on') ? '#FFFFFF' : 옛띠; if (m.content !== c) m.content = c; }
+  }
+  w.OHskin3 = go; go();
+  w.addEventListener('ohsw', function () {
+    var s = (w.OHSW || {}).skin3; if (typeof s !== 'boolean' || s === on) return;
+    on = s; try { if (on) localStorage.removeItem(K); else localStorage.setItem(K, '0'); } catch (e) {} go();
+  });
+  if (w.MutationObserver) new MutationObserver(go).observe(d.documentElement, { attributes: true, attributeFilter: ['class'] });
+})(window, document);
+</script>
 </head>
 <body class="boot">
 <div id="app" class="solo">
@@ -236,6 +254,8 @@ if (!D || !Array.isArray(D.펍) || !D.펍.length || !Array.isArray(D.대회)) {
   D.대회 = D.대회.filter(t => t && ids.has(t.펍) && /^\d{4}-\d\d-\d\d$/.test(t.날짜 || ''));
   D.휴무 = Array.isArray(D.휴무) ? D.휴무 : [];
   D.대회사일정 = (Array.isArray(D.대회사일정) ? D.대회사일정 : []).filter(h => h && h.기간 && Array.isArray(h.일정));
+  D.대회사일정.forEach(h => { if (h.이름 === 'CENTER-P') h.이름 = 'APS · CENTER-P'; });
+  D.대회사일정.forEach(h => { if (h.시차분 && /베트남|하노이/.test(h.장소 || '')) h.일정.forEach(r => r && ['참가비', '보장'].forEach(k => { if (/\d/.test(r[k] || '') && !/VND|KRW|USD|\$|TICKET|베트남 동/i.test(r[k])) r[k] += ' (베트남 동)'; })); });
   D.기준 = D.기준 || '';
 }
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -561,10 +581,11 @@ const regOk = (t, r) => !r || (r === '서울' ? SEOUL.includes(pubById[t.펍].�
 const WON = /(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?\s*만)(?![\d,])(?:\s*원)?(?:\s*바인)?(?!(?:\s*\/\s*\d{1,3}(?:,\d{3})+)*\s*(?:(?!또는|or\b|VAT\b)(?:[A-Za-z]|[가-힣]*\s*(?:이용권|칩|포인트))))/;
 const wonOf = x => { const s = x.replace(/[,\s]/g, ''); return /만$/.test(s) ? Math.round(parseFloat(s) * 1e4) : +s; };
 const wonText = n => n >= 1e4 && n % 1e4 === 0 ? eokMan(n) + ' 원' : n.toLocaleString('ko-KR') + '원';
-const feeWon = t => { const m = WON.exec(String(MONEY.shown(t).참가비 || '')); return m ? wonOf(m[1]) : null; };
+const feeWon = t => { const f = String(MONEY.shown(t).참가비 || ''), m = !f.includes('(베트남 동)') && WON.exec(f); return m ? wonOf(m[1]) : null; };
 
 const feeText = x => {
   let s = lvWord(String(x || '').replace(/\s+/g, ' ').trim()); if (!s) return '';
+  if (s.includes('(베트남 동)')) return s;
   if (/^free$/i.test(s)) return '무료';
   s = s.replace(/^ENTRY\s*CONDITION\s*:\s*/i, '').replace(/^바인\s*\(([^()]+)\)$/, '$1').replace(/\s+or\s+/gi, ' 또는 ');
   s = s.replace(new RegExp(WON.source, 'g'), (_, n) => wonText(wonOf(n)));
@@ -600,22 +621,22 @@ D.대회.forEach(t => { if (typeof t.참가비 === 'string') t.참가비 = feeFi
 
 
 const MONEY = (() => {
-  const RAW = new WeakMap(), COL = ['이름', '보장', '참가비', '조건', '자격'];
-  const show = () => (window.OHSW || {}).storeMoney === true;
+  const RAW = new WeakMap(), COL = ['이름', '보장', '참가비', '조건', '자격', '글'];
+  const show = () => (window.OHSW || {}).storeMoney === true, showH = () => (window.OHSW || {}).hostMoney === true, any = () => show() || showH();
 
   const ORG = /에이피에스|(?:^|[^A-Za-z])APS(?![A-Za-z])|(?:^|[^A-Za-z])APL(?![A-Za-z])|ACE\s*POKER|WPL|HOLDEM\s*MASTERS|홀덤\s*마스터즈|(?:^|[^A-Za-z])UPT(?![A-Za-z])|CENTER[\s-]*P(?![A-Za-z])|센터\s*P(?![A-Za-z])|(?:^|[^A-Za-z])CPM(?![A-Za-z])|K\s*스타|KSTAR|RUNNER\s*ONE|러너\s*원|포커\s*룰루|POKER\s*LULU|(?:^|[^A-Za-z])AWS(?![A-Za-z])|AWESOME\s*SPORTS|GODS\s*AT\s*WAR|WINTER\s*GAMES/i;
   const MAINW = /CHAMPIONSHIP|챔피언십|챔피언쉽|MAIN\s*EVENT|메인\s*이벤트/i, SATW = /새틀|SATELLI|티켓|TICKET|초대권|SEAT|참가권|시드/i;
   const hostName = n => { n = String(n || ''); return /풀팟(?:홀덤)?\s*[X×]\s*(?:에이피에스|APS)\s+(?:CHAMPIONSHIP|챔피언[십쉽])/i.test(n) || ORG.test(n) && !SATW.test(n) && (MAINW.test(n) || /^\s*UPT(?![A-Za-z])|(?:^|[^A-Za-z])AWS\s*SERIES/i.test(n)); };
   const raw = t => t && RAW.has(t) ? Object.assign({}, t, RAW.get(t)) : t;
   const host = t => !!(t.대회사 || t.곳 || (pubById[t.펍] || {}).행사장) || hostName((RAW.get(t) || t).이름);
-  const noMoney = t => !show() && !host(t);
+  const noMoney = t => host(t) ? !showH() : !show();
 
 
   const NOT = '(?!\\s*(?:칩|CHIPS?(?![A-Za-z])|스택|STACK|명|BB|장(?!소)|매(?!장)))', N = '\\d[\\d,.]*', UK = '억(?:\\s*' + N + '\\s*[천백]?\\s*만)?';
-  const WON = '(?:₩\\s*|KRW\\s*)?' + N + '\\s*(?:(?:' + UK + '|[천백]?\\s*만)(?:\\s*(?:원|KRW))?|[천백]?\\s*원|[KMB]?\\s*KRW)' + NOT + '권?|₩\\s*' + N;
+  const WON = '(?:₩\\s*|KRW\\s*)?' + N + '\\s*(?:(?:' + UK + '|[천백]?\\s*만)(?:\\s*(?:원|KRW))?|[천백]?\\s*원|[KMB]?\\s*(?:KRW|VND|USD|PHP|JPY|TWD)(?![A-Za-z])|(?:BILLION|MILLION)(?![A-Za-z])(?:\\s*(?:KRW|WON|VND)(?![A-Za-z]))?)' + NOT + '권?|[₩$€₫¥]\\s*' + N + '(?:\\s*[KMB](?![A-Za-z]))?';
   const COMMA = '\\d{1,3}(?:,\\d{3})+(?!\\d|[,.]\\d)' + NOT, UNIT = '(?:\\s*(?:원|포인트|POINTS?|[A-Z]{0,2}P)(?![A-Za-z]))?(?:\\s*(?:상당|규모)의?)?';
   const re = (s, g) => new RegExp(s, g || 'gi');
-  const TKT = '\\d+\\s*(?:장|매|석|TICKETS?|SEATS?|캐럿|래빗|CARATS?|CARROTS?|RABBITS?)';
+  const TKT = '\\d+[\\s-]*(?:장|매|석|TICKETS?|SEATS?|캐럿|래빗|CARATS?|CARROTS?|RABBITS?)';
   const TOT = '(?:(?:총\\s*)?(?:상금|시상금?|프라이즈|PRIZE(?:\\s*POOL)?)\\s*[:：]?\\s*(?:한화\\s*)?)?';
   const G = '(?:GTD|GTV|GUARANTEED)(?![A-Za-z])';
 
@@ -623,8 +644,13 @@ const MONEY = (() => {
     for (let i = 0; i < 3; i++) s = s.replace(/([([])(?:[\s+·,\/&|:-]|~(?=[\s)\]]))+/g, '$1').replace(/(?:[\s+·,\/&|:-]|\s~)+([)\]])/g, '$1').replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/([·|\/+,])(?:\s*[·|\/+,])+/g, '$1');
     return s.replace(/\s+/g, ' ').replace(/^(?:[\s·|\/,+:&-]|~(?=\s|$))+|(?:[\s·|\/,+:&-]|\s~)+$/g, '').replace(/\s+([,)\]])/g, '$1');
   };
-  const name = (n0, g0) => {
-    const n = String(n0 || ''), g = re(G).test(n);
+
+  const CNT = (a, b) => Math.round(parseFloat(String(a).replace(/,/g, '')) * 1e4 + (b ? +b * 1e3 : 0)).toLocaleString('en-US');
+  const chips = s => String(s || '').replace(/(?:(\d[\d,.]*)(\s*만)?(\s*[~-]\s*))?(\d[\d,.]*)\s*만(?:\s*(\d)\s*천)?(?=\s*(?:칩|CHIP|스택|STACK))/gi, (_, a, _m, sep, b, c) => (a ? CNT(a) + '칩' + sep : '') + CNT(b, c));
+
+  const KIND = /^(?:메인|새틀|사이드|파이널|본선|예선|토너먼트|MAIN|SIDE|FINAL|SATELLITE|EVENT|TOURNAMENT|이벤트|DAY\s*\d*[A-Z]?|[#\d\s·()-])+$/i;
+  const name = (n0, g0, who) => {
+    const n = chips(n0), g = re(G).test(n);
     let s = n.replace(re('ROAD\\s*TO\\s*' + N + '\\s*억(?:\\s*원)?\\s*[:·-]?\\s*'), ' ')
       .replace(/\s*\+?\s*바운티\s*@(?=\s*(?:\)|$))/g, '')
       .replace(re('(' + TKT + ')\\s*(?:GTD|GTV|GUARANTEED|보장)(?![A-Za-z])'), '$1')
@@ -642,7 +668,8 @@ const MONEY = (() => {
     s = s.replace(re(G), ' ');
     if (s === n) return n;
     s = tidy(s);
-    return /[A-Za-z가-힣\d]/.test(s.replace(/\([^()]*\)/g, '')) ? s : ('토너먼트 ' + s).trim();
+    who = String(who || '').split(' · ').pop();
+    return /[A-Za-z가-힣\d]/.test(s.replace(/\([^()]*\)/g, '')) ? (who && KIND.test(s) ? who + ' ' + s : s) : ((who ? who + ' ' : '') + '토너먼트 ' + s).trim();
   };
 
   const prize = (g0, unit) => {
@@ -677,33 +704,42 @@ const MONEY = (() => {
       .replace(/\d+\s*(?:등|위)\s*…\s*\d+\s*(?:등|위)\s*(?=\()/g, ''));
     return badPerk(y) || !has(y) || /(?:^|[^A-Za-z])to(?![A-Za-z])/i.test(y) ? '' : y;
   };
-  const perk = p0 => {
-    const p = String(p0 || '');
+  const perk = p0 => chips(perk0(p0)), perk0 = p0 => {
+    const p = chips(p0);
     const s = p.replace(re('(?:' + WON + '|' + COMMA + '\\s*원?)\\s*(?:씩\\s*)?할인'), '할인').replace(re('할인\\s*(?:' + WON + ')'), '할인')
-      .replace(/(얼리(?:칩)?\s*\+?\s*\d[\d.]*\s*만)(?!\s*(?:원|칩|CHIP|할인|스택))/gi, '$1칩')
+      .replace(/(얼리(?:칩)?\s*\+?\s*\d[\d.]*\s*만)(?!\s*(?:원|칩|CHIP|할인|스택|\d\s*천))/gi, '$1칩')
       .replace(/\s*\(([^()]*)\)/g, (a, i) => badPerk(i) ? '' : a);
     if (!badPerk(s) && !re(COMMA, 'i').test(s)) return s;
     const pts = re(PT, 'i').test(p), r = each(s, /(\s+[·|\/]\s+|,\s+|\s*\n\s*)/, x => badPerk(x) ? cut(x) : pts && re(RANK, 'i').test(x.trim()) ? '' : x.trim());
     return r === s.trim() ? s : tidy(r);
   };
-  const wash = t => {
-    const o = { 이름: name(t.이름, t.보장), 보장: t.보장 && prize(t.보장, t.GTD단위), 참가비: t.참가비 && fee(t.참가비) }, c = t.조건;
+  const wash = (t, who) => {
+    const nv = v => typeof v === 'string' ? v.replace(/\s*\(베트남 동\)/g, '') : v;
+    const o = { 이름: name(t.이름, nv(t.보장), typeof who === 'string' ? who : t.대회사), 보장: t.보장 && prize(nv(t.보장), t.GTD단위), 참가비: t.참가비 && fee(nv(t.참가비)) }, c = t.조건;
     if (t.자격) o.자격 = perk(t.자격);
     if (c) { o.조건 = Object.assign({}, c); delete o.조건.첫값; delete o.조건.첫값1; if (c.혜택) o.조건.혜택 = [].concat(c.혜택).map(perk).filter(Boolean); }
     return o;
   };
 
-  const shown = t => !t || show() || RAW.has(t) || host(t) ? t : Object.assign({}, t, wash(t));
-  const apply = () => D.대회.forEach(t => {
+  const shown = t => !t || RAW.has(t) || !noMoney(t) ? t : Object.assign({}, t, wash(t));
+
+  const put = (t, hide, f) => {
     const r = RAW.get(t);
-    if (show()) { if (r) { COL.forEach(k => { if (k in r) t[k] = r[k]; }); RAW.delete(t); } return; }
-    if (r || host(t)) return;
+    if (!hide) { if (r) { COL.forEach(k => { if (k in r) t[k] = r[k]; }); RAW.delete(t); } return; }
+    if (r) return;
     const o = {}; COL.forEach(k => { if (k in t) o[k] = t[k]; });
-    const w = wash(t); RAW.set(t, o); Object.assign(t, w);
-  });
-  let was = show(); apply();
-  window.addEventListener('ohsw', () => { if (show() === was) return; was = show(); apply(); if (window.OH) render(); });
-  return { show, noMoney, raw, shown, host, name: (n, g) => show() || hostName(n) ? String(n || '') : name(n, g), text: x => show() ? String(x || '') : perk(x), test: { name, prize, fee, perk, wash, hostName } };
+    const w = f(t); RAW.set(t, o); Object.assign(t, w);
+  };
+  const apply = () => {
+    D.대회.concat(HOSTT).forEach(t => put(t, noMoney(t), wash));
+    (D.대회사일정 || []).forEach(h => (h.일정 || []).forEach(r => r && put(r, !showH(), x => wash(x, h.이름))));
+    (D.앞포스터 || []).forEach(f => f && (f.글 || RAW.has(f)) && put(f, !showH(), x => ({ 글: perk(x.글) })));
+  };
+  const key = () => show() + '|' + showH();
+  let was = key(); apply();
+  window.addEventListener('ohsw', () => { if (key() === was) return; was = key(); apply(); if (window.OH) render(); });
+
+  return { show, showH, any, noMoney, raw, shown, host, name: (n, g) => (hostName(n) ? showH() : show()) ? String(n || '') : name(n, g), text: x => show() ? String(x || '') : perk(x), textH: x => showH() ? String(x || '') : perk(x), test: { name, prize, fee, perk, wash, hostName } };
 })();
 
 const feeNote = t => (f => feeWon(t) == null && /\d\s*[A-Z]|이용권|칩/i.test(f) && !/^free$/i.test(f.trim()) ? '매장에서 쓰는 이용권·포인트 단위입니다' + (MONEY.noMoney(t) ? '' : '. 원으로 얼마인지는 매장에 확인해 주세요') : '')(String(MONEY.shown(t).참가비 || ''));
@@ -851,6 +887,8 @@ function pubDetail(p) {
 const hostFee = x => String(x || '').replace(/^(\d+)\s*\(TICKETS?\)$/i, '티켓 $1장') === String(x || '') ? feeText(x) : String(x).replace(/^(\d+)\s*\(TICKETS?\)$/i, '티켓 $1장');
 const hostStk = r => [r.스택 && r.스택 !== 'TBA' && '시작 칩 ' + r.스택, r.레벨시간 && '레벨 ' + String(r.레벨시간).replace(/\s*\/\s*/g, '/').replace(/^(\d+)\/FINAL (\d+)$/, '$1분, 파이널 $2') + '분'].filter(Boolean).join(' · ');
 const hostGtd = x => { if (/\bKRW\b|Ticket Valued SEATS/i.test(String(x))) return String(x).replace(/\s*\bGTD\s*$/i, ''); const m = /^(\d+(?:\.\d+)?)\s*([BM])\s*KRW(?:\s*(\+[^()]*?))?(?:\s*GTD)?$/i.exec(String(x).trim()); if (!m) return (/GTD/i.test(x) ? '' : 'GTD ') + x; const v = +m[1] * (/b/i.test(m[2]) ? 10 : .01); return '총 시상 ' + eokMan(Math.round(v * 1e4) * 1e4) + ' 원' + (m[3] ? ' ' + m[3].replace(/^\+\s*/, '+ ') : '') + ' (GTD)'; };
+
+const hostPrize = (h, r) => !r.보장 ? '' : !MONEY.showH() ? r.보장 : h.시차분 || h.지역 === '해외' ? (/GTD/i.test(r.보장) ? '' : 'GTD ') + r.보장 : hostGtd(r.보장);
 const hostsOn = day => day < TODAY ? [] : D.대회사일정.filter(h => h.기간.시작 <= day && (day <= h.기간.끝 || h.일정.some(r => r && r.원날짜 && r.날짜 === day)))
   .map(h => ({ h, rs: h.일정.filter(r => r && r.날짜 === day && r.이름).sort((a, b) => (startMin(a) ?? 9999) - (startMin(b) ?? 9999)) })).filter(x => x.rs.length);
 const rowPub = r => r.펍 && pubById[r.펍];
@@ -864,7 +902,7 @@ function hostBlock(day, flt) {
     const place = h.장소 || h.장소말 || (rs.every(r => r.장소 && r.장소 === rs[0].장소) ? rs[0].장소 : '장소 확인 못 함');
     const pre = flt && !open ? rs.filter(r => startMin(r) != null && !past(r)).slice(0, 2) : [];
     return `<div class="hgrp"><button class="hhead" data-horg="${esc(h.이름)}" aria-expanded="${open}"><span class="htxt"><span><b>${esc(h.이름)}</b> · ${esc(place)}</span><small>일정 ${rs.length}개 · ${esc(when)}</small></span><i>${open ? '▴' : '▾'}</i></button>
-      ${pre.length ? `<div class="hpres">${pre.map(r => `<div class="hpre"><b>${esc(r.시작)}</b><span>${esc(r.이름)}${r.보장 ? ` · ${esc(h.시차분 || h.지역 === '해외' ? (/GTD/i.test(r.보장) ? '' : 'GTD ') + r.보장 : hostGtd(r.보장))}` : ''}</span></div>`).join('')}${rs.length > pre.length ? `<button class="hall" data-horg="${esc(h.이름)}">전체 ${rs.length}개 보기</button>` : ''}</div>` : ''}${open ? `<div class="hbody">${h.시차분 ? `<div class="sub"><b>시각은 모두 현지 시각</b>(한국보다 ${h.시차분 / 60}시간 늦음) · 금액은 주최 포스터 표기 그대로이고 원화가 아닐 수 있음</div>` : ''}${rs.map(r => `<div class="hrow"><b>${esc(r.시작 || '미정')}</b><div><div>${esc(r.이름)}${past(r) && next ? ' <span class="tag off">시작함</span>' : ''}</div>${(p => r.장소 || p ? `<div class="sub">장소 ${r.장소 ? plgName(r.장소) : plg(p)}${esc(r.장소 || p.이름)}</div>` : '')(rowPub(r))}<div class="sub">참가비 ${esc((h.시차분 || h.지역 === '해외' ? r.참가비 : hostFee(r.참가비)) || '표기 없음')}${r.보장 ? ' · ' + esc(h.시차분 || h.지역 === '해외' ? (/GTD/i.test(r.보장) ? '' : 'GTD ') + r.보장 : hostGtd(r.보장)) : ''}</div>${hostStk(r) ? `<div class="sub">${esc(hostStk(r))}</div>` : ''}${(p => p ? `<div class="row hgo">${routeBtns(p, true)}<button type="button" class="sm" data-pub="${esc(p.id)}">매장 보기</button></div>` : '')(rowPub(r))}</div></div>`).join('')}
+      ${pre.length ? `<div class="hpres">${pre.map(r => `<div class="hpre"><b>${esc(r.시작)}</b><span>${esc(r.이름)}${r.보장 ? ` · ${esc(hostPrize(h, r))}` : ''}</span></div>`).join('')}${rs.length > pre.length ? `<button class="hall" data-horg="${esc(h.이름)}">전체 ${rs.length}개 보기</button>` : ''}</div>` : ''}${open ? `<div class="hbody">${h.시차분 ? `<div class="sub"><b>시각은 모두 현지 시각</b>(한국보다 ${h.시차분 / 60}시간 늦음)${MONEY.showH() ? ' · 금액은 주최 포스터 표기 그대로이고 원화가 아닐 수 있음' : ''}</div>` : ''}${rs.map(r => `<div class="hrow"><b>${esc(r.시작 || '미정')}</b><div><div>${esc(r.이름)}${past(r) && next ? ' <span class="tag off">시작함</span>' : ''}</div>${(p => r.장소 || p ? `<div class="sub">장소 ${r.장소 ? plgName(r.장소) : plg(p)}${esc(r.장소 || p.이름)}</div>` : '')(rowPub(r))}${(a => a ? `<div class="sub">${esc(a)}</div>` : '')([(f => f ? '참가비 ' + f : MONEY.showH() ? '참가비 표기 없음' : '')(h.시차분 || h.지역 === '해외' ? r.참가비 : hostFee(r.참가비)), hostPrize(h, r)].filter(Boolean).join(' · '))}${hostStk(r) ? `<div class="sub">${esc(hostStk(r))}</div>` : ''}${(p => p ? `<div class="row hgo">${routeBtns(p, true)}<button type="button" class="sm" data-pub="${esc(p.id)}">매장 보기</button></div>` : '')(rowPub(r))}</div></div>`).join('')}
         ${h.장소_주소 ? `<div class="sub">${esc(h.장소_주소)}</div>` : ''}${(h.좌표 || h.장소_주소) && !rs.every(rowPub) ? routeBtns({ 이름: h.장소 || h.이름, 좌표: h.좌표, 주소: h.장소_주소 || h.장소, 해외: h.지역 === '해외' }, true) : ''}
         ${(id => id ? `<div class="row hgo"><button type="button" class="sm" data-b="sat.go" data-id="${esc(id)}">이 대회 새틀(참가권 대회) 보기 ›</button></div>` : '')(ON('sat') && OH.BLOCKS.sat && OH.BLOCKS.sat.find ? OH.BLOCKS.sat.find(h.이름) : '')}
         ${ON('seo') ? `<div class="row hgo"><button type="button" class="sm" data-b="seo.host" data-h="${esc(h.이름)}" data-d="${day}">이 대회 보내기</button></div>` : ''}
@@ -1115,7 +1153,7 @@ const sizeRow = () => `<div class="szbox" role="group" aria-label="글자 크기
 applySize();
 window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS, S, ON, reg, need, render, slot, pipe, list, base, store, errs,
   slotAll: pipe,
-  h: { inOrder, isLate, isBig, isPast: past, lateUnknown, nowOf, lateTours, goList, numOf, hostsOn, hostRegOk, realDay, more, esc, md, DOW, dOf, iso, addDay, won, byTime, tRow, oRow, pubLink, cardTours, closeIn, closeMin, clock, started, startMin, nowMin, stateOf, canGo, isOver, closeTag, endText, guessClose, man, gtdText, hostGtd, gtdNote, gtdUnit, lvText, lvWord, feeText, feeLow, feeOf, feeLine, condChips, condPerks, condHtml, regRaw, pubThumb, plg, plgName, feeNote, feeWon, wonText, noMoney: MONEY.noMoney, raw: MONEY.raw, shown: MONEY.shown, shopMoney: MONEY.show, cleanName: MONEY.name, cleanText: MONEY.text, regEnd, routeBtns, hostBlock, filterBar, hiddenNote, noMatch, laterNote, dayLabel, fOk, oldToday: () => todayView() } };
+  h: { inOrder, isLate, isBig, isPast: past, lateUnknown, nowOf, lateTours, goList, numOf, hostsOn, hostRegOk, realDay, more, esc, md, DOW, dOf, iso, addDay, won, byTime, tRow, oRow, pubLink, cardTours, closeIn, closeMin, clock, started, startMin, nowMin, stateOf, canGo, isOver, closeTag, endText, guessClose, man, gtdText, hostGtd, gtdNote, gtdUnit, lvText, lvWord, feeText, feeLow, feeOf, feeLine, condChips, condPerks, condHtml, regRaw, pubThumb, plg, plgName, feeNote, feeWon, wonText, noMoney: MONEY.noMoney, raw: MONEY.raw, shown: MONEY.shown, shopMoney: MONEY.show, hostMoney: MONEY.showH, anyMoney: MONEY.any, isHost: MONEY.host, cleanName: MONEY.name, cleanText: MONEY.text, cleanHost: MONEY.textH, regEnd, routeBtns, hostBlock, filterBar, hiddenNote, noMatch, laterNote, dayLabel, fOk, oldToday: () => todayView() } };
 </script>
 
 <script src="map_data.js"></script>
@@ -1313,6 +1351,7 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 })();
 </script>
 <link rel="stylesheet" href="b_옷.css">
+<link rel="stylesheet" href="옷_조각/셋째판.css" data-skin3><script>window.OHskin3 && OHskin3();</script>
 <script>OH.render();setTimeout(()=>document.body.classList.add('ot-done'),1200);</script>
 </body>
 </html>
