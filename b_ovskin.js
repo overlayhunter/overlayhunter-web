@@ -55,7 +55,7 @@ window.OH_OVSKIN = function (h) {
   function mid(m) {
     const at = h.stamp(m.때) + ' 기준', lv = m.lv ? (m.쉼 ? '다음 ' : '') + 'LEVEL ' + m.lv : '', x = (a, b, c, w) => `<span class="os-m${w ? ' w' : ''}${w === 2 ? ' v' : ''}">${a ? `<i>${a}</i>` : ''}<strong>${b}</strong>${c ? `<small>${c}</small>` : ''}</span>`;
     if (m.종료) return x('', '종료', at, 1);
-    if (m.시계 != null) return x(m.쉼 || lv ? T('lv', m.쉼 ? '쉬는 시간' : lv) : '', T('ck', h.dur(m.시계 - now())), m.쉼 ? h.hm(m.시계) + ' 다시 시작' : '');
+    if (m.시계 != null) return x(m.마감 && !m.쉼 ? (lv ? T('lv', lv) : '이번 레벨') + '<br>남은 시간' : m.쉼 || lv ? T('lv', m.쉼 ? '쉬는 시간' : lv) : '', T('ck', h.dur(m.시계 - now())), m.쉼 ? h.hm(m.시계) + ' 다시 시작' : '');
     if (m.마감) return x(lv, '레지 마감', m.숫자 ? at : '', 1);
     if (m.쉼) return x(lv, '쉬는 시간', at, 1);
     if (lv) return x('', lv, at + '<span class="os-hide"> · </span><br>남은 시간 모름' + (m.지남 ? '<br>새 숫자 기다리는 중' : ''), 2);
@@ -74,9 +74,10 @@ window.OH_OVSKIN = function (h) {
   }
   function blinds(m) {
     if (!m.bb) return '';
-    const n = m.다음, sit = m.r ? m.앉 : 0, 앞 = m.쉼 ? '다음 ' : m.그때 ? '그때 ' : '';
-    if (n && sit) return `<div class="os-bl b3">${cell('블라인드', `${chip(m.sb || 0)} / ${chip(m.bb)}`)}${cell('다음 블라인드', `${chip(n.sb || 0)} / ${chip(n.bb)}`)}${cell('지금 앉으면', sit + ' BB')}</div>`;
-    return `<div class="os-bl">${m.sb ? cell(앞 + '스몰', chip(m.sb)) : ''}${cell(앞 + '빅', chip(m.bb))}${n ? cell('다음 블라인드', `${chip(n.sb || 0)} / ${chip(n.bb)}`, 'n') : sit ? cell('지금 앉으면', sit + ' BB', 'n') : ''}</div>`;
+    const n = m.다음, sit = m.r ? m.앉 : 0, 이름 = (m.쉼 ? '다음 ' : m.그때 ? '그때 ' : '') + '블라인드';
+    const 지금 = cell(이름, m.sb ? `${chip(m.sb)} / ${chip(m.bb)}` : `BB ${chip(m.bb)}`), 뒤 = n ? cell('다음 블라인드', `${chip(n.sb || 0)} / ${chip(n.bb)}`) : '';
+    if (n && sit) return `<div class="os-bl b3">${지금}${뒤}${cell('지금 앉으면', sit + ' BB')}</div>`;
+    return `<div class="os-bl">${지금}${n ? 뒤 : sit ? cell('지금 앉으면', sit + ' BB') : ''}</div>`;
   }
 
   const whyNot = (r, 빈) => 빈 ? '인원 집계 전' : r.확인 ? '숫자가 들어온 지 오래됨' : !r.ps.every(c => c.엔트리 != null || (c.첫 != null && c.리 != null)) ? '리엔트리 수를 모름' : !(r.g.보장 > 0) ? '보장(GTD)을 모름' : '리엔트리 참가비를 모름';
@@ -85,7 +86,8 @@ window.OH_OVSKIN = function (h) {
     if (g.표) { const [t, w] = seat(g); return r.확인 ? '' : `<div class="os-w"><b>${t.replace(/ (\d+장)$/, ' <i>$1</i>')}${w ? `<small>${w}</small>` : ''}</b><span>자리 확률 <em>약 ${Math.round(r.옵[0].s * g.표 * 100)}%</em></span></div>`; }
     const v = h.gap(r); if (v == null) return '';
     const n = Math.round(v * 100);
-    return `<div class="os-w ${n >= 1 ? 'on' : 'z'}"><b>${n >= 1 ? `오버레이 ${n}% <i>덜 참</i>` : `보장 ${Math.round(r.찬 * 100)}% 채움`}</b><span>참가비 대비 <em>${h.pct(r.ev)}</em></span></div>`;
+    const d = Math.round(r.ev * 100);
+    return `<div class="os-w ${n >= 1 ? 'on' : 'z'}"><b>${n >= 1 ? `오버레이 ${n}% <i>덜 참</i>` : `보장 ${Math.round(r.찬 * 100)}% 채움`}</b><span>${d ? `내 몫이 참가비보다 <em>${Math.abs(d).toLocaleString('ko-KR')}% ${d > 0 ? '큼' : '작음'}</em>` : '내 몫이 참가비와 <em>같음</em>'}</span></div>`;
   }
 
   function seat(g) { const w = h.D.길[g.길] || {}, wb = w.이름 ? h.WB(w) : ''; return [`${esc(w.짧게 || g.표말 || '참가권')} ${g.표}장`, wb ? '본대회 ' + esc(wb) : '']; }
@@ -95,7 +97,7 @@ window.OH_OVSKIN = function (h) {
   const mine = m => !m.r || h.NM(m.g) || m.마감 || m.빈 ? '' : m.g.표 ? `약 ${h.man(m.r.본전)} 원` : `${h.man(m.r.옵[0].몫)} 원`;
   const money = m => !m.r || h.NM(m.g) ? '' : [!m.g.표 && m.g.보장 > 0 && `총 시상 ${h.man(m.g.보장)} 원`, cost(m.g), mine(m) && `${m.g.표 ? '자리 한 장에 평균' : '내 몫'} ${mine(m)}`].filter(Boolean).map(x => `<span class="os-nw">${x}</span>`).join(' · ');
   const many = m => m.r ? (m.매장 > 1 ? m.매장 + '개 매장이 한 게임' : '') : m.g.매장수 > 1 ? (m.매장 > 1 ? m.매장 + '개 매장 합친 숫자' : '여러 매장이 같이 여는 판 · 이 매장 숫자만') : '';
-  const stage = m => { const [l, r] = sides(m); return `<span class="os-s">${l}</span>${mid(m)}<span class="os-s r">${r}</span>`; };
+  const stage = (m, go) => { const [l, r] = sides(m); return `<span class="os-s">${l}</span>${go ? mid(m).replace(/<\/span>$/, go + '</span>') : mid(m)}<span class="os-s r">${r}</span>`; };
   const route = m => { const a = /<a [^>]*>/.exec(h.route(m.p)); return a ? a[0].replace('class="btn"', 'class="os-a"') + (a[0].includes('/link/to/') ? '길찾기' : '지도') + '</a>' : ''; };
 
   const more = m => band(m) || mine(m) ? `이 시각 뒤에 사람이 더 왔으면 ${m.g.표 ? '내 확률이' : '숫자가'} 줄어듭니다` : '';
@@ -103,7 +105,7 @@ window.OH_OVSKIN = function (h) {
     V = {};
     const m = vm(r, g), id = esc(g.id), name = `<b>${h.pubHtml(g)}</b><small>${esc(h.GN(g))}</small>`, note = [r && g.표 && !m.마감 && !band(m) ? seat(g).filter(Boolean).join(' · ') : '', money(m), many(m)].filter(Boolean).join(' · ') + (low && r && g.표 && !m.마감 && !r.확인 && !h.NM(g) ? ' <em>셈값 가장 낮음</em>' : '');
     const s = `<div class="os-h">${h.on('pub') ? `<button class="os-n" data-b="over.pub" data-id="${esc(g.펍[0])}">${name}</button>` : `<span class="os-n">${name}</span>`}${reg(m)}</div>${band(m)}${note ? `<div class="os-o">${note}</div>` : ''}
-      <button class="os-z" data-b="over.big" data-id="${id}">${stage(m)}<span class="os-hide">크게 보기</span></button>${blinds(m)}
+      <button class="os-z" data-b="over.big" data-id="${id}">${stage(m, '<span class="os-go">크게 보기 ›</span>')}</button>${blinds(m)}
       <div class="os-f"><span>${m.옛 ? '<em>확인 필요</em> ' : ''}${h.stamp(m.때)} 현황판 기준 <span class="os-nw">· ${T('age', age(m))}</span>${m.마감 ? '' : `<br>${none(m) ? none(m) + ' · ' : ''}<span class="os-nw">가기 전 전화 확인</span>`}</span>${g.그림 ? `<button class="os-a" data-b="over.poster" data-id="${id}">포스터</button>` : ''}${route(m)}</div>${more(m) ? `<div class="os-q">${more(m)}</div>` : ''}`;
     const k = sig(s + m.마감);
     return { k, V, html: `<div class="os-c${m.마감 ? ' end' : ''}" data-ovc="${id}"${low ? ' data-oslow="1"' : ''} data-oh="${k}">${s}</div>` };
@@ -161,19 +163,20 @@ window.OH_OVSKIN = function (h) {
   .os-r.soon{background:#40C4FF;color:#0C2240}.os-r.soon i{color:#0C2240;font-weight:700}
   .os-o{font-size:13px;font-weight:700;margin:3px 0 0;color:#fff}
   .os-z{position:relative;width:100%;min-height:76px;margin:2px 0 0;padding:2px 0;border:0;border-radius:10px;background:none;color:#fff;font:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;text-align:left;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .os-go{display:table;margin:3px auto 0;padding:0 9px;white-space:nowrap;border:1px solid rgba(255,255,255,.55);border-radius:10px;font-size:12px;font-weight:700;line-height:1.45}
   .os-s{display:flex;flex-direction:column;gap:5px;min-width:0}.os-s.r{text-align:right}
   .os-k{display:block;min-width:0}.os-k i{display:block;font-size:12px;font-weight:600;line-height:1.25;color:#E3EFFF}.os-k b{display:block;white-space:nowrap;overflow-wrap:normal;font-size:18px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.os-k u{font-size:13px;font-weight:700;color:#E3EFFF}
   .os-m{display:block;text-align:center;min-width:0}.os-m i{display:block;font-size:15px;font-weight:800;line-height:1.2;letter-spacing:.02em}.os-m strong{display:block;font-size:46px;font-weight:800;line-height:1.08;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}.os-m small{display:block;font-size:12px;font-weight:600;line-height:1.3;color:#E3EFFF}
   .os-m.w strong{font-size:28px;letter-spacing:-.5px;line-height:1.2}.os-m.w.v strong{font-size:21px}
-  .os-bl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;border-top:1px solid rgba(255,255,255,.28);padding-top:5px;margin-top:3px;text-align:center}.os-bl .os-k b{font-size:17px}.os-bl .n b{white-space:normal}
-  .os-bl:has(.n){grid-template-columns:1fr 1fr 1.5fr;grid-auto-flow:row}.os-bl.b3{grid-template-columns:1.3fr 1.3fr 1fr;grid-auto-flow:row}.os-c .os-bl.b3 .os-k b{font-size:15px;white-space:normal}
+  .os-bl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;border-top:1px solid rgba(255,255,255,.28);padding-top:5px;margin-top:3px;text-align:center}.os-bl .os-k b{font-size:17px;white-space:normal}
+  .os-bl.b3{grid-template-columns:1.3fr 1.3fr 1fr;grid-auto-flow:row}.os-c .os-bl.b3 .os-k b{font-size:15px;white-space:normal}
   .os-w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;margin-top:5px;padding:3px 12px;border-radius:12px;background:#fff;color:#111;line-height:1.25;word-break:keep-all}
   .os-w b{font-size:19px;font-weight:800}.os-w b i{font-size:14px;font-weight:700}.os-w span{font-size:13px;font-weight:600;color:#44546A}.os-w em{font-size:18px;font-weight:800;color:#111;font-variant-numeric:tabular-nums}.os-w small{display:block;font-size:12px}
   .os-w b small{font-weight:600;color:#44546A}.os-o em{display:inline-block;margin-left:4px;padding:0 7px;border-radius:6px;background:#40C4FF;color:#0C2240;font-weight:800}
   .os-w.on,.os-w.on span,.os-w.on em{background:#C62828;color:#fff}.os-w.on b{font-size:27px;letter-spacing:-.5px}.os-w.on b i{font-size:16px}.os-w.on span{font-size:12px;text-align:right}.os-w.on em{display:block;font-size:22px;line-height:1.1}
   .os-w.z{background:rgba(8,28,54,.30)}.os-w.z,.os-w.z span,.os-w.z em{color:#fff}.os-w.z b{font-size:16px}.os-w.z em{font-size:16px}
   .os-q{margin-top:2px;font-size:12px;font-weight:600;line-height:1.35;color:#E3EFFF}
-  .os-f{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:600;line-height:1.35;color:#E3EFFF}.os-f>span{flex:1 1 0;min-width:0}.os-nw{white-space:nowrap}
+  .os-f{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:600;line-height:1.35;color:#E3EFFF}.os-f>span{flex:1 1 15em;min-width:0}.os-nw{white-space:nowrap}
   .os-f em,.os-p em{display:inline-block;padding:0 6px;border-radius:6px;background:#40C4FF;color:#0C2240;font-weight:800}
   .os-a{flex:none;min-width:44px;min-height:44px;padding:0 13px;border:0;border-radius:12px;background:rgba(8,28,54,.30);color:#fff;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
   a.os-a{background:#fff;color:#1257BE}.os-c.end a.os-a{background:rgba(8,28,54,.30);color:#fff}
@@ -190,7 +193,8 @@ window.OH_OVSKIN = function (h) {
   .os-d{margin:8px 0;padding:0 14px;background:#fff;border:1px solid #E3E9F1;border-radius:16px;font-size:14px;line-height:1.6;word-break:keep-all}.os-d summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.os-d[open]{padding-bottom:10px}.os-d div{display:flex;justify-content:space-between;gap:10px}
   .os-g{display:flex;flex-wrap:wrap;gap:8px}.os-g>*{flex:1 1 130px}.os-g button{background:#fff;color:#1F2D3D;font-weight:700}
   @media(min-width:700px){.os-c{padding:12px 16px}.os-c.L .os-m strong{font-size:84px}.os-c.L .os-m.w strong{font-size:44px}.os-c.L .os-m.w.v strong{font-size:32px}}
-  @media(max-width:350px){.os-c{padding:10px}.os-n b{font-size:16px}.os-r{padding:4px 7px}.os-r b{font-size:15px}.os-m strong{font-size:38px}.os-m.w strong{font-size:22px}.os-m.w.v strong{font-size:18px}.os-c .os-bl.b3 .os-k b{font-size:14px}.os-k b,.os-bl .os-k b{font-size:15.5px}.os-k u{font-size:12px}.os-bl .n b{font-size:14px}.os-w{padding:3px 10px}.os-w b{font-size:18px}.os-a{padding:0 10px}.os-c.L{padding:12px 10px}.os-c.L .os-k b{font-size:15px}.os-w.on b{font-size:23px}.os-w.on em{font-size:20px}}
+  @media(max-width:350px){.os-c{padding:10px}.os-n b{font-size:16px}.os-r{padding:4px 7px}.os-r b{font-size:15px}.os-m strong{font-size:38px}.os-m.w strong{font-size:22px}.os-m.w.v strong{font-size:18px}.os-c .os-bl.b3 .os-k b{font-size:14px}.os-k b,.os-bl .os-k b{font-size:15.5px}.os-k u{font-size:12px}.os-w{padding:3px 10px}.os-w b{font-size:18px}.os-a{padding:0 10px}.os-c.L{padding:12px 10px}.os-c.L .os-k b{font-size:15px}.os-w.on b{font-size:23px}.os-w.on em{font-size:20px}}
+  @media(max-width:374px){.os-f>span{flex-basis:100%}.os-w.on span{text-align:left}.os-w.on em{display:inline;font-size:16px}}
   @media(max-width:310px){.os-w{gap:0 6px}.os-w.on b{font-size:20px}.os-w.on b i{font-size:14px}.os-w.on em{font-size:18px}}`;
   document.head.appendChild(st);
   return { card: (r, g, n) => build(r, g, n === 1 && !!g.표).html, big, tick };

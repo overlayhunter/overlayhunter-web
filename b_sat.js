@@ -45,7 +45,7 @@
   const adB = () => OH.ON('ad') && OH.BLOCKS.ad && OH.BLOCKS.ad.orgs ? OH.BLOCKS.ad : null;
   const ownerOf = s => { const a = adB(); return a ? a.orgs().find(o => a.names(o).some(w => s.이름 === w || s.re.test(w)) || (OH.D.대회사일정 || []).some(h => h.큰대회 === s.id && a.isHost(h, o))) || null : null; };
   const isAlly = s => adB() ? !!ownerOf(s) : !!s.제휴;
-  const online = s => (OH.ON('online') && OH.BLOCKS.online && OH.BLOCKS.online.rows || []).filter(r => r.큰대회 === s.id && r.날짜 >= OH.TODAY && !OH.h.started(r));
+  const onB = () => OH.ON('online') && OH.BLOCKS.online && OH.BLOCKS.online.of ? OH.BLOCKS.online : null, online = s => onB() ? onB().of(s.id) : [];
   const hostOf = s => (OH.D.대회사일정 || []).find(h => h.큰대회 === s.id && h.기간.끝 >= OH.TODAY);
 
   const inHall = h => h ? h.일정.filter(r => /satelli|새틀/i.test(r.이름 || '') && r.날짜 >= OH.TODAY && !OH.h.started(Object.assign({ 시차분: h.시차분 }, r))) : [];
@@ -95,10 +95,10 @@
     const hall = h => { const L = inHall(h); return L.length ? `<h2 style="margin-top:12px">대회장에서 여는 새틀 ${L.length}개</h2>` + L.slice(0, 3).map(r => `<div class="sub">${day(r.날짜)} ${esc(r.시작 || '시간 미정')} · ${esc(r.이름)}</div>`).join('') + (L.length > 3 ? '<div class="note">나머지는 달력에서 그날을 누르면 나옵니다</div>' : '') + (h.시차분 ? '<div class="note">시각은 현지 시각입니다</div>' : '') : ''; };
     const tk = k => k ? `<div class="sat-tk">${k.필요.map(([n, w]) => `<span>새틀 → <b>${esc(n)}</b> → ${esc(w)}</span>`).join('')}</div><div class="sub">${[k.유효 && `쓸 수 있는 기간 ${esc(k.유효)}`, k.넘기기 && `남에게 넘기기 ${esc(k.넘기기)}`, k.덧 && esc(k.덧), `${md(k.확인)} 확인, 바뀔 수 있으니 주최 안내를 보세요`].filter(Boolean).join('<br>')}</div>` : '';
     const way = x => x.s.티켓 ? tk(x.s.티켓) : `<div class="sat-tk"><span>새틀 → ${esc(x.s.이름)} 본 대회</span></div><div class="sub">필요한 티켓 장수는 확인 중</div>`;
-    const onl = x => { const l = online(x.s); return l.length ? `<h2 style="margin-top:12px">온라인 새틀 ${l.length}개</h2><div class="note">온라인 · 게임머니(현금 아님) · ${esc(l[0].확인)} 확인한 시간표</div>` + OH.h.more(l, 'onl' + x.s.id, r => `<div class="sub sat-on1"><b>${day(r.날짜)} ${esc(r.시작)}</b> ${esc(r.이름)} → <b>${esc(r.가는)}</b>${r.무료 ? ' · 무료' : ''}</div>`) : ''; };
+    const onl = x => onB() ? onB().html(x.s.id) : '';
     const box = x => `<div class="box sat-box ${focus === x.s.id ? 'sat-on' : ''}" id="sat_${x.s.id}">
         <div class="name"><span>${esc(x.s.이름)}${x.s.풀이 ? ` <span class="sub">${esc(x.s.풀이)}</span>` : ''}</span>${x.sats.length ? `<span class="tag satn">${(n => n ? `갈 수 있는 새틀 ${n}개` : '오늘 새틀은 마감')(x.sats.filter(go).length)} · 펍 ${new Set(x.sats.map(t => t.펍)).size}곳</span>` : ''}</div>
-        ${way(x)}
+        ${x.s.id === 'r1' && onB() ? onB().link(x.s.id) : ''}${way(x)}
         ${x.s.id === 'r1' ? runHtml(x) : ''}
         ${host(x) ? head(host(x)) : x.mains.length ? `<div class="sub" style="margin-top:6px">본 대회: ${x.mains.slice(0, 2).map(t => `${day(t.날짜)} ${esc(t.시작 || '')} ${esc(t.이름)} · ${OH.h.plg(B.pubById[t.펍])}${esc(B.pubById[t.펍].이름)}`).join(' / ')}${x.mains.length > 2 ? ` 외 ${x.mains.length - 2}개` : ''}</div>`
           : '<div class="note">본 대회 일정: 확인 중</div>'}
@@ -137,7 +137,7 @@ button.tag.sat::after{content:"";position:absolute;inset:-6px -2px}
     },
     act(a, d) {
       if (a === 'rule') open = !open;
-      else if (a === 'go') { focus = d.id || null; jump = true; OH.S.tab = 'sat'; OH.S.pub = null; }
+      else if (a === 'go') { focus = d.id || null; jump = d.on ? 'onl_' : 'sat_'; OH.S.tab = 'sat'; OH.S.pub = null; }
       else if (a === 'pub') { if (arguments[3] && arguments[3].preventDefault) arguments[3].preventDefault(); if (B.pubById[d.id] && OH.ON('pub')) { OH.S.tab = 'pubs'; OH.S.pub = d.id; } }
     },
     after() {
@@ -149,8 +149,7 @@ button.tag.sat::after{content:"";position:absolute;inset:-6px -2px}
       });
 
       if (OH.S.tab !== 'sat' || !focus || !jump) return;
-      jump = false;
-      const e = document.getElementById('sat_' + focus); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start' });
+      const e = document.getElementById(jump + focus) || document.getElementById('sat_' + focus); jump = false; if (e && e.scrollIntoView) e.scrollIntoView({ block: 'start' });
     },
     snap: () => ({ f: focus, o: open }), restore(v) { focus = (v && v.f) || null; open = !!(v && v.o); },
     test: { SERIES, RULE, match, isMain, links, runPubs, focus: () => focus },
