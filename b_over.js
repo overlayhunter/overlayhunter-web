@@ -291,13 +291,13 @@
   function view() {
     if (sortBy === 'fee' && !OH.h.shopMoney()) sortBy = 'ev';
     const { 돈, 표 } = rows(), top = 돈.filter(r => r.ev >= .05), rest = 돈.filter(r => r.ev < .05), a = 돈[0], b = 표[0], last = lastSeen();
-    const wait = D.판.filter(g => g.미확인 || !whole(work(g))).map(g => ({ 펍: g.펍[0], 이름: g.이름, 보장: g.보장, 말: g.미확인 ? '여러 매장이 같이 여는 판이라 매장 숫자를 확인하고 있습니다. 확인되면 보여 드립니다' : '여러 매장이 같이 여는 판입니다. 매장 숫자가 다 모이면 보여 드립니다', 마감: g.마감 })).concat(D.대기).filter(w => KST(w.마감) > now() && pub(w.펍));
+    wasRoom = roomSig(); const shownRoom = new Set(roomPubs()), wait = waitList().filter(w => !shownRoom.has(w.펍));
     const g = (l, n0) => `<div class="ov-l">${l.map((r, i) => card(r, i + 1 + (n0 || 0))).join('')}</div>`;
     const flag = r => `<small>${stamp(r.때)} 자료${r.확인 ? ' · 확인 필요' : ''}</small>`;
     const head = !(a || b)
       ? 서버 ? (진행.length ? '' : `<div class="ov-none"><b>${끊김 ? '지금은 새 숫자를 못 받고 있습니다' : '지금은 도는 판이 없습니다'}</b><p>매장 시계에 숫자가 들어오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` + bigToday())
       : `<div class="ov-none"><b>지금은 새로 온 현황판이 없습니다</b><p>이 화면은 매장의 현황판 사진(참가 인원)이 들어온 판만 보여 줍니다. 지금은 셈할 수 있는 마감 전 판이 없습니다.</p><p>${last ? '마지막 사진 ' + stamp(last) + ' · ' : ''}새 사진이 오면 여기에 저절로 나옵니다. 그동안은 오늘 대회에서 시작 시각과 마감을 보세요.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` +
-        (p => p.length ? `<h2>지난 자료 · ${dayName()} 가장 컸던 판 ${p.length}개</h2>${p.map(pastRow).join('')}<small class="ov-ex">지난 현황판 기준이라 지금은 참가할 수 없고, 최종 숫자가 아닙니다</small>` : '')(ended().sort((x, y) => y.g.보장 - x.g.보장).slice(0, 3)) +
+        (p => p.length ? `<h2>지난 자료 · ${dayName()} 가장 컸던 판 ${p.length}개</h2>${p.map(pastRow).join('')}<small class="ov-ex">지난 현황판 기준이라 지금은 참가할 수 없고, 최종 숫자가 아닙니다</small>` : '')(ended().filter(r => !r.g.펍.some(p => shownRoom.has(p))).sort((x, y) => y.g.보장 - x.g.보장).slice(0, 3)) +
         bigToday()
       : `<div class="ov-tt">${a && a.ev >= .05 ? `<button class="ov-top${a.확인 ? ' old' : ''}" data-b="over.go" data-id="${a.g.id}"><span>${a.확인 ? '확인 필요 · ' : '지금 '}${OH.h.anyMoney() ? 'GTD' : '오버레이'} 1순위</span><b>${pubHtml(a.g)} ${pct(a.ev)}</b><p>마감까지 ${K(a, 'cl', face(a))}</p>${flag(a)}</button>` : ''}${b ? `<button class="ov-top${b.확인 ? ' old' : ''}" data-b="over.go" data-id="${b.g.id}"><span>${b.확인 ? '확인 필요 · ' : '지금 '}새틀 1순위</span><b>${NM(b.g) ? '' : man(b.g.바인[0].돈) + ' → '}${esc((D.길[b.g.길] || {}).짧게 || b.g.표말 || '참가권')}</b><p>${esc(pubName(b.g))} · ${K(b, 'cl', face(b))}</p>${flag(b)}</button>` : ''}</div>`;
     const sorter = 돈.length ? `<div class="ov-so" role="group" aria-label="${OH.h.anyMoney() ? 'GTD' : '오버레이'} 판 줄 세우기">${Object.keys(SORTS).filter(k => k !== 'fee' || OH.h.shopMoney()).map(k => `<button class="${sortBy === k ? 'on' : ''}" aria-pressed="${sortBy === k}" data-b="over.sort" data-id="${k}">${SORTS[k][0].replace('높은 ', '')}</button>`).join('')}</div>` : '';
@@ -306,8 +306,9 @@
       : (돈.length ? `<h2>${OH.h.anyMoney() ? 'GTD' : '오버레이'} 판 · ${SORTS[sortBy][0]}</h2>${g(돈.slice().sort(SORTS[sortBy][1]))}` : '');
     if (NEW()) {
       const N = newList(), none = !N.l.length, gone = new Set(N.l.map(x => x.id));
-      const past = ended().filter(r => !gone.has(r.g.id)).sort((x, y) => y.g.보장 - x.g.보장).slice(0, 3);
-      const empty = N.open ? '' : none
+      const past = ended().filter(r => !gone.has(r.g.id) && !r.g.펍.some(p => shownRoom.has(p))).sort((x, y) => y.g.보장 - x.g.보장).slice(0, 3);
+      const room = OH.slot('overRoom');
+      const empty = N.open ? '' : wasRoom ? `<div class="ov-none"><b>접수 중인 것이 확인된 현황판은 아직 없습니다</b><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` : none
         ? (서버 ? `<div class="ov-none"><b>${끊김 ? '지금은 새 숫자를 못 받고 있습니다' : '지금은 도는 판이 없습니다'}</b><p>매장 시계에 숫자가 들어오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`
           : `<div class="ov-none"><b>지금은 새로 온 현황판이 없습니다</b><p hidden></p><p>${last ? '마지막 사진 ' + stamp(last) + ' · ' : ''}새 사진이 오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`)
         : `<div class="ov-none"><b>지금 접수 중인 현황판이 없습니다</b><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`;
@@ -316,7 +317,7 @@
       return OH.slot('overTop') + `<h1>오늘 오버레이 현황</h1><p class="sub" style="margin:0 0 8px">오버레이 = 모인 참가비보다 걸린 시상(GTD)이 더 큰 판입니다.</p>` + empty + sorter2 + N.open + yday() +
         (a || b ? `<p class="sub" style="margin:10px 0">숫자는 평균으로 계산한 것이고, 실제로 받는 것이 아닙니다.</p>` : '') + `<button class="ov-words" data-b="over.help" data-id="words" aria-expanded="${helpId === 'words'}">엔트리·% 숫자 읽는 법 ${helpId === 'words' ? '▴' : '▾'}</button>${helpBox('words')}` +
         (a || b ? `<div class="ov-lm"><span>늦게 앉을수록 숫자가 달라지고, 실력이나 등수별 시상 차이는 넣지 않은 계산입니다.</span>${helpBtn('top')}</div>${helpBox('top')}` : '') +
-        (표.length ? `<h2>새틀 · ${money ? '가장 싸게 가는' : '지금 갈 수 있는'} 길</h2>${routes(표)}` : '') + N.shut + OH.slot('overEnd') +
+        room + (표.length ? `<h2>새틀 · ${money ? '가장 싸게 가는' : '지금 갈 수 있는'} 길</h2>${routes(표)}` : '') + N.shut + OH.slot('overEnd') +
         (!서버 && !(a || b) && past.length ? `<h2>지난 자료 · ${dayName()} 가장 컸던 판 ${past.length}개</h2>${past.map(pastRow).join('')}<small class="ov-ex">지난 현황판 기준이라 지금은 참가할 수 없고, 최종 숫자가 아닙니다</small>` : '') +
         (!N.open && 서버 && none ? bigToday() : !N.open && !서버 ? bigToday() : '') +
         calcBox() + waitHtml(wait) +
@@ -329,7 +330,7 @@
       (표.length ? `<h2>새틀 · ${OH.h.shopMoney() ? '가장 싸게 가는' : '지금 갈 수 있는'} 길</h2>${routes(표)}` : '') +
       (sortBy === 'ev' && rest.length ? `<h2>참가비와 비슷하거나 작은 판</h2>${g(rest, top.length)}` : '') +
       plains(진행) +
-      calcBox() +
+      OH.slot('overRoom') + calcBox() +
       waitHtml(wait) +
       `<details class="sub ov-note"><summary>오버레이는 이렇게 셈합니다</summary>내 몫 = 내 칩 ÷ 전체 칩 × 시상. 모두 실력이 같다고 보고 계산한 것이라 실제 결과와 다릅니다. ${OH.h.shopMoney() ? '시상은 포스터 GTD 금액, 이용권 1장·1P는 1만원으로 셈했습니다. ' : ''}할인받고 들어온 사람은 현황판에 따로 안 나오면 원래 참가비로 셈합니다. 콜라보는 한 게임으로 보고 모든 매장 칩을 더해 셈합니다. 새틀 확률도 칩 몫으로 어림한 값입니다. 모든 매장을 같은 식으로 줄 세우고, 마감 20분 안이거나 사진이 1시간 넘은 판은 뒤로 보냅니다.</details>`;
   }
@@ -436,6 +437,12 @@
 
   let 벗음 = OH.store.get('ovskin', 1) === 0;
   const SK = () => { const v = (window.OHSW || {}).ovSkin; return 옷 && (typeof v === 'boolean' ? v : !벗음) ? 옷 : null; };
+
+  OH.h.overSkin = () => !!SK(); OH.h.overPubs = () => [...new Set(items().flatMap(x => x.g.펍))]; OH.h.overBusy = () => busy();
+  const roomPubs = () => OH.ON('boardpic') && OH.h.overRoomPubs ? OH.h.overRoomPubs() : [], roomSig = () => roomPubs().slice().sort().join(); let wasRoom = '';
+
+  const waitList = () => D.판.filter(g => g.미확인 || !whole(work(g))).map(g => ({ g, 펍: g.펍[0], 이름: g.이름, 보장: g.보장, 말: g.미확인 ? '여러 매장이 같이 여는 판이라 매장 숫자를 확인하고 있습니다. 확인되면 보여 드립니다' : '여러 매장이 같이 여는 판입니다. 매장 숫자가 다 모이면 보여 드립니다', 마감: g.마감 })).concat(D.대기).filter(w => KST(w.마감) > now() && pub(w.펍));
+  OH.h.overSponWait = () => waitList().flatMap(w => { const g = w.g || { 대회사: w.대회사, 펍: [w.펍], 이름: String(w.이름 || ''), 표: w.표 }; return isSpon(g) || byOrg(g) ? g.펍 : []; });
   let wasSkin = !!SK();
   const change = () => {
     const v = (window.OHSW || {}).ovSkin; if (typeof v === 'boolean' && v === 벗음) { 벗음 = !v; if (v) OH.store.del('ovskin'); else OH.store.set('ovskin', 0); }
@@ -461,7 +468,7 @@
     document.querySelectorAll('[data-ovend]').forEach(x => { if (+x.dataset.ovend <= now() && !busy()) x.remove(); });
     document.querySelectorAll('[data-ovleft]').forEach(x => { const e = +x.dataset.ovleft, s = chipText(e); if (x.textContent !== s) x.textContent = s; x.classList.toggle('soon', e > now() && e - now() <= 18e5); x.classList.toggle('on', e > now()); });
     if (!OH.ON('over') || document.hidden) return;
-    if (OH.S.tab === 'over') { if (!busy() && (wasMode !== NEW() || (NEW() && sigOf(lay()) !== wasSig))) { wasMode = NEW(); OH.render(); } }
+    if (OH.S.tab === 'over') { if (!busy() && (wasMode !== NEW() || (NEW() && sigOf(lay()) !== wasSig) || roomSig() !== wasRoom)) { wasMode = NEW(); OH.render(); } }
     else if (OH.S.tab === 'live') {
       const s = String(NEW()) + B.toursOf(null, OH.TODAY).filter(t => !OH.h.canGo(t)).map(t => t.id).join(',');
       if (liveSig && s !== liveSig && !busy()) OH.render(); if (!busy() || !liveSig) liveSig = s;
