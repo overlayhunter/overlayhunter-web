@@ -19,7 +19,7 @@ const NEVER = [/^\/(api|c|yt|kakao|free|coupon|coupons|login|logout|signin|auth|
 const SECRET_QUERY = /^(token|key|code|session|auth|k|t|pw|password)$/i;
 const TRACK_QUERY = /^(from|utm_.*|fbclid|gclid|n_media|n_query)$/i;
 
-const VIEW_QUERY = /^(tab|pub|day|cal)$/;
+const VIEW_QUERY = /^(tab|pub|day|cal|my|do)$/;
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -74,6 +74,8 @@ async function saveList(urls) {
 function classify(url, isNavigate) {
   if (url.origin !== self.location.origin) return null;
   const p = url.pathname;
+  if (p === "/my/" && [...url.searchParams.keys()].every(k => k === "p"))
+    return { kind: "page", key: new URL(p, url.origin).href, cache: NAME("pages"), max: MAX_PAGES };
   if (NEVER.some(re => re.test(p))) return null;
   const q = [...url.searchParams.keys()];
   if (q.some(k => SECRET_QUERY.test(k))) return null;
@@ -145,7 +147,7 @@ async function trim(c, plan) {
     keys = await c.keys();
   }
 
-  const keep = k => /^\/(index\.html|data\.js)?$/.test(new URL(k.url).pathname);
+  const keep = k => /^\/(index\.html|data\.js|my\/)?$/.test(new URL(k.url).pathname);
   const old = plan.poster ? keys : keys.filter(k => !keep(k));
   for (let i = 0; i < keys.length - plan.max && i < old.length; i++) await c.delete(old[i]);
 }

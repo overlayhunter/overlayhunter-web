@@ -1,8 +1,7 @@
-/*개발>*/
 
 
 (function () {
-  const OH = window.OH; if (!OH || !OH.DEV) return;
+  const OH = window.OH; if (!OH || !OH.SEAT.host) return;
   const H = OH.h, { esc, md, DOW, dOf, addDay } = H;
   const MAX = 1300;
   const STEPS = ['올리기', '가릴 곳', '자리별 모습', '나가는 차례', '고치기'];
@@ -17,17 +16,83 @@
   const WHY = '홈페이지에 실을 수 없는 글';
   const MAXMASK = 12;
   const MAIL = 'battalions5533@gmail.com';
-  const BADWORD = /카지노|casino|바카라|토토|슬롯|룰렛|배당/i;
+  const BADWORD = /\uce74\uc9c0\ub178|casino|바카라|토토|슬롯|룰렛|배당/i;
 
   const fresh = () => ({ step: 0, design: 'deep', opt: {}, box: {}, off: {}, edit: 'logo', masks: [], mi: -1, reqs: [], hist: [], memo: '', thumb: '', auto: '', ask: '', pick: {}, smemo: '',
     f: { org: '', name: '', d1: '', d2: '', time: '', place: '', gtd: '', link: '' }, col: null, w: 0, h: 0, file: '' });
   let X = fresh(), IMG = null, SRC = '', note = '', busy = '';
   try { const v = OH.store.obj('hpic'); if (v && v.f) X = Object.assign(fresh(), v); SRC = OH.store.get('hpic_img', '') || ''; } catch (e) { }
   X.reqs = (Array.isArray(X.reqs) ? X.reqs : []).map(r => typeof r === 'string' ? { slot: 'all', text: r, chips: [], st: 0 } : r);
-  const save = () => { try { OH.store.set('hpic', X); } catch (e) { } };
+  const save = () => {  if (LOOK) return; if (NET()) return stash();  try { OH.store.set('hpic', X); } catch (e) { } };
   const saveImg = () => { try { OH.store.set('hpic_img', SRC); } catch (e) { note = '이 기기에 그림을 남길 자리가 모자랍니다. 화면을 닫으면 그림은 다시 올려야 합니다.'; } };
   const load = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-  if (SRC) load(SRC).then(i => { IMG = i; findQR(); if (!X.auto) X.auto = analyze(i).auto; if (OH.S.tab === 'hpic') OH.render(); }).catch(() => { SRC = ''; });
+  if (SRC) load(SRC).then(i => {  if (LOOK || NET()) return;  IMG = i; findQR(); if (!X.auto) X.auto = analyze(i).auto; if (OH.S.tab === 'hpic') OH.render(); }).catch(() => { SRC = ''; });
+
+
+
+
+  let LOOK = false;
+  const NET = () => { if (LOOK) return null; const n = OH.BLOCKS.hostnet; return n && n.seat() ? n : null; };
+  const P = OH.store.obj('hpic_works'); let cur = '', went = '';
+  const works = () => { const s = NET().seat().place; return P[s] = P[s] && typeof P[s] === 'object' ? P[s] : {}; };
+  const SETK = ['design', 'opt', 'box', 'off', 'masks', 'pick', 'f', 'col', 'w', 'h'];
+  const picUrl = id => '/api/pic/' + encodeURIComponent(id);
+  function stash() { if (!NET() || !cur) return; const w = works()[cur] || (works()[cur] = {}); const { hist, ...x } = X; w.x = x; w.at = Date.now(); OH.store.set('hpic_works', P); }
+  async function show(id, step) {
+    stash(); const w = works()[id], p = NET().post(id), b = p && ((p.next && (p.next.body || p.next)) || p.body); if (!w && !b) return;
+    cur = id; went = ''; const org = NET().seat().name;
+    X = Object.assign(fresh(), w ? w.x : back1(b.set, b.글));  X.f = Object.assign(fresh().f, X.f); if (!X.f.org) X.f.org = org; X.reqs = Array.isArray(X.reqs) ? X.reqs : [];
+    X.step = step != null ? step : w ? X.step : 2; X.pid = X.pid || (w && w.pid) || (b && b.그림) || ''; cache = {}; IMG = null; SRC = ''; note = ''; busy = 'x'; OH.render();
+    try { const c0 = await load(MEM[id] || picUrl(X.pid)); if (cur !== id) return; IMG = c0; SRC = MEM[id] || picUrl(X.pid); if (!X.col) { const a = analyze(IMG); X.col = a.col; X.box = a.box; X.auto = a.auto; } await findQR(); }
+    catch (e) { if (cur !== id) return; note = '포스터 그림을 불러오지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'; X.step = 0; }
+    busy = ''; if (cur === id) { stash(); if (OH.S.tab === 'hpic') OH.render(); }
+  }
+  const MEM = {};
+  async function many(files, into) {
+    const l = [...files].filter(f => /^image\//.test(f.type)).slice(0, into ? 1 : 10), made = []; if (!l.length) { note = '그림 파일(jpg · png · webp)을 골라 주세요.'; return OH.render(); }
+    stash(); const place = NET().seat().place, org = NET().seat().name; let fail = '';
+    for (let i = 0; i < l.length; i++) {
+      busy = `${l.length}장 가운데 ${i + 1}번째를 올리는 중…`; note = ''; OH.render();
+      const url = URL.createObjectURL(l[i]);
+      try {
+        const im = await load(url), k = Math.min(1, MAX / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const r = await window.OHA.pic(l[i], place);
+        if (!r.ok) { fail = r.code === 'net' ? '인터넷이 끊겨 그림을 올리지 못했습니다. 이어진 뒤 다시 골라 주세요.' : r.msg || '그림을 올리지 못했습니다.'; continue; }
+        const src = c.toDataURL('image/jpeg', .86), g = await load(src), a = analyze(g), id = into || NET().newId('b'), x = fresh(), o = into && works()[into] && works()[into].x;
+        if (o) ['f', 'design', 'opt', 'pick', 'thumb', 'reqs', 'memo', 'picked'].forEach(k => { if (o[k] != null) x[k] = o[k]; });
+        x.f.org = org; x.col = a.col; x.box = a.box; x.auto = a.auto; x.w = im.width; x.h = im.height; x.file = l[i].name; x.pid = r.id; if (a.auto === 'card' && a.box.logo[0] + a.box.logo[2] / 2 > .65) x.off = { logo: true }; delete x.hist;
+        MEM[id] = src; P[place] = P[place] || {}; P[place][id] = { x, pid: r.id, at: Date.now() + i }; made.push(id);
+      } catch (e) { fail = '열 수 없는 그림이 있습니다. 다른 파일로 올려 주세요.'; }
+      URL.revokeObjectURL(url);
+    }
+    busy = ''; if (!OH.store.set('hpic_works', P)) fail = '이 폰의 저장 공간이 모자랍니다. 보낸 뒤 다시 올려 주세요.';
+    if (into && made.length) { cur = ''; NET().calm(into); }
+    if (made.length) await show(made[0], 0); note = [into && made.length ? '사진을 바꿨습니다. 적은 글은 그대로입니다.' : made.length > 1 ? `포스터 ${made.length}장을 올렸습니다. 한 장씩 적고 보내 주세요.` : '', !into && [...files].length > 10 ? '한 번에 10장까지 받습니다. 나머지는 다시 골라 주세요.' : '', fail].filter(x => x).join(' '); OH.render();
+  }
+  const waiting = () => Object.entries(works()).sort((a, b) => a[1].at - b[1].at);
+  const strip = () => { const l = waiting(); return l.length < 2 && cur ? '' : l.length ? `<h3>보내기 전 포스터 ${l.length}장</h3><div class="hp-ours">${l.map(([id, w], i) => btn('work', `<b>${i + 1}. ${esc(w.x.f.name || '이름을 아직 안 적은 포스터')}</b><small>${esc(w.x.file || '')}</small>`, id === cur, id)).join('')}</div>` : ''; };
+  const need = () => [!F().name.trim() && '대회 이름', !F().d1 && '시작 날짜'].filter(x => x);
+  function sendBox() {
+    const net = NET(), n = need(), rest = waiting().filter(([id]) => id !== cur);
+    if (went === cur) return `<div id="hp_net">${net.stBox(cur)}</div>${!net.busy(cur) && (net.failed(cur) || (net.post(cur) || {}).st === 'no') ? btn('step', '고치기 ›', true, 0, ' data-next="1"') : ''}${rest.length ? btn('work', `다음 포스터 — ${esc(rest[0][1].x.f.name || rest[0][1].x.file || '이름 없음')} ›`, true, rest[0][0], ' data-next="1"') : ''}${btn('sat', '처음으로', false, null, ' data-next="1"')}`;
+    return `<div class="hp-mail"><h3>보내기</h3><p class="hp-s">보내시면 확인하고 걸어 드립니다. 확인 전에는 손님에게 보이지 않습니다. 고쳐 달라고 적으신 말도 함께 갑니다.</p>
+      ${n.length ? `<div class="hp-warn">${n.join(' · ')} 칸이 비어 있습니다. ${btn('step', '적으러 가기', false, 0)}</div>` : ''}${badList().length ? hidden() : ''}${say().length > 300 ? '<div class="hp-warn" role="alert">고쳐 달라고 적으신 말이 깁니다. 모두 합쳐 300자 안으로 줄여 주세요.</div>' : ''}
+      ${btn('post', net.post(cur) ? '고친 것 보내기' : '이대로 보내기', true, null, ' data-next="1"' + (n.length || badList().length || say().length > 300 || (F().d1 && F().d2 && F().d2 < F().d1) ? ' disabled' : ''))}</div>`;
+  }
+  const say = () => X.reqs.map(r => `${SLOTN[r.slot] || '전체'}: ${[...(r.chips || []).map(c => (CHIPS.find(x => x[0] === c) || [])[1]), String(r.text || '').split(/[\r\n]+/).join(' ')].filter(x => x).join(' · ')}`).join('\n');
+  const setOf = () => { const o = {}; SETK.forEach(k => { if (X[k] != null) o[k] = X[k]; }); const c = JSON.parse(JSON.stringify(o)); c.opt = Object.assign({}, c.opt, { _t: X.thumb || '', _a: X.auto || '', _r: X.reqs.map(r => ({ slot: r.slot, chips: r.chips || [], st: r.st || 0 })) }); if (c.f) delete c.f.link; return c; };
+  const words1 = (r, line) => String(line || '').replace(/^[^:]*: ?/, '').split(' · ').filter(t => t && !(r.chips || []).some(c => (CHIPS.find(x => x[0] === c) || [])[1] === t)).join(' · ');
+  const look1 = () => `<div class="hp"><style>body:has(.hp) *:not(:has(.hp)):not(.hp):not(.hp *),#app:has(.hp)::before,#app:has(.hp)::after,body:has(.hp)::before,body:has(.hp)::after{display:none!important}</style><h1>자리별 모습</h1>${note ? `<p class="hp-warn" role="alert">${esc(note)}</p>` : ''}${!IMG ? '<p>그림을 불러오는 중…</p>' : [['band', 390, '폰'], ['band', 1200, 'PC'], ['square', 320, '폰 · PC'], ['side', 160, 'PC 옆 자리'], ['first', 390, '폰'], ['cal', 390, '폰'], ['row', 390, '폰'], ['pop', 390, '폰']].map(([k, w, t], i, l) => (i && l[i - 1][0] === k ? '' : `<h3>${SLOTN[k]}</h3>`) + view1(k, w, t)).join('')}</div>`;
+
+  function tidy(set) {
+    const o1 = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, s = o1(set), c = {}, one = (l, v) => l.some(x => x[0] === v) ? v : '', nums = v => Array.isArray(v) && v.length === 4 && v.every(n => typeof n === 'number' && isFinite(n)) ? v.slice() : null, yes = (l, v) => { const r = {}; l.forEach(([k]) => { if (o1(v)[k]) r[k] = true; }); return r; }, f = o1(s.f), k6 = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v), o = o1(s.opt);
+    if (one(DESIGNS, s.design)) c.design = s.design; c.opt = yes(FIX, o); c.off = yes(Object.entries(BOXES), s.off); c.pick = yes(CHIPS, s.pick); c.box = {}; Object.keys(BOXES).forEach(k => { const v = nums(o1(s.box)[k]); if (v) c.box[k] = v; });
+    c.masks = (Array.isArray(s.masks) ? s.masks : []).map(m => nums(o1(m).b)).filter(b => b).slice(0, MAXMASK).map(b => ({ why: WHY, b })); if (k6(o1(s.col).bg) && k6(s.col.acc)) c.col = { bg: s.col.bg, acc: s.col.acc };
+    c.f = {}; Object.keys(fresh().f).forEach(k => { if (typeof f[k] === 'string') c.f[k] = f[k].slice(0, 300); }); ['d1', 'd2'].forEach(k => { if (c.f[k] && !/^\d{4}-\d\d-\d\d$/.test(c.f[k])) c.f[k] = ''; }); if (c.f.time) c.f.time = c.f.time.replace(/[<>"'&]/g, '');
+    ['w', 'h'].forEach(k => { if (typeof s[k] === 'number' && s[k] > 0 && s[k] < 1e5) c[k] = s[k]; }); c.opt._t = one(THUMBS, o._t); c.opt._a = one(THUMBS, o._a);
+    c.opt._r = (Array.isArray(o._r) ? o._r : []).slice(0, 40).map(o1).map(r => ({ slot: typeof r.slot === 'string' && Object.prototype.hasOwnProperty.call(SLOTN, r.slot) ? r.slot : 'all', chips: (Array.isArray(r.chips) ? r.chips : []).filter(x => one(CHIPS, x)), st: [0, 1, 2].includes(r.st) ? r.st : 0 })); return c;
+  }
+  function back1(set, t) { const c = tidy(set), o = c.opt; c.thumb = o._t || ''; c.auto = o._a || ''; const ls = String(t || '').split('\n'); c.reqs = (Array.isArray(o._r) ? o._r : []).map((r, i) => ({ ...r, text: words1(r, ls[i]) })); delete o._t; delete o._a; delete o._r; c.opt = o; c.checked = true; return c; }
 
 
   const lum = c => (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000;
@@ -273,7 +338,8 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
 #ad_top .hpd .hp-logo{width:100%;height:100%;object-fit:contain;position:static}
 #ad_top .hpd .ad-body{display:block;flex:1;min-width:0;text-align:left;color:var(--fg)}#ad_top .hpd .ad-who,#ad_top .hpd .ad-fact{display:block;min-width:0;margin:0}
 #ad_top .hpd .ad-who b{color:var(--fg);display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ad_top .hpd .ad-gtd{color:var(--hi);display:block;font-weight:900;font-size:22px;line-height:1.15;white-space:nowrap}
+#ad_top .hpd .ad-gtd{color:var(--hi);display:block;font-weight:900;font-size:22px;line-height:1.15;white-space:nowrap;overflow:visible;text-overflow:clip}
+@media (min-width:840px){#ad_top .hpd:not(.hp-type) .ad-body{min-width:min-content}#ad_top .hpd:not(.hp-type) .ad-who,#ad_top .hpd:not(.hp-type):not(.o-date) .ad-line{contain:inline-size}#ad_top .hpd:not(.hp-type) .hp-thumb{flex-shrink:1;min-width:0}}
 #ad_top .hpd .ad-line{color:var(--fg);display:block;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ad_top .hpd .hp-thumb{flex:none;height:100%;width:70px;object-fit:cover;border-radius:4px}
 #ad_top .hpd .hp-art{display:block;height:20px;max-width:100%;object-fit:contain;object-position:left}
@@ -403,6 +469,7 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
   const undoBtn = () => btn('undo', `↶ 되돌리기${X.hist.length ? ' (' + X.hist.length + ')' : ''}`, false, null, X.hist.length ? '' : ' disabled');
 
   function ours() {
+     if (NET()) return NET().evs().filter(e => e.rows.length && e.end >= OH.TODAY).map(e => { const m = e.rows.find(r => r.main) || e.rows.slice().sort((a, b) => (parseFloat(b.gtd) || 0) - (parseFloat(a.gtd) || 0))[0], t = e.rows.filter(r => r.d === e.start && r.t).map(r => r.t).sort()[0] || ''; return { key: e.id, mine: false, f: { org: NET().seat().name, name: e.name, d1: e.start, d2: e.end, time: t, place: e.place || '', gtd: m && m.gtd || '' } }; });
     const fr = OH.D.앞포스터 || [], who = OH.hpicWho || '';
     const list = (OH.D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= OH.TODAY).map(h => {
       const a = fr.find(p => p.시작 === h.기간.시작 && p.끝 === h.기간.끝 && h.이름.split(' · ').some(w => String(p.이름).includes(w)));
@@ -424,15 +491,15 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
     return `<h3>대회 이름 · 날짜 · GTD</h3>
       ${list.length ? `<p class="hp-s">우리 일정에 있는 대회면 누르세요. 아는 칸이 저절로 채워집니다.</p><div class="hp-ours">${list.map((o, i) => btn('ours', `<b>${esc(o.f.name || o.f.org)}</b><small>${esc(md(o.f.d1))}${o.f.d2 !== o.f.d1 ? '~' + esc(md(o.f.d2)) : ''}${o.f.place ? ' · ' + esc(o.f.place) : ''}${o.mine ? ' · 우리 회사' : ''}</small>`, X.picked === o.key, i)).join('')}</div>${X.picked ? '<p class="hp-s" role="status">일정에서 채웠습니다. 빈 칸은 우리 자료에 없는 것입니다. 포스터와 맞는지 확인해 주세요.</p>' : ''}` : ''}
       ${X.old ? `<div class="hp-warn" role="alert">아래 칸에 <b>앞에 적은 글이 그대로</b> 남아 있습니다. 다른 대회면 비우고 새로 적어 주세요.<br>${btn('wipe', '적은 글 모두 비우기', false)}</div>` : ''}
-      ${field('name', '대회 이름')}<div class="hp-two">${field('d1', '시작 날짜', 'date')}${field('d2', '끝 날짜', 'date')}</div>${field('gtd', 'GTD', 'text', '포스터에 적힌 그대로')}${field('org', '주최 대회사')}${field('time', '첫날 시작 시각', 'time')}${field('place', '장소')}${field('link', '대회 안내 링크(없으면 비움)', 'url', 'https://')}
+      ${field('name', '대회 이름')}<div class="hp-two">${field('d1', '시작 날짜', 'date')}${field('d2', '끝 날짜', 'date')}</div>${field('gtd', 'GTD', 'text', '포스터에 적힌 그대로')}${field('org', '주최 대회사')}${field('time', '첫날 시작 시각', 'time')}${field('place', '장소')}${ NET() ? '' :  field('link', '대회 안내 링크(없으면 비움)', 'url', 'https://')}
       <p class="hp-s">그림 속 글은 저절로 읽지 않습니다. 빈 칸은 포스터를 보고 적어 주세요.</p>${hidden()}`;
   }
-  const reqList = (items, see) => !items.length ? '' : `<ol class="hp-reqs">${items.map(({ r, i }) => {
+  const reqList = (items, see) => !items.length ? '' :  NET() ? `<ol class="hp-reqs">${items.map(({ r, i }) => `<li><b>${SLOTN[r.slot] || '전체'}</b><span>${esc([...(r.chips || []).map(c => (CHIPS.find(x => x[0] === c) || [])[1]), r.text].filter(x => x).join(' · '))}</span><span class="hp-s">${[(r.chips || []).length ? '고른 것은 위 모습에 바로 넣었습니다.' : '', r.text ? '적은 말은 보내시면 읽고 고쳐 드립니다.' : ''].filter(x => x).join(' ')}</span><div class="hp-tabs">${see && r.slot !== 'all' ? btn('see', '이 자리 보러 가기', false, r.slot) : ''}${btn('unreq', '빼기', false, i)}</div></li>`).join('')}</ol>` :   `<ol class="hp-reqs">${items.map(({ r, i }) => {
     const what = [...(r.chips || []).map(c => (CHIPS.find(x => x[0] === c) || [])[1]), r.text].filter(x => x).join(' · ');
     return `<li><b>${SLOTN[r.slot] || '전체'}</b><span>${esc(what)}</span><div class="hp-st">${ST.map((s, k) => `<i class="${k === r.st ? 'on' : ''}"${k === r.st ? ' aria-current="step"' : ''}>${s}</i>`).join('<u>→</u>')}</div>${r.st === 2 ? `<span class="hp-s">${(r.chips || []).length ? '고른 것은 이 자리 모습에 넣어 보였습니다. ' : ''}${r.text ? '적은 말은 사람이 읽고 고치는 것이라, 여기서는 그림이 안 바뀝니다.' : ''}</span>` : ''}<div class="hp-tabs">${r.st < 2 ? btn('next', `‘${ST[r.st + 1]}’ 때 모습 미리 보기`, false, i) : ''}${see && r.slot !== 'all' ? btn('see', '이 자리 보러 가기', false, r.slot) : ''}${btn('unreq', '빼기', false, i)}</div></li>`;
   }).join('')}</ol>`;
   const reqsOf = slot => X.reqs.map((r, i) => ({ r, i })).filter(x => !slot || x.r.slot === slot);
-  const honest = '<p class="hp-s">적으신 것은 <b>이 기기에만</b> 남습니다. 보내시려면 ‘4 나가는 차례’나 ‘5 고치기’의 <b>메일로 보내기</b>를 눌러 주세요.</p>';
+  const honest =  () => NET() ? '<p class="hp-s">적으신 것은 <b>보내기</b>를 누르면 함께 갑니다.</p>' :  '<p class="hp-s">적으신 것은 <b>이 기기에만</b> 남습니다. 보내시려면 ‘4 나가는 차례’나 ‘5 고치기’의 <b>메일로 보내기</b>를 눌러 주세요.</p>';
   function mailText() {
     const f = F(), line = (t, v) => `${t}: ${String(v || '').trim()}`;
     return ['대회 광고 신청', '', line('주최', f.org), line('대회 이름', f.name), line('날짜', f.d1 ? when() : ''), line('장소', f.place), line('GTD', f.gtd), line('안내 링크', link()),
@@ -441,14 +508,16 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
       ...(X.reqs.length ? ['', '고쳐 주실 것', ...X.reqs.map((r, i) => `${i + 1}. ${SLOTN[r.slot] || '전체'} — ${[...(r.chips || []).map(c => (CHIPS.find(x => x[0] === c) || [])[1]), r.text].filter(x => x).join(' · ')}`)] : []),
       '', '포스터 원본 파일을 이 메일에 붙이겠습니다.', '금액을 안내해 주세요.'].join('\n');
   }
-  const mailBox = () => `<div class="hp-mail"><h3>맡기기 · 메일로 보내기</h3><p class="hp-s">누르면 손님의 메일 앱이 열리고 적은 내용이 담깁니다. 포스터 원본 파일을 붙여 보내 주세요. 금액은 메일로 안내해 드립니다.</p>
+  const mailBox = () =>  NET() ? sendBox() :  `<div class="hp-mail"><h3>맡기기 · 메일로 보내기</h3><p class="hp-s">누르면 손님의 메일 앱이 열리고 적은 내용이 담깁니다. 포스터 원본 파일을 붙여 보내 주세요. 금액은 메일로 안내해 드립니다.</p>
       <a class="hp-b hp-a on" href="mailto:${MAIL}?subject=${encodeURIComponent('대회 광고 신청 ' + F().name.trim())}&body=${encodeURIComponent(mailText())}">메일로 보내기</a>${btn('copy', '적은 내용 복사', false)}<p class="hp-s" role="status">${X.copied ? (X.copied === 1 ? '복사했습니다. 메일에 붙여 넣어 ' + MAIL + ' 로 보내 주세요.' : '복사가 안 됩니다. 아래 글을 길게 눌러 복사해 주세요.') : '메일 주소 ' + MAIL}</p>${X.copied === 2 ? `<pre class="hp-pre">${esc(mailText())}</pre>` : ''}</div>`;
   const fixBox = slot => {
     const open = X.ask === slot;
-    return `<div class="hp-fix" id="hp-fix-${slot}">${btn('ask', open ? '닫기' : '이 자리만 고쳐 주세요', false, slot, ` aria-expanded="${open}"`)}${open ? `<div class="hp-ask">${CHIPPABLE.includes(slot) ? `<div class="hp-tabs">${CHIPS.map(([k, v]) => btn('chip', v, !!X.pick[k], k)).join('')}</div>` : ''}<label class="hp-l">이 자리에 바라는 것<textarea data-f="smemo" rows="2" maxlength="300">${esc(X.smemo)}</textarea></label>${btn('send', '이대로 부탁하기', true, slot)}${note ? `<p class="hp-warn" role="alert">${esc(note)}</p>` : ''}${honest}</div>` : ''}${reqList(reqsOf(slot))}</div>`;
+    return `<div class="hp-fix" id="hp-fix-${slot}">${btn('ask', open ? '닫기' : '이 자리만 고쳐 주세요', false, slot, ` aria-expanded="${open}"`)}${open ? `<div class="hp-ask">${CHIPPABLE.includes(slot) ? `<div class="hp-tabs">${CHIPS.map(([k, v]) => btn('chip', v, !!X.pick[k], k)).join('')}</div>` : ''}<label class="hp-l">이 자리에 바라는 것<textarea data-f="smemo" rows="2" maxlength="300">${esc(X.smemo)}</textarea></label>${btn('send', '이대로 부탁하기', true, slot)}${note ? `<p class="hp-warn" role="alert">${esc(note)}</p>` : ''}${honest()}</div>` : ''}${reqList(reqsOf(slot))}</div>`;
   };
   const V = [
-    () => `<p>대회 포스터 <b>원본 한 장</b>을 올리면 가로 띠 · 세로 광고 · 네모 카드 · 대회 창 · 달력 띠 · 첫 화면 모습을 바로 보여 드립니다.</p>
+    () =>  NET() ? `<p>포스터 <b>원본</b>을 올리면 가로 띠 · 세로 광고 · 네모 카드 같은 자리마다 바뀐 모습을 바로 보여 드립니다. <b>여러 장</b>을 한 번에 고르셔도 됩니다.</p>
+      ${strip()}<label class="hp-drop${cur ? ' small' : ''}">${busy ? esc(busy === 'x' ? '그림을 불러오는 중…' : busy) : cur ? '포스터 더 올리기' : '여기를 눌러 포스터 고르기'}<input type="file" accept="image/*" multiple data-f="file"${busy ? ' disabled' : ''}></label>
+      <p class="hp-s">확인이 끝나기 전에는 손님에게 보이지 않습니다.</p>${cur && IMG ? `<img class="hp-now" src="${clean().full}" alt="올린 포스터"><label class="hp-drop small">사진만 바꾸기 (적은 글은 그대로)<input type="file" accept="image/*" data-f="swap"${busy ? ' disabled' : ''}></label>${form()}${X.checked ? next(2, '자리별 모습 보기 ›') + btn('step', '‹ 가릴 곳 다시 보기', false, 1, ' data-next="1"') : next(1, '다음: 가릴 곳 확인 ›')}${NET().offable(cur) ? btn('offnow', '내리기', false, null, ' data-next="1"') : btn('away', X.away ? '한 번 더 누르면 이 폰에서 지웁니다' : '보내기 전 포스터 지우기', false, null, ' data-next="1"')}` : ''}` :  `<p>대회 포스터 <b>원본 한 장</b>을 올리면 가로 띠 · 세로 광고 · 네모 카드 · 대회 창 · 달력 띠 · 첫 화면 모습을 바로 보여 드립니다.</p>
       <label class="hp-drop${SRC ? ' small' : ''}">${busy ? '그림을 읽는 중…' : SRC ? '다른 포스터 올리기' : '여기를 눌러 포스터 고르기'}<input type="file" accept="image/*" data-f="file"></label>
       <p class="hp-s">그림은 이 기기 안에서만 다룹니다. 어디로도 보내지 않습니다. 광고 금액은 메일로 안내해 드립니다.</p>${SRC && X.reqs.length ? `<p class="hp-warn">다른 포스터를 올리면 지금 부탁한 것 ${X.reqs.length}건과 손본 것은 지워집니다.</p>` : ''}${SRC ? `<img class="hp-now" src="${IMG ? clean().full : ''}" alt="올린 포스터"><p class="hp-s">${esc(X.file)} · ${X.w}×${X.h}</p>${form()}${X.checked ? next(2, '자리별 모습 보기 ›') + btn('step', '‹ 가릴 곳 다시 보기', false, 1, ' data-next="1"') : next(1, '다음: 가릴 곳 확인 ›')}` : ''}`,
     () => {
@@ -459,7 +528,7 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
       const m = X.masks[X.mi];
       const card = (mk, i) => `<li class="${i === X.mi ? 'on' : ''}"><b>가림 ${i + 1}</b><img src="${zoomOf(mk.b)}" alt="가린 뒤 미리보기 ${i + 1}">${i === X.mi ? `<div class="hp-nudge">${[['up', '▲ 위로'], ['down', '▼ 아래로'], ['tall', '위아래 넓게'], ['thin', '위아래 좁게'], ['wide', '옆으로 넓게'], ['narrow', '옆으로 좁게']].map(([k, v]) => btn('nudge', v, false, k)).join('')}</div>` : ''}<div class="hp-tabs">${i === X.mi ? '' : btn('pickm', '자리 다듬기', false, i)}${btn('unmask', '없애기', false, i)}</div></li>`;
       return `<h3>홈페이지에 실을 수 없는 글이 있나요?</h3>
-        <p>도박·카지노 매체의 이름·로고, 룰렛·배당, 후원과 추첨을 묶은 글은 실을 수 없습니다. 이런 글은 저절로 알아보지 못하니 한 번 훑어봐 주세요.</p>
+        <p>홀덤 대회와 상관없는 곳의 이름·로고, 후원과 추첨을 묶은 글은 실을 수 없습니다. 저절로 알아보지 못하니 한 번 훑어봐 주세요.</p>
         <p class="hp-how"><b>있으면 그 글 위를 손가락으로 옆으로 그어 주세요.</b><br>그 줄이 가려집니다. 글 앞의 작은 로고 그림에도 이름이 있으면 로고부터 그어 주세요. 위아래로 밀면 화면이 움직입니다.</p>
         <p class="hp-s">대회사의 QR·링크는 가리지 않습니다. 그대로 두세요.</p>
         <div class="hp-stage" style="max-width:min(100%,${Math.round(760 * IMG.width / IMG.height)}px)"><img src="${clean().full}" alt="올린 포스터">${boxes.map(k => box(X.box[k], BOXES[k], k)).join('')}${X.masks.map((mk, i) => box(mk.b, '가림 ' + (i + 1), 'm', i)).join('')}</div>
@@ -489,7 +558,7 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
       const end = F().d1 ? day(d2()) : '대회 끝나는 날', off = F().d1 ? day(addDay(d2(), 1)) : '끝난 다음 날';
       const when1 = (t, a, c) => `<li><b>${t}</b><span>${a}</span><small>${c}</small></li>`;
       const run = `확인이 끝난 날 ~ ${end}`;
-      return `<h3>자리마다 언제부터 언제까지</h3>${F().d1 && d2() < OH.TODAY ? '<div class="hp-warn" role="alert">이미 끝난 날짜입니다. 지금 올리면 띠 · 광고 · 첫 화면에는 나가지 않습니다.</div>' : ''}<ul class="hp-when">
+      return `<h3>자리마다 언제부터 언제까지</h3>${ NET() ? '<p class="hp-s"><b>지금은 확인이 끝나면 첫 화면 추천 자료에 들어갑니다. 다른 자리는 아직 준비하고 있습니다.</b></p>' :  ''}${F().d1 && d2() < OH.TODAY ? '<div class="hp-warn" role="alert">이미 끝난 날짜입니다. 지금 올리면 띠 · 광고 · 첫 화면에는 나가지 않습니다.</div>' : ''}<ul class="hp-when">
         ${when1('가로 띠', run, `${off}부터 내림`)}
         ${when1('세로 광고', run, `${off}부터 내림 · 화면 폭 1500 이상 PC`)}
         ${when1('네모 카드', run, `${off}부터 내림`)}
@@ -497,16 +566,16 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
         ${when1('대회 창 · 일정 줄', run, `${off}부터는 지난 기록`)}
         ${when1('달력 띠', '확인이 끝난 날 ~ 계속', '끝난 뒤에도 지난 기록으로 남음')}
         </ul>
-        <h3>맡기시면 이 차례로 나갑니다</h3><p class="hp-s">이 화면은 모습을 미리 보는 곳입니다. 실제로 싣는 것은 메일로 신청해 주세요. 광고 금액은 메일로 안내해 드립니다.</p><ol class="hp-flow">
+        <h3>맡기시면 이 차례로 나갑니다</h3><p class="hp-s">${ NET() ? '보내시면 사람이 확인하고, 걸 자리와 기간을 정해 걸어 드립니다.' :  '이 화면은 모습을 미리 보는 곳입니다. 실제로 싣는 것은 메일로 신청해 주세요. 광고 금액은 메일로 안내해 드립니다.'}</p><ol class="hp-flow">
         ${li('포스터 올리기', '원본 한 장과 날짜·장소·GTD 를 적습니다.', '올린 날')}
         ${li('확인', '사람이 날짜·GTD·링크를 원본과 맞춰 보고, 가려지는 곳이 있으면 알려 드립니다. 확인 전에는 아무것도 나가지 않습니다.', '올린 뒤')}
         ${li('함께 켜짐', '가로 띠 · 세로 광고 · 네모 카드 · 첫 화면 칸 · 달력 띠 · 대회 창 · 일정 줄이 한 번에 켜집니다.', '확인이 끝나면')}
-        ${li('새틀 펍 이어짐', '새틀라이트를 여는 펍을 고르면 그 펍 화면과 대회 창이 서로 이어집니다.', F().d1 ? `${day(d1())} 전까지` : '시작 전까지')}
+        ${ NET() ? '' :  li('새틀 펍 이어짐', '새틀라이트를 여는 펍을 고르면 그 펍 화면과 대회 창이 서로 이어집니다.', F().d1 ? `${day(d1())} 전까지` : '시작 전까지')}
         ${li('대회 기간', '오늘 열리는 큰 대회에 올라갑니다. 일정이 바뀌면 다시 올려 주세요.', when())}
         ${li('끝난 뒤 정리', '띠 · 세로 광고 · 네모 카드 · 첫 화면에서 내려가고, 달력에는 지난 기록만 남습니다.', `${off}부터`)}
-        </ol>${mailBox()}<p class="hp-s">새틀 펍은 대회사 화면에서 회사에 들어가 내 대회를 누른 뒤 ‘새틀 펍’에서 고릅니다.</p>${btn('sat', '대회사 화면으로 가기', false)}${next(4)}`;
+        </ol>${mailBox()}${ NET() ? '' :  `<p class="hp-s">새틀 펍은 대회사 화면에서 회사에 들어가 내 대회를 누른 뒤 ‘새틀 펍’에서 고릅니다.</p>${btn('sat', '대회사 화면으로 가기', false)}`}${ went && went === cur ? '' :  next(4,  NET() ? '고칠 점 적기 ›' : undefined )}`;
     },
-    () => `<h3>부탁한 것 ${X.reqs.length}건</h3>${honest}${X.reqs.length ? reqList(reqsOf(), true) : '<p class="hp-s">아직 없습니다. ‘3 자리별 모습’에서 자리 아래 ‘이 자리만 고쳐 주세요’를 눌러 주세요.</p>'}
+    () => `<h3>부탁한 것 ${X.reqs.length}건</h3>${honest()}${X.reqs.length ? reqList(reqsOf(), true) : '<p class="hp-s">아직 없습니다. ‘3 자리별 모습’에서 자리 아래 ‘이 자리만 고쳐 주세요’를 눌러 주세요.</p>'}
       <h3>모든 자리를 한 번에 바꾸기</h3><p class="hp-s">누르면 바로 바뀝니다. 마음에 안 들면 <b>되돌리기</b>를 누르세요.</p>
       <div class="hp-tabs">${FIX.filter(([k]) => k !== 'art' || X.auto !== 'card').map(([k, v]) => btn('fix', v, !!X.opt[k], k)).join('')}</div>
       ${thumbBtns()}
@@ -519,9 +588,11 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
       ${btn('step', '‹ 자리별 모습 다시 보기', false, 2)}`,
   ];
   function view() {
-    if (!IMG && X.step) X.step = 0;
+     if (LOOK) return look1(); if (NET()) return '<div class="hp"><h1>포스터 올리기</h1><p>대회사 화면의 [포스터 사진 고르기]에서 올려 주세요.</p>' + btn('sat', '대회사 화면으로', true) + '</div>'; if (!OH.BLOCKS.hostnet && /[?&]my=1(?=&|$)/.test(location.search)) return '<div class="hp"><p>불러오는 중입니다.</p></div>'; if (OH.BLOCKS.hostnet && OH.BLOCKS.hostnet.MY && !NET()) return '<div class="hp"><h1>포스터 올리기</h1>' + OH.BLOCKS.hostnet.top() + btn('sat', '대회사 화면으로', true) + '</div>'; if (NET() && !cur) { IMG = null; if (busy === 'x') busy = ''; }
+    if (!IMG && X.step  && busy !== 'x' ) X.step = 0;
+     if (NET() && !IMG && X.step) return `<div class="hp"><h1>포스터 올리기</h1><p>그림을 불러오는 중…</p></div>`;
     if (X.step > 1 && X.step !== 3 && !X.checked) X.step = 1;
-    return `<div class="hp" data-form="hpic"><h1>포스터 올리기</h1>
+    return `<div class="hp" data-form="hpic">${ NET() ? btn('sat', '‹ 처음으로', false) : '' }<h1>포스터 올리기</h1>${ NET() ? `<div class="hs">${OH.BLOCKS.hostnet.top()}</div>${cur && went !== cur ? `<div id="hp_net">${NET().stBox(cur)}</div>` : ''}` : '' }
       <nav class="hp-steps">${STEPS.map((s, i) => btn('step', `<i>${i + 1}</i>${s}`, X.step === i, i, !IMG && i ? ' disabled' : '')).join('')}</nav>
       ${X.step === 0 && note ? `<p class="hp-warn" role="alert">${esc(note)}</p>` : ''}${V[X.step]()}</div>`;
   }
@@ -561,7 +632,12 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
     zoom: d => { zoom(d.id); return false; },
     ask: d => { const open = X.ask === d.id; clearAsk(); note = ''; if (!open) X.ask = d.id; },
     chip: d => { X.pick = { ...X.pick, [d.id]: !X.pick[d.id] }; note = ''; },
-    send: d => { const chips = Object.keys(X.pick).filter(k => X.pick[k]), text = X.smemo.trim(); if (!chips.length && !text) { note = '바라는 것을 고르거나 적어 주세요.'; return; } remember(); X.reqs = [...X.reqs, { slot: d.id, chips, text, st: 0 }]; clearAsk(); note = ''; },
+     work: d => { show(d.id, 0); return false; },
+    offnow: () => { const id = cur, n = NET(); if (!id || !n.offable(id)) return false; n.drop(id); delete works()[id]; delete MEM[id]; OH.store.set('hpic_works', P); cur = went = ''; X = fresh(); IMG = null; SRC = ''; return A.sat(); },
+    away: () => { if (!X.away) { X.away = 1; return; } const id = cur; cur = ''; delete works()[id]; delete MEM[id]; OH.store.set('hpic_works', P); X = fresh(); IMG = null; SRC = ''; const l = waiting(); if (l.length) show(l[0][0], 0); },
+    post: () => { if (!cur || need().length || badList().length || say().length > 300) return false; if (!X.pid) { note = '그림을 다시 올려 주세요.'; return; } X.f.name = X.f.name.trim();
+      NET().savePic(cur, { 이름: X.f.name, 그림: X.pid, 글: say(), 시작: OH.TODAY < d1() ? OH.TODAY : d1(), 끝: d2(), set: setOf() }, d1(), d2()); went = cur; X.step = 3; setTimeout(() => { const e = document.getElementById('hp_net'); if (e) e.scrollIntoView({ block: 'center' }); }, 60); },
+    send: d => { const chips = Object.keys(X.pick).filter(k => X.pick[k]), text = X.smemo.trim(); if (!chips.length && !text) { note = '바라는 것을 고르거나 적어 주세요.'; return; } remember(); X.reqs = [...X.reqs, { slot: d.id, chips, text, st:  NET() && chips.length ? 2 :  0 }]; clearAsk(); note = ''; },
     next: d => { const i = +d.id; if (!X.reqs[i] || X.reqs[i].st > 1) return false; remember(); X.reqs = X.reqs.map((r, k) => k === i ? { ...r, st: r.st + 1 } : r); },
     see: d => { X.step = X.checked ? 2 : 1; note = ''; clearAsk(); setTimeout(() => { const e = document.getElementById('hp-fix-' + d.id); if (e) e.scrollIntoView({ block: 'center' }); }, 900); },
     unmask: d => { X.masks = X.masks.filter((_, i) => i !== +d.id); X.edit = X.masks.length ? 'm' : 'logo'; X.mi = X.masks.length - 1; X.checked = false; note = ''; },
@@ -569,14 +645,14 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
     fix: d => { remember(); X.opt = { ...X.opt, [d.id]: !X.opt[d.id] }; },
     plain: () => { remember(); X.opt = {}; note = ''; },
     undo: () => { note = ''; const s = X.hist.pop(); if (s) Object.assign(X, JSON.parse(s)); },
-    req: () => { const t = X.memo.trim(); if (!t) { note = '고쳐 달라는 말을 먼저 적어 주세요.'; return; } remember(); X.reqs = [...X.reqs, { slot: 'all', chips: [], text: t, st: 0 }]; X.memo = ''; note = '위 목록 맨 끝에 ‘받음’으로 남겼습니다. 이 기기에만 남습니다.'; },
+    req: () => { const t = X.memo.trim(); if (!t) { note = '고쳐 달라는 말을 먼저 적어 주세요.'; return; } remember(); X.reqs = [...X.reqs, { slot: 'all', chips: [], text: t, st: 0 }]; X.memo = ''; note =  NET() ? '위 목록에 넣었습니다. 보내기를 누르면 함께 갑니다.' :  '위 목록 맨 끝에 ‘받음’으로 남겼습니다. 이 기기에만 남습니다.'; },
     unreq: d => { remember(); X.reqs = X.reqs.filter((_, i) => i !== +d.id); },
     sat: () => { OH.S.tab = 'host'; top(); },
   };
-  function act(a, d) { if (!A[a]) return false; const r = A[a](d); save(); return r; }
+  function act(a, d) { if (!A[a]) return false;  if (NET()) { OH.BLOCKS.hostnet.clear(); if (a !== 'away') delete X.away; if (went && !['sat', 'work', 'copy'].includes(a)) went = ''; }  const r = A[a](d); save(); return r; }
   function input(el) {
     const k = el.dataset.f;
-    if (el.type === 'file') { if (el.files && el.files[0]) { take(el.files[0]); } return false; }
+    if (el.type === 'file') { if (el.files && el.files[0]) {  if (NET()) { if (!busy) many(el.files, el.dataset.f === 'swap' ? cur : ''); } else  take(el.files[0]); } return false; }
     if (k === 'memo') X.memo = el.value; else if (k === 'smemo') X.smemo = el.value; else if (k in X.f) { X.f[k] = el.value; X.picked = ''; X.copied = 0; }
     save(); return false;
   }
@@ -632,7 +708,7 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
     const s = t.querySelector('span'), sw = t.querySelector('#sw'), on = OH.S.tab === 'hpic' || OH.S.tab === 'host', ad = document.getElementById('adslot');
     if (ad) ad.style.display = on ? 'none' : '';
     if (!s) return; if (!topWas) topWas = s.textContent;
-    s.textContent = on ? '대회사 미리 보기 화면' : topWas; if (sw) sw.style.visibility = on ? 'hidden' : '';
+    s.textContent = on ?  (OH.BLOCKS.hostnet && OH.BLOCKS.hostnet.MY) ? '오버레이 사냥꾼 · 대회사 화면' :  '대회사 미리 보기 화면' : topWas; if (sw) sw.style.visibility = on ? 'hidden' : '';
   }
   function after() {
     topLine();
@@ -677,6 +753,23 @@ html,body{height:auto!important;overflow:hidden!important;margin:0}body *{pointe
   document.head.appendChild(css);
 
   OH.reg('hpic', { tab: { id: 'hpic', label: '포스터 올리기', view, solo: true }, act, input, after, stop() { },
+     net: {
+      still: () => !!document.querySelector('.hp .hp-view iframe') && !busy,
+      soft() { const e = document.getElementById('hp_net'); if (e && cur && NET()) e.innerHTML = NET().stBox(cur); },
+      open(id) { OH.S.tab = 'hpic'; top(); if (id) return show(id, NET().post(id) && !works()[id] ? 2 : null); stash(); cur = went = ''; X = fresh(); IMG = null; SRC = ''; note = busy = ''; const l = waiting(); if (l.length) show(l[0][0], 0); },
+      pick(files) { OH.S.tab = 'hpic'; top(); stash(); cur = went = ''; X = fresh(); IMG = null; SRC = ''; note = busy = ''; many([...files]); },
+      sent(id) { if (!NET() || !works()[id]) return; if (cur === id && went !== id) return; delete works()[id]; OH.store.set('hpic_works', P); if (cur === id) this.soft(); },
+      fill(id) { if (id && works()[id]) { delete works()[id]; OH.store.set('hpic_works', P); if (cur === id) { cur = ''; X = fresh(); IMG = null; } } },
+      cards() {
+        const w = works(), l = Object.entries(w).map(([id, o]) => ({ id, at: o.at, x: o.x, pid: o.pid || o.x.pid }));
+        NET().posts().filter(p => p.kind === 'banner' && p.st !== 'gone' && !w[p.id]).forEach(p => { const b = (p.next && (p.next.body || p.next)) || p.body || {}; l.push({ id: p.id, at: p.at || 0, x: { f: Object.assign(fresh().f, (b.set || {}).f, { name: b.이름 || '' }) }, pid: b.그림 }); });
+        return l.sort((a, b) => b.at - a.at).slice(0, 30).map(o => ({ id: o.id, name: o.x.f.name, when: o.x.f.d1 ? md(o.x.f.d1) + (o.x.f.d2 > o.x.f.d1 ? '~' + md(o.x.f.d2) : '') : '', src: MEM[o.id] || (o.pid ? picUrl(o.pid) : '') }));
+      },
+      async look(set, url) {
+        LOOK = true; X = Object.assign(fresh(), back1(set)); X.f = Object.assign(fresh().f, X.f); X.masks = Array.isArray(X.masks) ? X.masks : []; X.step = 2; cache = {}; IMG = null; SRC = url; note = busy = ''; OH.S.tab = 'hpic'; OH.render();
+        try { IMG = await load(url); const a = analyze(IMG); X.col = X.col || a.col; X.box = Object.assign(a.box, X.box); X.auto = X.auto || a.auto; await findQR(); } catch (e) { note = '그림을 불러오지 못했습니다.'; } OH.render();
+      },
+      get cur() { return cur; }, set: () => setOf() },
     snap: () => ({ step: X.step }), restore: v => { if (v && (IMG || !v.step)) X.step = v.step; }, test: { get state() { return X; } } });
 })();
-/*<개발*/
+

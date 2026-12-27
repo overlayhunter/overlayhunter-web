@@ -192,7 +192,41 @@ canvas.pv{display:block;width:100%;max-width:340px;height:auto;border-radius:12p
 @media (max-width:340px){#app:has(#boot) #adslot{min-height:60px}}
 @media (max-width:599px) and (orientation:portrait){#app:has(#boot) #nav{min-height:57px}}
 @media (min-width:840px) and (min-height:480px){#app:has(#boot) #adslot{min-height:84px}}
+
+html.no-fg .row>*:not(:last-child),html.no-fg .obtn>*:not(:last-child),html.no-fg .chips>*:not(:last-child),html.no-fg .name>*:not(:last-child),html.no-fg .sp-run>*:not(:last-child),html.no-fg .bk-day>*:not(:last-child){margin-right:8px}
+html.no-fg .szbox>*:not(:last-child),html.no-fg .tt-new>*:not(:last-child),html.no-fg .mw-q>*:not(:last-child),html.no-fg #ttp .bt2>*:not(:last-child),html.no-fg #ttp .bt>*:not(:last-child),html.no-fg #ttp .bt-p>*:not(:last-child),html.no-fg .sat-tk>*:not(:last-child),html.no-fg .ez-s>*:not(:last-child),html.no-fg .qz-cards>*:not(:last-child){margin-right:6px}
+html.no-fg .tt-l>*:not(:last-child){margin-right:12px}
+html.no-fg button.ad>*+*,html.no-fg .qz-fold>*+*,html.no-fg .aq-mks>*+*,html.no-fg h2>small{margin-left:10px}
+html.no-fg .mo-h>*+*,html.no-fg .hhead>*+*,html.no-fg .sp-ov>button>*+*,html.no-fg .store-one>*+*,html.no-fg .os-h>*+*{margin-left:8px}
+html.no-fg .obtn>*,html.no-fg .tt-new>*,html.no-fg #ttp .bt>*,html.no-fg .sat-tk>*,html.no-fg .hp-terms .chips>*,html.no-fg .bk .row>*,html.no-fg .row>a.main{margin-bottom:6px}
+@media (min-width:360px),(max-height:599px){html.no-fg .sp-c>.sp-p{margin:0 4px 0 -4px}}
+
+html.no-bg .tt .tt-c,html.no-bg .mw .mw-d,html.no-bg .mw .mw-r button.mw-rr,html.no-bg button.os-z{display:flex}
+html.no-bg .tt-c>b{flex:0 0 54px;margin-right:10px}html.no-bg .mw-d>b,html.no-bg .mw-rr>b{flex:0 0 48px;margin-right:8px}
+html.no-bg .tt-c>span,html.no-bg .mw-d>ul,html.no-bg .mw-rr>span,html.no-bg button.os-z>.os-s{flex:1 1 0;min-width:0}
+html.no-bg .tt-c>.tt-gt,html.no-bg .mw-d>span{flex:0 0 auto;margin-left:8px}html.no-bg button.os-z>:not(.os-s){margin:0 6px}
+@supports not (aspect-ratio:1){.hero-app{height:0;padding-top:50%}}
 </style>
+<script>
+
+
+
+
+(function (d) {
+  if (!window.CSS || !CSS.supports || CSS.supports('inset', '0')) return;
+  var r = d.documentElement, t = d.createElement('div');
+  t.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'; t.innerHTML = '<div></div><div></div>';
+  r.appendChild(t); if (t.scrollHeight < 1) r.classList.add('no-fg'); r.removeChild(t);
+  t = d.createElement('button'); t.style.cssText = 'display:grid;grid-template-columns:9px 9px;position:absolute;visibility:hidden'; t.innerHTML = '<i></i><i></i>';
+  r.appendChild(t); if (t.lastChild.offsetLeft - t.firstChild.offsetLeft < 5) r.classList.add('no-bg'); r.removeChild(t);
+  function 풀기(s) {
+    var a = s.textContent; if (a.indexOf('inset:') < 0) return;
+    s.textContent = a.replace(/\binset:\s*([^;}!]+)(!important)?/g, function (m, v, i) { v = v.trim().split(/\s+/); i = i || ''; return 'top:' + v[0] + i + ';right:' + (v[1] || v[0]) + i + ';bottom:' + (v[2] || v[0]) + i + ';left:' + (v[3] || v[1] || v[0]) + i; });
+  }
+  [].forEach.call(d.querySelectorAll('style'), 풀기);
+  if (window.MutationObserver) new MutationObserver(function (l) { l.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeName === 'STYLE') 풀기(n); }); }); }).observe(d.head, { childList: true });
+})(document);
+</script>
 <link rel="stylesheet" href="b_옷.css" data-first>
 <link rel="stylesheet" href="옷_조각/셋째판.css" data-skin3>
 <script>
@@ -238,6 +272,7 @@ addEventListener('error', e => {
   setTimeout(() => document.head.append(n), 500);
 }, true);
 </script>
+<script src="/acct.js"></script>
 <script src="data.js"></script>
 <script>
 "use strict";
@@ -264,6 +299,10 @@ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 
 
 const DEV = /*개발>*//[?&]dev=1(?=&|$)/.test(location.search) || /*<개발*/false;
+
+
+const SEAT = (() => { const dev = /*개발>*/DEV || /*<개발*/false; let s = [], look = false; try { if (/[?&]my=1(?=&|$)/.test(location.search)) s = [].concat((JSON.parse(localStorage.getItem('oh_계정_나')) || {}).seats || []); } catch (e) { } try { look = /[?&]look=1(?=&|$)/.test(location.search) && parent !== window && /^\/ops(\.html)?$/.test(parent.location.pathname); } catch (e) { } const has = k => s.some(x => x && x.kind === k); let open = false; try { open = localStorage.getItem('oh_창구') === '1'; } catch (e) { } let was = false; try { was = !s.length && /[?&]my=1(?=&|$)/.test(location.search) && !!localStorage.getItem('oh_계정_이었음'); } catch (e) { } if ((was || !open && s.length) && parent === window) location.replace('/my/');
+  return { any: dev || open && s.length > 0, shop: dev || open && has('shop'), host: dev || look || open && has('host') }; })();
 /*개발>*/
 if (!DEV) document.getElementById('top').remove();
 /*<개발*/
@@ -322,10 +361,11 @@ const MODULES = [
   { key: 'map', name: '펍 지도', on: true },
   { key: 'month', name: '월간 달력 · 오늘 한눈에', on: true },
   { key: 'over', name: '오버레이 현황', on: true },
+  { key: 'now', name: '매장 현황판 숫자', on: true },
   { key: 'cmp', name: '대회 비교', on: true },
   { key: 'pic', name: '오늘 대회 표 그림', on: true },
-  /*개발>*/{ key: 'desk', name: '대회 중(매장 리모컨)', on: true },/*<개발*/
-  /*개발>*/{ key: 'desknet', name: '매장 폰 맞추기 · 저절로 올리기', on: true },/*<개발*/
+  { key: 'desk', name: '대회 중(매장 리모컨)', on: true },
+  { key: 'desknet', name: '매장 폰 맞추기 · 저절로 올리기', on: true },
   { key: 'my', name: '내 정보 · 기록 옮기기', on: true },
   { key: 'live', name: '현황판', on: true },
   { key: 'est', name: '예상 현황판', on: true },
@@ -336,8 +376,8 @@ const MODULES = [
   { key: 'boost', name: '제휴 띄우기', on: true },
   { key: 'easy', name: '사장님 간편 시작(맛보기)', on: true },
   { key: 'login', name: '사장님 로그인·대회 입력', on: true },
-  /*개발>*/{ key: 'host', name: '대회사 화면', on: true },/*<개발*/
-  /*개발>*/{ key: 'hpic', name: '포스터 올리기', on: true },/*<개발*/
+  { key: 'host', name: '대회사 화면', on: true },
+  { key: 'hpic', name: '포스터 올리기', on: true },
   /*개발>*/{ key: 'setup', name: '현황판 세팅(포스터 한 장)', on: true },/*<개발*/
   { key: 'club', name: '자랑 · 할 거리', on: true },
   { key: 'board', name: '게시판', on: true },
@@ -363,6 +403,31 @@ const MODULES = [
   { key: 'seo', name: '검색 문(글 페이지)', on: true },
   { key: 'shop', name: '우리 매장 신청 · 내 매장', on: true },
   { key: 'opin', name: '의견 보내기', on: true },
+
+  { key: 'partner', name: '매장이 직접 올린 것', on: true },
+  { key: 'hostnet', name: '대회사 서버 다리', on: true },
+  { key: 'store', name: '우리 매장(업주 화면)', on: true },
+
+  { key: 'quickbtn', name: '빠른 이동 단추', on: true, sel: '' },
+  { key: 'send', name: '친구에게 보내기', on: true, sel: '[data-b="seo.send"],[data-b="seo.host"],[data-b="month.share"]' },
+  { key: 'filt', name: '지역 시간 거르기', on: true, sel: '.fbar' },
+  { key: 'ad_top', name: '맨 위 광고 띠', on: true, sel: '' },
+  { key: 'ad_feed', name: '글 사이 광고', on: true, sel: '' },
+  { key: 'ad_pub', name: '매장 한 장 광고', on: true, sel: '' },
+  { key: 'ad_end', name: '목록 끝 광고', on: true, sel: '' },
+  { key: 'ad_ment', name: '대회사 한마디', on: true, sel: '.ad-ment' },
+  { key: 'ad_talk', name: '대회사 오픈톡 단추', on: true, sel: '.rm-go:not(.rm-go2),.hp-room' },
+  { key: 'p_news', name: '소식 쪽', on: true, page: '/news/' },
+  { key: 'p_tour', name: '큰 대회 쪽', on: true, page: '/tour/' },
+  { key: 'p_guide', name: '용어 쪽', on: true, page: '/guide/' },
+  { key: 'p_quiz', name: '퀴즈 글 쪽', on: true, page: '/quiz/' },
+  { key: 'p_meetup', name: '정모 쪽', on: true, page: '/meetup/' },
+  { key: 'p_review', name: '매장 후기 쪽', on: true, page: '/review/', sel: '.rv-write' },
+  { key: 'p_free', name: '무료 이용권 쪽', on: true, page: '/free/' },
+  { key: 'p_report', name: '월간 숫자 쪽', on: true, page: '/report/' },
+  { key: 'p_poster', name: '포스터 보내기 쪽', on: true, page: '/pubs/poster/' },
+  { key: 'p_ad', name: '광고 문의 쪽', on: true, page: '/ad/' },
+  { key: 'p_adbook', name: '광고 소개서', on: true, page: '광고안내/index.html /광고안내/' },
 ];
 
 const BLOCKS = {}, errs = [];
@@ -370,9 +435,31 @@ const reg = (key, def) => { BLOCKS[key] = def; };
 
 const MISS = [], MISSNAME = { over: '오버레이', bank: '내 기록', quiz: '퀴즈', live: '현황판', sat: '새틀', help: '처음 오신 분 · 말 뜻', my: '내 정보' }, MISSTAB = { help: 'first' };
 window.addEventListener('error', e => { const m = e.target && e.target.tagName === 'SCRIPT' && /b_(\w+)\.js/.exec(e.target.src || ''); if (m) MISS.push(m[1]); }, true);
-const OFF = () => [].concat((window.OHSW || {}).off || []);
+const OFF0 = [].concat(store.get('끈것', []) || []).filter(k => typeof k === 'string');
+const OFF = () => { const s = window.OHSW; return [].concat((s && Object.keys(s).length ? s.off : OFF0) || []); };
 const ON = k => { const m = MODULES.find(m => m.key === k); return !!m && m.on === true && !OFF().includes(k) && (m.core || !!BLOCKS[k]); };
-{ let was = ''; window.addEventListener('ohsw', () => { const now = OFF().join(); if (now !== was) { was = now; if (window.OH) render(); } }); }
+{ let was = OFF().join(); window.addEventListener('ohsw', () => { const now = OFF().join(); if (now !== was) { was = now; if (window.OH) render(); } }); }
+
+window.OHOFF = k => OFF().includes(k);
+{ const TAB = { help: 'first', shop: 'shopin', login: 'owner' }, hide = '{display:none!important}', still = '{pointer-events:none!important}';
+  const rules = k => {
+    const m = MODULES.find(m => m.key === k); if (!m || m.core) return [];
+    if (m.page || 'sel' in m) return [].concat(...(m.page || '').split(' ').filter(Boolean).map(p => p[0] === '/' ? [`a[href^="${p}"]`, `a[href^="https://overlayhunter.kr${p}"]`] : [`a[href^="${p}"]`]), m.sel || []).map(s => s + hide);
+    const b = `[data-b^="${k}."]`;
+    return [`[data-tab="${TAB[k] || k}"]` + hide].concat(k === 'month' ? b + still : k === 'over' ? [b + ':not([data-b="over.pub"])' + hide, '[data-b="over.pub"]' + still] : b + hide);
+  };
+  const clean = () => {
+    const css = [].concat(...OFF().map(rules)).join('\n'); let e = document.getElementById('off_css');
+    if (!css) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement('style'); e.id = 'off_css'; document.head.append(e); }
+    e.textContent = css;
+  };
+  clean();
+  window.addEventListener('ohsw', () => {
+    if (Object.keys(window.OHSW || {}).length) { const o = OFF(); if (o.length) store.set('끈것', o); else store.del('끈것'); }
+    clean();
+  });
+}
 function each(fn) {
   for (const m of MODULES) if (!m.core && ON(m.key)) { try { fn(BLOCKS[m.key], m.key); } catch (e) { errs.push(m.key + ': ' + e.message); console.warn('블록 오류', m.key, e); } }
 }
@@ -438,28 +525,36 @@ const closeMin = t => {
 const clock = c => String(Math.floor(c / 60) % 24).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0');
 const nowOf = t => Math.floor((Date.now() - dOf(t.날짜)) / 6e4);
 const near = t => !PIN && (t.날짜 === TODAY || t.날짜 === addDay(TODAY, -1));
+
+const ended = t => near(t) && pipe('ended', false, t) === true;
 function closeIn(t) {
   if (!near(t)) return null;
+  if (ended(t)) return 0;
   const c = closeMin(t); return c == null ? null : c - nowOf(t);
 }
 
 const estClose = t => { const s = startMin(t), r = s == null ? null : pipe('regLen', null, t); return r == null ? null : s + r; };
-const guessClose = t => near(t) ? estClose(t) : null;
+const shopReg = t => near(t) ? pipe('shopReg', null, t) : null, shopKnows = t => { const r = shopReg(t); return r === 'open' || r === 'shut'; };
+const guessClose = t => near(t) && !ended(t) && !shopKnows(t) ? estClose(t) : null;
 
-const lateOpen = t => { if (PIN || t.날짜 !== addDay(TODAY, -1) || startMin(t) == null) return false; const c = closeMin(t) ?? guessClose(t); return c != null ? c > nowOf(t) : !t.이벤트 && nowOf(t) - startMin(t) - (t.시차분 || 0) < 180; };
-const lateUnknown = t => lateOpen(t) && (closeMin(t) ?? guessClose(t)) == null;
+const lateOpen = t => { if (PIN || t.날짜 !== addDay(TODAY, -1) || startMin(t) == null || ended(t)) return false; const c = closeMin(t) ?? guessClose(t); if (c == null && shopKnows(t)) return shopReg(t) === 'open'; return c != null ? c > nowOf(t) : !t.이벤트 && nowOf(t) - startMin(t) - (t.시차분 || 0) < 180; };
+const lateUnknown = t => lateOpen(t) && (closeMin(t) ?? guessClose(t)) == null && shopReg(t) !== 'open';
 const past = t => !!t.날짜 && t.날짜 < TODAY && !lateOpen(t);
 function stateOf(t) {
+  if (ended(t)) return '종료';
   if (past(t)) return '레지 마감';
   const m = closeIn(t); if (m != null) return m <= 0 ? '레지 마감' : m <= 60 ? '마감 임박' : started(t) ? '참가 가능' : '';
   if (!started(t)) return '';
+  if (shopKnows(t)) return shopReg(t) === 'open' ? '참가 가능' : '레지 마감';
   const g = guessClose(t); return g == null ? '시작함' : g - nowOf(t) <= -30 ? '마감 예상' : g > nowOf(t) ? '참가 가능 예상' : '시작함';
 }
 
-const canGo = t => { if (past(t)) return false; const m = closeIn(t); if (m != null) return m > 0; if (!started(t)) return true; const g = guessClose(t); return g != null && g > nowOf(t); };
-const isOver = t => { const s = stateOf(t); return s === '레지 마감' || s === '마감 예상'; };
-const TAGCLS = { '레지 마감': 'tag off', '마감 예상': 'tag off', '시작함': 'tag off', '마감 임박': 'st hot', '참가 가능': 'tag okgo', '참가 가능 예상': 'tag okgo' };
+const canGo = t => { if (past(t)) return false; const m = closeIn(t); if (m != null) return m > 0; if (!started(t)) return true; if (shopKnows(t)) return shopReg(t) === 'open'; const g = guessClose(t); return g != null && g > nowOf(t); };
+const isOver = t => { const s = stateOf(t); return s === '레지 마감' || s === '마감 예상' || s === '종료'; };
+const TAGCLS = { '종료': 'tag off', '레지 마감': 'tag off', '마감 예상': 'tag off', '시작함': 'tag off', '마감 임박': 'st hot', '참가 가능': 'tag okgo', '참가 가능 예상': 'tag okgo' };
 const closeTag = t => { const s = stateOf(t); return s ? ` <span class="${TAGCLS[s]}">${s}</span>` : ''; };
+
+const lateName = ts => { const s = new Set(ts.map(stateOf)), e = s.delete('종료'); return e && !s.size ? '종료' : [...s].every(x => x === '레지 마감') ? '레지 마감' + (e ? ' · 종료' : '') : '마감이 지났거나, 시작한 지 3시간 넘음'; };
 
 const isLate = t => isOver(t) || (!t.대회사 && stateOf(t) === '시작함' && guessClose(t) == null && nowOf(t) - startMin(t) >= 180);
 
@@ -479,12 +574,12 @@ const regEnd = t => { const r = lvText(regRaw(t)); return closeMin(t) == null ? 
 
 const nextDay = t => { const x = String(t.레지마감 || ''), m = /\d{1,2}\s*\/\s*(\d{1,2})\s*\(/.exec(x); return /다음\s*날/.test(x) || !!(m && t.날짜 && +addDay(t.날짜, 1).slice(8) === +m[1]); };
 
-const endText = (t, all) => { const c = closeMin(t); if (c != null) return (c >= 1440 && (nextDay(t) || (startMin(t) != null && startMin(t) < 1440)) && t.날짜 >= TODAY ? '다음 날 ' : '') + clock(c) + (isOver(t) ? ' 마감됨' : '까지 참가'); const g = !all && started(t) ? null : guessClose(t); if (g != null) return clock(Math.round(g / 5) * 5) + '쯤 마감\u00a0예상'; const r = regEnd(t); return r && !(started(t) && guessClose(t) != null) ? '레지 마감 ' + r : ''; };
+const endText = (t, all) => { if (ended(t)) return all ? '대회 종료' : ''; const c = closeMin(t); if (c != null) return (c >= 1440 && (nextDay(t) || (startMin(t) != null && startMin(t) < 1440)) && t.날짜 >= TODAY ? '다음 날 ' : '') + clock(c) + (isOver(t) ? ' 마감됨' : '까지 참가'); const g = !all && started(t) ? null : guessClose(t); if (g != null) return clock(Math.round(g / 5) * 5) + '쯤 마감\u00a0예상'; const r = regEnd(t); return r && !(started(t) && guessClose(t) != null) ? '레지 마감 ' + r : ''; };
 
 const eokMan = n => { const a = Math.floor(n / 1e8), m = Math.round(n % 1e8 / 1e4); return (a ? a.toLocaleString('ko-KR') + '억' : '') + (a && m ? ' ' : '') + (m || !a ? m.toLocaleString('ko-KR') + '만' : ''); };
 const man = g => String(g || '').replace(/\d{1,3}(?:,\d{3})+(?!만|억)/g, x => { const n = +x.replace(/,/g, ''); return n >= 1e5 && n % 1e4 === 0 ? eokMan(n) : x; });
 const gtdText = t => MONEY.noMoney(t) ? MONEY.shown(t).보장 || '' : t.보장 ? (/GTD|KRW|Ticket Valued SEATS/i.test(t.보장) ? '' : 'GTD ') + man(t.보장).replace(/\s*GTD/gi, ' GTD').trim() : '';
-const tLine = t => `${esc(t.시작 || (t.이벤트 ? '매장 이벤트' : '시간 미정'))} · <span class="tn">${esc(t.이름 || '대회')}</span>${endText(t, true) ? ' · ' + esc(endText(t, true)) : ''}`;
+const tLine = t => `${esc(t.시작 || (t.이벤트 ? '매장 이벤트' : '시간 미정'))} · <span class="tn">${esc((window.OHA && window.OHA.open ? MONEY.shown(t).이름 : t.이름) || '대회')}</span>${endText(t, true) ? ' · ' + esc(endText(t, true)) : ''}`;
 
 const cardTours = (pid, day) => { const a = toursOf(pid, day).sort(byTime); return a.filter(canGo).concat(a.filter(t => !canGo(t))); };
 function todayLine(p) {
@@ -559,7 +654,7 @@ const arriveOk = (t, h) => { if (!canGo(t)) return false; const s = startMin(t),
   });
   D.대회사일정.forEach(h => {
     const abroad = !!h.시차분 || h.지역 === '해외', 곳 = h.장소 || h.장소말 || '', pid = 'h_' + hs(h.이름);
-    const 포 = (D.앞포스터 || []).find(x => x.사진 && String(x.이름).toUpperCase().startsWith(String(h.이름).split(' · ').pop().toUpperCase() + ' '));
+    const 끝말 = String(h.이름).split(' · ').pop().toUpperCase(), 포들 = (D.앞포스터 || []).filter(x => { const n = String(x.이름).toUpperCase(); return x.사진 && (n.startsWith(끝말 + ' ') || x.한장 && n.endsWith(' · ' + 끝말)); }), 포0 = 포들.find(x => !x.한장), 포앞 = r => 포0 || 포들.find(x => x.시작 <= r.날짜 && r.날짜 <= x.끝);
     h.일정.forEach(r => {
       if (!r || !r.날짜 || !r.이름) return;
       const same = r.펍 && D.대회.find(t => t.펍 === r.펍 && t.날짜 === r.날짜 && t.시작 === r.시작);
@@ -569,7 +664,7 @@ const arriveOk = (t, h) => { if (!canGo(t)) return false; const s = startMin(t),
       let id = 'hr' + hs([h.이름, r.원날짜 || r.날짜, r.시작, r.이름].join('|')); while (seen[id]) id += 'x'; seen[id] = 1;
       HOSTT.push({ id, 펍: pub, 날짜: r.날짜, 원날짜: r.원날짜, 시작: r.시작 || '', 이름: r.이름, 일정표줄: true, 대회사: h.이름, 시차분: h.시차분, 레지마감: r.레지마감 || '',
         참가비: abroad ? r.참가비 || '' : String(r.참가비 || '').replace(/^(\d+)\s*\(TICKETS?\)$/i, '티켓 $1장'), 보장: abroad ? r.보장 || '' : 돈(r.보장),
-        장소: r.장소 || (h.장소_주소 ? '' : 곳), 대회포스터: r.그림 || (포 ? 포.사진 : ''),
+        장소: r.장소 || (h.장소_주소 ? '' : 곳), 대회포스터: r.그림 || (포앞(r) || {}).사진 || '',
         덧: [h.시차분 ? '시각은 현지 시각(한국보다 ' + h.시차분 / 60 + '시간 늦음)' : '', r.스택 && r.스택 !== 'TBA' ? '시작 칩 ' + r.스택 : '', r.레벨시간 ? '레벨 ' + String(r.레벨시간).replace(/\s*\/\s*/g, '/').replace(/^(\d+)\/FINAL (\d+)$/, '$1분, 파이널 $2') + '분' : ''].filter(Boolean).join(' · ') });
     });
   });
@@ -610,7 +705,7 @@ const feeOf = t => {
   return L.join(' · ');
 };
 const tiered = t => { const c = MONEY.shown(t).조건; return !!c && (c.첫값 != null || c.첫값1 != null); };
-const feeLine = t => tiered(t) ? feeOf(t) : (x => x ? '참가비 ' + x : MONEY.noMoney(t) ? '' : '참가비 표기 없음')(feeText(MONEY.shown(t).참가비));
+const feeLine = t => tiered(t) ? feeOf(t) : (x => x ? '참가비 ' + x : MONEY.noMoney(t) ? '' : /^\/api\/pic\//.test(t.임시사진 || '') ? '참가비는 포스터 확인' : '참가비 표기 없음')(feeText(MONEY.shown(t).참가비));
 
 const condChips = t => { const c = t.조건 || {}, re = [].concat(c.재칩 || []).filter(Boolean); return [c.칩 ? '시작칩 ' + won(c.칩) + (c.bb ? ' (' + c.bb + 'BB)' : '') : '', re.length ? '리엔트리 칩 ' + re.map(won).join(' / ') : '', c.애드온 ? '애드온 칩 ' + won(c.애드온) : ''].filter(Boolean).join(' · '); };
 const condPerks = t => [].concat((MONEY.shown(t).조건 || {}).혜택 || []).slice(0, 4).map(lvWord);
@@ -715,9 +810,10 @@ const MONEY = (() => {
     const pts = re(PT, 'i').test(p), r = each(s, /(\s+[·|\/]\s+|,\s+|\s*\n\s*)/, x => badPerk(x) ? cut(x) : pts && re(RANK, 'i').test(x.trim()) ? '' : x.trim());
     return r === s.trim() ? s : tidy(r);
   };
+  const own = (t, v) => v && t.출처 === '매장' && window.NOW && window.NOW.plain(v) !== v ? '' : v;
   const wash = (t, who) => {
     const nv = v => typeof v === 'string' ? v.replace(/\s*\(베트남 동\)/g, '') : v;
-    const o = { 이름: name(t.이름, nv(t.보장), typeof who === 'string' ? who : t.대회사), 보장: t.보장 && prize(nv(t.보장), t.GTD단위), 참가비: t.참가비 && fee(nv(t.참가비)) }, c = t.조건;
+    const o = { 이름: name(t.출처 === '매장' && window.NOW ? window.NOW.plain(t.이름) : t.이름, nv(t.보장), typeof who === 'string' ? who : t.대회사), 보장: t.보장 && prize(nv(t.보장), t.GTD단위), 참가비: t.참가비 && own(t, fee(nv(t.참가비))) }, c = t.조건;
     if (t.자격) o.자격 = perk(t.자격);
     if (c) { o.조건 = Object.assign({}, c); delete o.조건.첫값; delete o.조건.첫값1; if (c.혜택) o.조건.혜택 = [].concat(c.혜택).map(perk).filter(Boolean); }
     return o;
@@ -850,11 +946,11 @@ const calUrl = (t, p) => {
 const oRow = (t, o) => { o = o && typeof o === 'object' ? o : {};
   const p = pubById[t.펍], open = (o.mine ? S.openM : S.openT) === t.id, cal = open && calUrl(t, p), nm = MONEY.shown(t).이름 || '대회', fl = feeLine(t), gt = gtdText(t), gt1 = gt && !gtdIn(nm, MONEY.shown(t).보장) ? gt : '';
   const when = (o.date ? md(t.날짜) + '(' + DOW[dOf(t.날짜).getDay()] + ') ' : '');
-  const end = open ? '' : endText(t);
+  const end = open ? '' : endText(t), bg = slot('tourBadge', t), lg = bg.includes('pt-tag');
   return `<div class="orow ${pipe('rowCls', '', t)} ${canGo(t) ? '' : 'past'}">
     <div class="ohead" data-orow="${esc(t.id)}"${o.mine ? ' data-mine="1"' : ''} role="button" tabindex="0" aria-expanded="${open}">
       <b class="t">${when ? `<small>${when}</small><br>` : ''}${esc(t.시작 || '미정')}</b>
-      <div class="n">${o.noPub ? `<div class="l2">${esc(nm)}</div><div class="l1">${closeTag(t)}${slot('tourBadge', t)}</div>` : `<div class="l1"><b>${plg(p)}${esc(p.이름)}</b><span class="rg">${esc(RS(p.지역))}</span>${closeTag(t)}${slot('tourBadge', t)}</div>
+      <div class="n">${o.noPub ? `<div class="l2">${esc(nm)}</div><div class="l1${lg ? ' ptl' : ''}">${closeTag(t)}${bg}</div>` : `<div class="l1${lg ? ' ptl' : ''}"><b>${plg(p)}${esc(p.이름)}</b><span class="rg">${esc(RS(p.지역))}</span>${closeTag(t)}${lg ? '' : bg}</div>${lg ? `<div class="l1 ptl">${bg}</div>` : ''}
         <div class="l2">${esc(nm)}</div>`}
         ${end ? `<div class="l2 en">${esc(end)}</div>` : ''}
         ${fl || gt1 ? `<div class="l3">${fl ? `<span class="fe">${esc(fl)}</span>` : ''}${gt1 ? `${fl ? ' ' : ''}<span class="gt">${fl ? '· ' : ''}${esc(gt1)}</span>` : ''}</div>` : ''}${o.noPub ? condHtml(t) : ''}</div></div>
@@ -862,7 +958,7 @@ const oRow = (t, o) => { o = o && typeof o === 'object' ? o : {};
       <div><b>${plg(p)}${esc(p.이름)}</b></div><div>${esc(nm)}</div><div>레지 마감 ${esc(lvText(regRaw(t)) || '표기 없음')}${closeMin(t) == null && guessClose(t) != null ? ` <span class="sub">(${esc(endText(t, true))})</span>` : ''}</div>
       ${o.noPub ? '' : condHtml(t)}${fl || gt ? `<div>${esc(fl)}${fl && feeNote(t) ? `<br><span class="sub">${feeNote(t)}</span>` : ''}${gt ? (fl ? '<br>' : '') + esc(gt) : ''}${gt && gtdNote(t) ? ` <span class="sub">(${gtdNote(t)})</span>` : ''}</div>` : ''}
       ${t.덧 ? '<div>' + esc(t.덧) + '</div>' : ''}${t.함께 ? '<div>여러 매장이 함께 여는 대회</div>' : ''}${MONEY.shown(t).자격 ? `<div>참가 자격 ${esc(MONEY.shown(t).자격)}</div>` : ''}<div>${t.장소미정 ? '장소 추후공지' : t.장소 ? '장소 ' + esc(t.장소) : esc(p.주소 ? p.주소 + (p.층 ? ' ' + p.층 : '') : '주소 확인 못 함')}</div>
-      <div class="obtn">${t.장소미정 || t.장소 ? '' : routeBtns(p, true)}${cal ? `<a class="btn" target="_blank" rel="noopener" href="${cal}">폰 달력에 담기</a>` : ''}${p.가상 ? '' : slot('pubMark', p)}${ON('pub') && !p.행사장 ? `<button data-pub="${p.id}">매장 보기</button>` : ''}${/^(https:\/\/|front\/m\/)/.test(t.사진 || '') ? `<a class="btn" target="_blank" rel="noopener" href="${esc(t.사진)}">포스터 보기</a>` : ''}</div>
+      <div class="obtn">${t.장소미정 || t.장소 ? '' : routeBtns(p, true)}${cal ? `<a class="btn" target="_blank" rel="noopener" href="${cal}">폰 달력에 담기</a>` : ''}${p.가상 ? '' : slot('pubMark', p)}${ON('pub') && !p.행사장 ? `<button data-pub="${p.id}">매장 보기</button>` : ''}${/^(https:\/\/|front\/m\/|\/api\/pic\/[\w-]{24}$)/.test(t.사진 || '') ? `<a class="btn" target="_blank" rel="noopener" href="${esc(t.사진)}">포스터 보기</a>` : ''}</div>
     </div>` : ''}</div>`; };
 function pubDetail(p) {
   const ts = toursOf(p.id, TODAY).sort(byTime), long = ON('closed') && D.휴무.find(c => c.펍 === p.id && c.종류 === '긴' && (!c.끝 || c.끝 >= TODAY));
@@ -873,7 +969,7 @@ function pubDetail(p) {
     ${p.주소 ? `<div class="row" style="margin:6px 0">${pubThumb(p, true)}<span style="flex:1;min-width:0">${esc(p.주소)}${p.층 ? ' <b>' + esc(p.층) + '</b>' : ''}${p.간판 ? `<br><span class="sub">간판 이름 ${esc(p.간판)}</span>` : ''}${p.역 ? `<br><span class="sub">${esc(p.역[0])} 직선 ${p.역[1]}m</span>` : ''}</span><button data-copy="${esc(p.주소 + (p.층 ? ' ' + p.층 : ''))}">주소 복사</button></div>` : '<div class="st dim">주소 자료가 아직 없습니다. 가기 전에 매장에 확인해 주세요.</div>'}
     <div>${routeBtns(p)}</div>${p.좌표출처 === 'OSM' ? '<div class="note">위치 자료 © OpenStreetMap contributors</div>' : ''}
     <h2>오늘 · 앞으로 7일</h2>
-    ${c && !ts.length ? `<div class="st"><span class="tag off">휴무</span> 오늘 휴무 · ${nextOpen(p.id, TODAY)}</div>` : ts.length ? ts.map(t => oRow(t, { noPub: true })).join('') : '<div class="st dim">오늘 올라온 대회 없음</div>'}
+    ${c && !ts.length ? `<div class="st"><span class="tag off">휴무</span> 오늘 휴무 · ${nextOpen(p.id, TODAY)}</div>` : ts.length ? ts.map(t => oRow(t, { noPub: true })).join('') : '<div class="st dim">오늘 올라온 대회 없음</div>'}${slot('pubPoster', p)}
     ${weekStrip(p.id, null, false, TODAY)}
     ${week.map(t => oRow(t, { noPub: true, date: true })).join('')}
     ${laterNote}
@@ -920,18 +1016,20 @@ function todayView() {
   const made = D.만든때 ? D.만든때.slice(11) : md(D.기준);
   const rows = head0.length > 80 ? [...head0.slice(0, 3).map(oRow), more(head0.slice(3), 'row0', oRow)] : head0.map(oRow); const hb = hostBlock(TODAY, true);
   const old = !PIN && D.기준 < TODAY, soon = goList(ts).length;
-  return slot('todayTop') + slot('todayMine', all)
+  const alone = !ON('month');
+  return (alone ? slot('todaySpon') + slot('todayNow') : '') + slot('todayTop') + slot('todayMine', all)
     + `<div class="thead"><div><h1>${old ? '지금까지 올라온 대회' : ts.length < all.length ? '고른 대회' : '오늘 홀덤 대회'} <em>${numOf(ts)}개</em></h1><div class="sub">${md(TODAY)}(${DOW[dOf(TODAY).getDay()]}) · ${made} 자료 · 19세 이상${ts.length && !PIN ? ` · <b>지금 갈 수 있는 대회 ${soon}개</b>` : ''} · <span style="white-space:nowrap">시작 빠른 순</span></div></div><button class="sm" data-tmr style="flex:none;min-height:40px">내일 ›</button>${slot('todayMapBtn')}</div>`
     + (old ? `<div class="band">${md(D.기준)} 자료입니다. 지난 일정일 수 있습니다. 오늘 일정은 아직 다 올라오지 않았습니다.</div>` : '')
     + (PIN && /*개발>*/!DEV && /*<개발*/PIN !== realDay() ? `<div class="band">${md(PIN)} 날짜로 고정해 본 화면입니다. 오늘 일정이 아닙니다.</div>` : '')
     + filterBar(all) + hiddenNote(all, ts)
     + rows.join('')
-    + (over.length ? `<h2>${over.every(t => stateOf(t) === '레지 마감') ? '레지 마감' : '마감이 지났거나, 시작한 지 3시간 넘음'}</h2>${more(over, 'row2', oRow)}` : '')
+    + (over.length ? `<h2>${lateName(over)}</h2>${more(over, 'row2', oRow)}` : '')
     + (late.length ? `<h2>시간 미정·매장 이벤트 ${late.length}개</h2>${more(late, 'row3', oRow)}` : '')
     + (ts.length ? '' : all.length ? noMatch(all) : '<div class="st dim">오늘 올라온 대회 없음</div>')
     + (hb ? '<h2>대회사별로 묶어 보기</h2>' + hb : '')
     + `<div class="note">자료: 포스터·펍 공지 모음 · ${md(D.기준)} 확인 · 빠진 대회가 있을 수 있습니다</div>`
-    + '<div class="note">순서: 시작 시각이 빠른 순 · 같은 시각이면 대회사 대회 먼저, 그다음 레지 마감이 빠른 순. 레지 마감이 지난 대회는 아래로 내립니다.<br><a href="/guide/" data-old style="color:inherit;display:inline-block;padding:12px 0">처음이면: GTD·레지 마감·새틀 뜻 보기</a></div>';
+    + '<div class="note">순서: 시작 시각이 빠른 순 · 같은 시각이면 대회사 대회 먼저, 그다음 레지 마감이 빠른 순. 레지 마감이 지난 대회는 아래로 내립니다.<br><a href="/guide/" data-old style="color:inherit;display:inline-block;padding:12px 0">처음이면: GTD·레지 마감·새틀 뜻 보기</a></div>'
+    + (alone ? slot('firstTop') + slot('firstCard') + slot('terms', 'today') + slot('todayEnd') : '');
 }
 function calView() {
   const wk0 = addDay(S.calAt, -((dOf(S.calAt).getDay() + 6) % 7));
@@ -941,7 +1039,7 @@ function calView() {
     <button data-calmove="0" class="${S.day === TODAY ? 'on' : ''}" aria-pressed="${S.day === TODAY}">오늘</button></div>`;
   const all = inOrder(toursOf(null, S.day)), ts = all.filter(fOk);
   const hosts = hostBlock(S.day);
-  const dayList = `<h2>${md(S.day)}(${DOW[dOf(S.day).getDay()]})</h2>${S.day > TODAY ? (all.length < 10 ? `<div class="band later">아직 올라오는 중입니다. 지금까지 올라온 대회는 ${numOf(all)}개입니다. 그날이 가까워지면 더 늘 수 있습니다.</div>` : laterNote) : ''}${hiddenNote(all, ts)}${more(ts, 'cal' + S.day, oRow) || (all.length ? noMatch(all) : '<div class="st dim">올라온 대회 없음</div>')}${hosts ? '<h2>대회사별로 묶어 보기</h2>' + hosts : ''}`;
+  const dayList = `<h2>${md(S.day)}(${DOW[dOf(S.day).getDay()]})</h2>${S.day > TODAY ? (all.length < 10 ? `<div class="band later">아직 올라오는 중입니다. 지금까지 올라온 대회는 ${numOf(all)}개입니다. 그날이 가까워지면 더 늘 수 있습니다.</div>` : laterNote) : ''}${hiddenNote(all, ts)}${more(ts, 'cal' + S.day, oRow) || (all.length ? noMatch(all) : '<div class="st dim">올라온 대회 없음</div>')}${hosts ? '<h2>대회사별로 묶어 보기</h2>' + hosts : ''}${ON('month') ? '' : slot('calEnd')}`;
   if (S.cal === 'week') return head + filterBar(all) + weekStrip(null, S.day, true) + dayList;
   const first = S.calAt.slice(0, 8) + '01', start = addDay(first, -((dOf(first).getDay() + 6) % 7));
   let cells = '';
@@ -979,6 +1077,9 @@ let shownPub = null, lateN = 0, lateAll = 0;
 
 const month = (f, old) => { try { return BLOCKS.month[f]() || old(); } catch (e) { errs.push('month: ' + e.message); console.warn('블록 오류', 'month', e); return old(); } };
 function render() {
+  if (OHOFF('filt')) { render.f0 = render.f0 || [S.fr, S.ft, S.fw]; S.fr = S.ft = S.fw = ''; }
+  else if (render.f0) { [S.fr, S.ft, S.fw] = render.f0; render.f0 = null; }
+  if (render.m && OHOFF('month')) S.cal = 'week'; render.m = !OHOFF('month');
   const fk = focusKey();
   const tabs = [{ id: 'today', label: '오늘', solo: ON('month') && !S.pub && !month('snap', () => ({})).listMode, view: () => ON('month') ? month('today', todayView) : todayView() }];
   if (ON('sched')) tabs.push({ id: 'cal', label: '달력', solo: ON('month') && !S.pub, view: () => ON('month') ? month('cal', calView) : calView() });
@@ -1005,7 +1106,7 @@ function render() {
     (asApp ? '' : `<a class="btn" data-app href="${location.protocol === 'file:' ? 'app/index.html' : '/app/'}">${ml('/app/', '앱 설치 (폰에 깔기)')}<span>›</span></a>`) + '</div>' +
     '<h2>읽을거리 · 오사방 안내</h2><div class="morelist">' + pick(k => !k).map(x => mA(x) + (x[0] === '/review/' ? '<a class="btn rv-write" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzbQ2vXWISMZxaTxfSoPIIbj564PpcpiJyQwwHpEi5YxA6Nb6mfNpWjf7C7xGtIFQnaLg/exec"><b class="ml">후기 쓰기<small>핀볼 이용권으로 다녀오신 분</small></b><span>›</span></a>' : '')).join('') + '</div>' +
     '<details class="morefold"><summary>글 목록 더 보기</summary><div class="morelist">' + pick(k => k === 'fold').map(mA).join('') + '</div></details>' +
-    '<h2>사장님이세요?</h2><div class="morelist">' + boss.map(mBtn).join('') + pick(k => k === 'boss').map(mA).join('') + '</div>' };
+    (h => h ? '<h2>사장님이세요?</h2><div class="morelist">' + h + '</div>' : '')(boss.map(mBtn).join('') + pick(k => k === 'boss').filter(([u]) => !MODULES.some(m => m.page && OFF().includes(m.key) && m.page.split(' ').some(p => p && u.startsWith(p)))).map(mA).join('')) };
   if (more.length) main.push(moreTab);
   let tab = tabs.concat(more.length ? [moreTab] : []).find(t => t.id === S.tab);
   if (!tab) { S.tab = 'today'; tab = tabs[0]; }
@@ -1049,7 +1150,7 @@ function render() {
   drawn();
 }
 let drawn = () => { };
-WIDE.addEventListener('change', () => render());
+WIDE.addEventListener ? WIDE.addEventListener('change', () => render()) : WIDE.addListener(() => render());
 document.addEventListener('click', e => {
   if (e.target.id === 'reload') { location.reload(); return; }
   if (e.target.id === 'skipnav') { e.preventDefault(); const m = document.getElementById('nav'); (m.querySelector('.on') || m).focus(); return; }
@@ -1154,9 +1255,9 @@ document.addEventListener('click', e => {
 });
 const sizeRow = () => `<div class="szbox" role="group" aria-label="글자 크기"><b>글자 크기</b>${SIZES.map(([n], i) => `<button data-size="${i}" class="${i === sizeAt ? 'on' : ''}" aria-pressed="${i === sizeAt}">${n}</button>`).join('')}</div>`;
 applySize();
-window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS, S, ON, reg, need, render, slot, pipe, list, base, store, errs,
+window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, SEAT, MODULES, BLOCKS, S, ON, reg, need, render, slot, pipe, list, base, store, errs,
   slotAll: pipe,
-  h: { inOrder, isLate, isBig, isPast: past, lateUnknown, nowOf, lateTours, goList, numOf, hostsOn, hostRegOk, realDay, more, esc, md, DOW, dOf, iso, addDay, won, byTime, tRow, oRow, pubLink, cardTours, closeIn, closeMin, clock, started, startMin, nowMin, stateOf, canGo, isOver, closeTag, endText, guessClose, man, gtdText, hostGtd, gtdNote, gtdUnit, lvText, lvWord, feeText, feeLow, feeOf, feeLine, condChips, condPerks, condHtml, regRaw, pubThumb, plg, plgName, feeNote, feeWon, wonText, noMoney: MONEY.noMoney, raw: MONEY.raw, shown: MONEY.shown, shopMoney: MONEY.show, hostMoney: MONEY.showH, anyMoney: MONEY.any, isHost: MONEY.host, cleanName: MONEY.name, cleanText: MONEY.text, cleanHost: MONEY.textH, regEnd, routeBtns, hostBlock, filterBar, hiddenNote, noMatch, laterNote, dayLabel, fOk, oldToday: () => todayView() } };
+  h: { ended, lateName, inOrder, isLate, isBig, isPast: past, lateUnknown, nowOf, lateTours, goList, numOf, hostsOn, hostRegOk, realDay, more, esc, md, DOW, dOf, iso, addDay, won, byTime, tRow, oRow, pubLink, cardTours, closeIn, closeMin, clock, started, startMin, nowMin, stateOf, canGo, isOver, closeTag, endText, guessClose, man, gtdText, hostGtd, gtdNote, gtdUnit, lvText, lvWord, feeText, feeLow, feeOf, feeLine, condChips, condPerks, condHtml, regRaw, pubThumb, plg, plgName, feeNote, feeWon, wonText, noMoney: MONEY.noMoney, raw: MONEY.raw, shown: MONEY.shown, shopMoney: MONEY.show, hostMoney: MONEY.showH, anyMoney: MONEY.any, isHost: MONEY.host, cleanName: MONEY.name, cleanText: MONEY.text, cleanHost: MONEY.textH, regEnd, routeBtns, hostBlock, filterBar, hiddenNote, noMatch, laterNote, dayLabel, fOk, oldToday: () => todayView() } };
 </script>
 
 <script src="map_data.js"></script>
@@ -1167,19 +1268,21 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 <script src="data_over.js"></script>
 <script src="b_ovskin.js" onerror="this.remove()"></script>
 <script src="b_over.js"></script>
+<script src="now_core.js" onerror="this.remove()"></script>
+<script src="b_now.js" onerror="this.remove()"></script>
 <script src="b_cmp.js" onerror="this.remove()"></script>
 <script src="b_pic.js" onerror="this.remove()"></script>
 <script src="b_easy.js"></script>
-<script src="b_owner.js"></script>
-<!--개발>--><script src="b_host.js"></script><!--<개발-->
-<!--개발>--><script src="b_hostpic.js"></script><!--<개발-->
+<script>if (OH.SEAT.shop) ['b_owner.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
+<script>if (OH.SEAT.host) ['b_host.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
+<script>if (OH.SEAT.host) ['b_hostpic.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
 <!--개발>--><script src="b_setup.js"></script><!--<개발-->
 <script src="b_poster.js" type="oh-lazy" data-k="poster"></script>
 <!--개발>--><script src="b_engine.js"></script><!--<개발-->
 <script src="b_calc.js"></script>
 <script src="b_live.js"></script>
-<!--개발>--><script src="b_desk.js"></script><!--<개발-->
-<!--개발>--><script src="b_desknet.js"></script><!--<개발-->
+<script>if (OH.SEAT.shop) ['b_desk.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
+<script>if (OH.SEAT.shop) ['b_desknet.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
 <script src="b_est.js"></script>
 <script src="b_boardpic.js"></script>
 <script src="b_boost.js"></script>
@@ -1210,6 +1313,9 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 <script src="b_kakao.js"></script>
 <script src="b_seo.js"></script>
 <script src="b_opin.js"></script>
+<script src="b_partner.js" onerror="this.remove()"></script>
+<script src="b_hostnet.js" onerror="this.remove()"></script>
+<script>if (OH.SEAT.any) ['b_store.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
 <script src="b_shop.js" type="oh-lazy" data-k="shop"></script>
 <script>
 
@@ -1357,6 +1463,7 @@ window.OH = { onDrawn: f => { drawn = f; }, D, TODAY, PIN, DEV, MODULES, BLOCKS,
 </script>
 <link rel="stylesheet" href="b_옷.css">
 <link rel="stylesheet" href="옷_조각/셋째판.css" data-skin3><script>window.OHskin3 && OHskin3();</script>
+<script>if (OH.SEAT.any && navigator.serviceWorker) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ type: 'save', urls: ['/', '/my/', '/acct.js'].concat([...document.querySelectorAll('script[src]:not([type]),link[rel=stylesheet][href]')].map(n => n.getAttribute('src') || n.getAttribute('href'))) })).catch(() => { }), 2000));</script>
 <script>OH.render();setTimeout(()=>document.body.classList.add('ot-done'),1200);</script>
 </body>
 </html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#071527">
+<title>매장 TV | 오버레이 사냥꾼</title>
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face{font-family:"OT본문";src:url("/옷_조각/본문.woff2") format("woff2");font-weight:500 800;font-display:swap}
+*{box-sizing:border-box}html{font-size:100px;height:100%}
+body{margin:0;height:100%;overflow:hidden;background:#071527;color:#F2F7FD;font-family:"Pretendard","OT본문","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.15;word-break:keep-all}
+body.idle{cursor:none}
+#w{position:absolute;left:0;right:0;top:0;bottom:.62rem;display:flex}
+#f{position:absolute;left:0;right:0;bottom:0;height:.62rem;padding:0 .5rem .16rem;display:flex;align-items:center;justify-content:space-between;font-size:.27rem;color:#A9BDD6}
+#f b{color:#FFD640;font-weight:800}#f .cut{color:#FF8A80;font-weight:800}
+.p{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:.35rem .5rem .1rem;background:#0C2240;background:linear-gradient(160deg,#123A6E 0%,#0C2240 55%,#071527 100%)}
+.p.rest{background:#0A4A63;background:linear-gradient(160deg,#0B7FA3 0%,#0A4A63 60%,#071527 100%)}.p.pause{background:#4A3400;background:linear-gradient(160deg,#7A5600 0%,#4A3400 60%,#1C1400 100%)}
+.p+.p{border-left:.04rem solid #2A4A78}
+.i{display:block;white-space:nowrap;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between}.top .a{width:4.2rem;text-align:left;font-size:.38rem;color:#C3D3E8}.top .b{flex:1 1 0;min-width:0;font-size:.62rem;font-weight:800;padding:0 .2rem}.top .c{width:4.2rem;text-align:right;font-size:.48rem;color:#FFD640;font-weight:800}
+.lv{font-size:.72rem;font-weight:800;color:#40C4FF}.pause .lv{color:#FFD640}.rest .lv{color:#fff}
+.t{font-size:4.6rem;line-height:.98;font-weight:800;letter-spacing:0;height:4.5rem}.t i{display:inline-block;font-style:normal;width:.6em;text-align:center}.t i.s{width:.3em}
+.t.w{font-size:1.5rem;line-height:4.5rem}
+.bl{font-size:1.02rem;font-weight:800}.bl small{font-size:.62em;font-weight:700;color:#D6E4F5;margin-left:.5em}.nx{font-size:.48rem;color:#D6E4F5}.nx span+span{margin-left:1.2em}
+.n{display:flex;justify-content:center;min-height:1.12rem}.n div{flex:1 1 0;min-width:0;padding:0 .1rem}.n u{display:block;text-decoration:none;font-size:.34rem;color:#C3D3E8}.n b{display:block;font-size:.74rem;font-weight:800;white-space:nowrap}
+.h{padding:.3rem .3rem .1rem}.h .top{display:block}.h .top .b{font-size:.56rem;padding:0}.h .top .c{width:auto;text-align:center;font-size:.4rem;min-height:.46rem}.h .lv{font-size:.6rem}.h .t{font-size:3.2rem;height:3.2rem}.h .t.w{font-size:.8rem;line-height:3.2rem}.h .bl{font-size:.8rem}.h .nx{font-size:.4rem}.h .n b{font-size:.56rem}.h .n u{font-size:.3rem}
+.flip{animation:f 1s 3}@keyframes f{0%,100%{color:#40C4FF}50%{color:#fff;transform:scale(1.12)}}
+.m{flex:1 1 0;min-width:0;padding:.6rem .8rem .2rem;background:#0C2240;background:linear-gradient(160deg,#123A6E 0%,#0C2240 55%,#071527 100%);display:flex;flex-direction:column}
+.m .hd{display:flex;justify-content:space-between;align-items:center;font-size:.56rem;font-weight:800}.m .hd em{font-style:normal;font-size:.9rem;color:#40C4FF}
+.r{display:flex;align-items:center;border-top:.02rem solid #2A4A78;padding:.24rem 0;min-height:1.3rem}.r .s{width:2.4rem;font-size:.8rem;font-weight:800;color:#FFD640}.r .x{flex:1 1 0;min-width:0}.r .x b{font-size:.58rem;font-weight:800}.r .x u{text-decoration:none;font-size:.36rem;color:#C3D3E8}.r .g{width:5rem;text-align:right;font-size:.62rem;font-weight:800}.r .g u{display:block;text-decoration:none;font-size:.32rem;color:#C3D3E8;font-weight:700}
+.few{flex:1 1 0;display:flex;flex-direction:column;justify-content:center}.few .r{min-height:2.6rem}.few .r .s{width:3.9rem;font-size:1.35rem}.few .r .x b{font-size:.95rem}.few .r .x u{font-size:.52rem}.few .r .g{width:6.4rem;font-size:1.05rem}.few .r .g u{font-size:.46rem}
+.r.z{opacity:.6}.mid{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.6rem}.mid p{margin:.1rem 0}.mid .code{font-size:3.4rem;line-height:1.15;font-weight:800;letter-spacing:.12em;margin-right:-.12em;color:#FFD640}.mid .sm{font-size:.4rem;color:#C3D3E8}
+</style></head><body><div id="w"><div class="m"><div class="mid"><p>여는 중입니다</p></div></div></div><div id="f"></div>
+<script src="/now_core.js"></script>
+<script src="/data.js"></script>
+<script>
+
+
+(function () {
+  'use strict';
+  var N = window.NOW, W = document.getElementById('w'), F = document.getElementById('f'), KEY = 'oh_TV', PICK = 'oh_계정_고른곳';
+  var S = null, st = 'load', msg = '', code = '', got = 0, base = null, shown = '', foot = '', was = {}, flips = {}, news = 0, timer = 0, fails = 0, asked = 0, every = 60, calm = false, hour = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function rd(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function drop(k) { try { localStorage.removeItem(k); } catch (e) { } }
+
+  function run() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function now() { return base ? base.srv + run() - base.at : Date.now(); }
+  function setNow(srv) { if (!base || Math.abs(srv - now()) > 400) base = { srv: srv, at: run() }; }
+  function size() { document.documentElement.style.fontSize = Math.max(20, Math.min(window.innerWidth / 1920, window.innerHeight / 1080) * 100) + 'px'; shown = ''; foot = ''; draw(); }
+
+  function call(how, path, body, done) {
+    var x = new XMLHttpRequest(), t = run(), over = false; function end(j) { if (over) return; over = true; if (j.now) setNow(j.now + (run() - t) / 2); done(j); }
+    x.open(how, '/api/' + path, true); x.timeout = 12000; if (body) x.setRequestHeader('content-type', 'application/json');
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) { } if (!j || typeof j.ok !== 'boolean') j = { ok: false, code: 'net' }; if (x.status >= 500 || x.status === 429) j.soft = true; end(j); };
+    x.onerror = x.ontimeout = x.onabort = function () { end({ ok: false, code: 'net' }); }; x.send(body ? JSON.stringify(body) : null);
+  }
+  function later(f, sec) { clearTimeout(timer); timer = setTimeout(f, sec * 1000); }
+  function keep() { wr(KEY, { S: S, srv: now(), wall: Date.now() }); }
+
+  function open() {
+    asked = run(); var p = rd(PICK); call('GET', 'now/open' + (p ? '?place=' + encodeURIComponent(p) : ''), null, function (j) {
+      if (j.ok) fails = 0;
+      if (j.ok && !j.seat) { drop(KEY); S = null; return pair(); }
+      if (j.ok && !j.on) { st = 'say'; msg = '이 매장은 아직 새 현황판을 켜지 않았습니다.'; draw(); return later(open, 300); }
+      if (j.ok) { S = { place: j.place, day: j.day, ver: j.ver, recs: j.recs, piece: j.piece, 틈: j.틈, 고른: j.고른 || '' }; got = now(); st = 'on'; news = 0; keep(); draw(); return later(poll, gap()); }
+      if (j.code !== 'net' && !j.soft) { st = 'say'; msg = j.msg || '잠시 뒤에 다시 엽니다.'; draw(); return later(open, 300); }
+      fails++; back(); later(open, slow(10));
+    });
+  }
+
+  function back() {
+    if (st === 'on') return; var k = rd(KEY), d; if (!k || !k.S) { st = 'say'; msg = '인터넷 연결을 기다립니다.'; return draw(); } d = Date.now() - k.wall;
+    if (d < 0 || d > 20 * N.HOUR) { st = 'say'; msg = '연결을 기다립니다.'; return draw(); } base = { srv: k.srv + d, at: run() }; S = k.S; got = k.srv; st = 'on'; draw();
+  }
+
+  function gap() {
+    var v = look(), near = v.on.length > 0, i, h; for (i = 0; i < v.l.length && !near; i++) { h = N.startMs(S.day, v.l[i].t.시작); if (v.l[i].s.p.st === 'before' && h != null && h - v.T < N.HOUR && v.T - h < N.RULE.late) near = true; }
+    every = S.틈 && S.틈.TV || 60; if (!near) every = Math.max(every, 300); return every;
+  }
+  function slow(s) { return Math.min(300, s * Math.pow(2, fails - 1)); }
+  function poll() {
+    if (!S) return; var d = N.bizDay(now()), day = S.day; if (d !== day) return morning(d);
+    asked = run(); call('GET', 'desk/sync?place=' + S.place.id + '&day=' + day + '&ver=' + (S.ver || 0), null, function (j) {
+      if (!S) return; if (j.ok) { fails = 0; got = now(); if (j.recs) S.recs = j.recs; S.ver = j.ver; S.고른 = j.고른 || ''; if (j.틈) S.틈 = j.틈; keep(); draw(); return later(poll, gap()); }
+      if (j.code === 'net' || j.soft) { fails++; draw(); return later(poll, slow(60)); } fails = 0; drop(KEY); S = null; st = 'load'; open();
+    });
+  }
+  function morning(d) { S.day = d; S.recs = {}; S.ver = 0; S.고른 = ''; S.piece = {}; was = {}; draw(); call('GET', 'now/open', null, function (j) { if (j.ok) { keep(); location.reload(); } else later(poll, gap()); }); }
+
+  function pair() {
+    if (news >= 3) { st = 'touch'; return draw(); } news++;
+    call('POST', 'now/tvnew', {}, function (j) { if (j.ok && j.done) return open(); if (j.ok) { code = j.code; st = 'pair'; draw(); return later(ask, j.every || 3); } st = 'say'; msg = j.code === 'net' ? '인터넷 연결을 기다립니다.' : j.code === 'off' ? '지금은 TV 를 붙일 수 없습니다.' : j.msg || '잠시 뒤에 다시 엽니다.'; news--; draw(); later(pair, j.code === 'net' && !j.soft ? 10 : 120); });
+  }
+  function ask() { call('GET', 'now/tvwait', null, function (j) { if (j.ok && j.done) return open(); if (j.ok && j.late) return pair(); if (!j.ok && j.code !== 'net' && !j.soft) return later(open, 60); later(ask, j.ok ? 3 : j.soft ? 60 : 10); }); }
+
+
+  function big(ms) { var s = N.clock(ms), o = '', i; for (i = 0; i < s.length; i++) o += s.charAt(i) === ':' ? '<i class="s">:</i>' : '<i>' + s.charAt(i) + '</i>'; return o; }
+  function blind(q) { return N.num(q.sb) + ' / ' + N.num(q.bb); }
+  function panel(t, s, half, k) {
+    var p = s.p, cls = 'p' + (half ? ' h' : '') + (p.st === 'pause' ? ' pause' : p.rest && p.st === 'run' ? ' rest' : ''), a = [], nx = [], q = p.next, over = p.st === 'over', end = p.st === 'end';
+    if (s.c.엔 != null) a.push('<div><u>엔트리</u><b class="i">' + s.c.엔 + '</b></div>'); if (s.c.남 != null) a.push('<div><u>남은 인원</u><b class="i">' + s.c.남 + '</b></div>');
+    if (!end) { if (p.reg.closed) a.push('<div><u>레지</u><b class="i">마감</b></div>'); else if (p.reg.left != null) a.push('<div><u>레지 마감까지</u><b class="i" id="r' + k + '">' + N.clock(p.reg.left) + '</b></div>'); }
+    if (!end && !over) { if (q) nx.push(p.rest ? '<span>다음 LEVEL ' + q.lv + '</span>' : '<span>다음 ' + blind(q) + (q.an ? ' (' + N.num(q.an) + ')' : '') + '</span>'); if (p.toBreak != null) nx.push('<span id="k' + k + '">휴식까지 ' + N.span(p.toBreak) + '</span>'); }
+    return '<div class="' + cls + '"><div class="top">' + (half ? '' : '<span class="a i">' + esc(S.place.name) + '</span>') + '<span class="b i">' + esc(N.plain(t.이름)) + '</span><span class="c i">' + esc(t.보장) + '</span></div>' +
+      '<div class="lv' + (flips[t.id] > run() ? ' flip' : '') + '" id="l' + k + '">' + (end ? '&nbsp;' : over ? '&nbsp;' : p.st === 'pause' ? (p.rest ? '휴식 · 멈춤' : 'LEVEL ' + p.lv + ' · 멈춤') : p.rest ? '휴식' : 'LEVEL ' + p.lv) + '</div>' +
+      (end || over ? '<div class="t w">' + (end ? '대회 끝' : '마지막 레벨이 끝났습니다') + '</div>' : '<div class="t" id="t' + k + '">' + big(p.left) + '</div>') +
+      '<div class="bl i">' + (end || over ? '&nbsp;' : p.rest ? (q ? blind(q) + (q.an ? '<small>앤티 ' + N.num(q.an) + '</small>' : '') : '&nbsp;') : blind(p) + (p.an ? '<small>앤티 ' + N.num(p.an) + '</small>' : '')) + '</div><div class="nx i">' + (nx.join('') || '&nbsp;') + '</div><div class="n">' + a.join('') + '</div></div>';
+  }
+  function board(l, T) {
+    var o = '<div class="m"><div class="hd"><span class="i">' + esc(S.place.name) + ' · 오늘 대회</span><em id="h">' + N.hm(T) + '</em></div>' + (l.length && l.length < 3 ? '<div class="few">' : '<div>'), i, t, s, at, d, n = 0;
+    for (i = 0; i < l.length && n < 6; i++) { t = l[i].t; s = l[i].s; at = N.startMs(S.day, t.시작); d = at == null ? null : at - T; n++;
+      o += '<div class="r' + (s.p.st === 'end' ? ' z' : '') + '"><div class="s">' + esc(t.시작 || '') + '</div><div class="x"><b class="i">' + esc(N.plain(t.이름)) + '</b><u class="i">' + esc([t.참가비 && '참가 ' + t.참가비, t.보장].filter(Boolean).join(' · ')) + '</u></div><div class="g">' + (s.p.st === 'end' ? '대회 끝' : d == null ? '' : d > 0 ? '<u>시작까지</u><span id="g' + i + '">' + N.clock(d) + '</span>' : d > -N.RULE.late ? '곧 시작합니다' : '') + '</div></div>'; }
+    return o + '</div>' + (n ? '' : '<div class="mid"><p>오늘 일정이 아직 없습니다</p><p class="sm">직원 폰에서 대회를 시작하면 5분 안에 시계가 나옵니다</p><p class="sm">리모컨 확인을 누르시면 바로 나옵니다</p></div>') + '</div>';
+  }
+  function look() {
+    var T = now(), a = N.list(N.today(window.OH_DATA, S.piece, S.place.id, S.day), S.recs, S.day), l = [], on = [], done = [], i, s, e; for (i = 0; i < a.length; i++) { s = N.look(S.recs[a[i].id] || {}, T); s = { t: a[i], s: s }; l.push(s); if (/^(run|pause|over)$/.test(s.s.p.st)) on.push(s); else if (s.s.p.st === 'end' && T - s.s.e < N.RULE.tvEnd) done.push(s); }
+
+    if (S.고른) for (i = 0; i < l.length; i++) { s = l[i]; e = s.s.p.st === 'end'; if (s.t.id === S.고른 && (!e || T - s.s.e < N.RULE.tvEnd)) return { l: [s], on: s.s.p.st === 'before' ? [] : [s], T: T }; }
+    on.sort(function (x, y) { return y.s.g.S - x.s.g.S; }); on = on.slice(0, 2).reverse(); if (!on.length && done.length) on = [done.sort(function (x, y) { return y.s.e - x.s.e; })[0]]; return { l: l, on: on, T: T };
+  }
+  function fit() { var a = W.querySelectorAll('.i'), i, e, f, n; for (i = 0; i < a.length; i++) { e = a[i]; e.style.fontSize = ''; f = parseFloat(getComputedStyle(e).fontSize); for (n = 0; n < 24 && e.scrollWidth > e.clientWidth + 1; n++) { f *= .94; e.style.fontSize = f + 'px'; } } }
+  function put(h) { if (h !== shown) { shown = h; W.innerHTML = h; fit(); } }
+  function txt(id, s, html) { var e = document.getElementById(id); if (e && e.getAttribute('data-v') !== s) { e.setAttribute('data-v', s); if (html) e.innerHTML = html(); else e.textContent = s; } }
+  function mid(h) { return '<div class="m"><div class="mid">' + h + '</div></div>'; }
+  var sig = '';
+  function draw() {
+    var v, i, x, k, h, tag = '', p, T, cut;
+    if (st === 'on') {
+      v = look(); T = v.T; k = [S.place.name, S.day, v.on.length ? 'P' : 'L'];
+      for (i = 0; i < v.on.length; i++) { x = v.on[i]; p = x.s.p; h = x.t.id; if (was[h] != null && was[h] !== p.i && p.st === 'run') { flips[h] = run() + 3000; beep(); } was[h] = p.st === 'before' ? null : p.i; k.push(h, x.t.이름, x.t.보장, p.st, p.i, x.s.g.T, x.s.c.엔, x.s.c.남, p.reg.closed, p.reg.left != null, flips[h] > run()); if (x.s.T && x.s.T.틀 !== '매장') tag = x.s.T.틀 === '기본' ? '기본 틀' : tag || '포스터 시간 · 블라인드는 기본 틀'; }
+      if (!v.on.length) for (i = 0; i < v.l.length; i++) { x = v.l[i]; h = N.startMs(S.day, x.t.시작); k.push(x.t.id, x.t.이름, x.t.보장, x.t.참가비, x.s.p.st, h != null && h > T, h != null && h > T - N.RULE.late); }
+      k = k.join('|'); if (k !== sig || !shown) { sig = k; if (v.on.length) { h = ''; for (i = 0; i < v.on.length; i++) h += panel(v.on[i].t, v.on[i].s, v.on.length > 1, i); put(h); } else put(board(v.l, T)); }
+      for (i = 0; i < v.on.length; i++) { p = v.on[i].s.p; if (p.left != null && document.getElementById('t' + i)) clockTo(i, p.left); if (p.reg && p.reg.left != null && !p.reg.closed) txt('r' + i, N.clock(p.reg.left)); if (p.toBreak != null) txt('k' + i, '휴식까지 ' + N.span(p.toBreak)); }
+      if (!v.on.length) { txt('h', N.hm(T)); for (i = 0; i < v.l.length; i++) { h = N.startMs(S.day, v.l[i].t.시작); if (h != null && h > T) txt('g' + i, N.clock(h - T)); } } cut = fails > 1 || T - got > (2 * every + 15) * 1000;
+    } else {
+      sig = ''; put(st === 'pair' ? mid('<p>직원 폰에서 [TV 붙이기]를 누르고</p><p>이 숫자를 적어 주세요</p><div class="code">' + esc(code) + '</div><p class="sm">한 번 붙이면 다음부터는 저절로 나옵니다</p>') : st === 'touch' ? mid('<p>화면을 누르거나 리모컨 확인을 누르시면</p><p>새 숫자가 나옵니다</p>') : mid('<p>' + esc(st === 'load' ? '여는 중입니다' : msg) + '</p>'));
+    }
+    h = '<span>' + (tag ? '<b>' + tag + '</b>' : '') + '</span><span>' + (cut ? '<span class="cut">연결 끊김 · 숫자는 ' + N.hm(got) + ' 것</span>' : calm ? '화면 보호를 꺼 주세요. 화면이 저절로 꺼질 수 있습니다' : '') + '</span><span>오버레이 사냥꾼 · ※ 19세 이상</span>'; if (h !== foot) { foot = h; F.innerHTML = h; }
+  }
+  function clockTo(i, ms) { txt('t' + i, N.clock(ms), function () { return big(ms); }); }
+
+
+  var au = null;
+  function beep() { if (!au) return; try { var o = au.createOscillator(), g = au.createGain(), t = au.currentTime; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(g); g.connect(au.destination); o.start(t); o.stop(t + .75); } catch (e) { } }
+  function touch() { var A = window.AudioContext || window.webkitAudioContext; if (!au && A) try { au = new A(); } catch (e) { } if (au && au.resume) au.resume(); awake(); if (st === 'touch') { news = 0; pair(); } else if (run() - asked > 5000) { if (st === 'on') later(poll, 0); else if (st === 'say') later(open, 0); } }
+
+  var lock = null; function nope() { if (rd('oh_TV_보호')) return; wr('oh_TV_보호', 1); calm = true; draw(); setTimeout(function () { calm = false; draw(); }, 20000); }
+  function awake() { if (!navigator.wakeLock) return nope(); if (lock && !lock.released) return; navigator.wakeLock.request('screen').then(function (l) { lock = l; }, nope); }
+  function fresh() { var h = Math.floor(now() / N.HOUR); if (!hour) { hour = h; return; } if (h === hour) return; hour = h; var s = document.createElement('script'); s.src = '/data.js?d=' + h; s.onload = s.onerror = function () { s.parentNode.removeChild(s); sig = ''; draw(); }; document.body.appendChild(s); }
+  var still = 0; function move() { document.body.className = ''; clearTimeout(still); still = setTimeout(function () { document.body.className = 'idle'; }, 3000); }
+
+  window.addEventListener('resize', size); document.addEventListener('click', touch); document.addEventListener('keydown', touch); document.addEventListener('mousemove', move);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { awake(); if (st === 'on') later(poll, 0); } });
+  window.addEventListener('online', function () { if (st === 'on') later(poll, 0); else if (st === 'say') later(open, 0); });
+  if (navigator.serviceWorker) navigator.serviceWorker.register('/tv/sw.js', { scope: '/tv/' }).then(null, function () { });
+  setInterval(function () { draw(); fresh(); }, 250); size(); move(); awake(); open();
+  window.OHNOWTV = { S: function () { return S; }, now: now, st: function () { return st; } };
+})();
+</script></body></html>

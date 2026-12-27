@@ -23,7 +23,7 @@
 
   const S0 = () => `<div class="card ez-a"><b class="ez-t">포스터 한 장만 올리세요</b><p>정식 오픈 때는 대회 이름, 시각, 바이인, 칩, 블라인드, 시상을 AI가 읽어서 채웁니다. 사장님은 맞는지만 봐 주시면 됩니다.</p>
       ${btn('go', '본보기 포스터로 해 보기', 'main', 'data-n="1"')}<p class="ez-m">평택 HIT ${OH.h.md(DAY)} 포스터로 미리 해 보기</p></div>
-    <div class="card ez-a"><b>로그인은 처음 한 번</b><p>정식 오픈 때는 사장님 카카오 계정으로 처음 한 번만 들어오시면 됩니다. 비밀번호는 저희가 받지 않습니다. 직원에게는 링크를 하나씩 보내 주시면 됩니다.</p></div>`;
+    <div class="card ez-a"><b>로그인은 처음 한 번</b><p>${window.OHA && window.OHA.open ? '정식 오픈 때는 사장님 구글 계정으로 로그인하시면 됩니다. 자동 로그인을 누르시면 다음부터 바로 열립니다. 비밀번호는 저희가 받지 않습니다. 직원에게는 초대 링크를 하나씩 보내 주시면 됩니다.' : '정식 오픈 때는 사장님 카카오 계정으로 처음 한 번만 들어오시면 됩니다. 비밀번호는 저희가 받지 않습니다. 직원에게는 링크를 하나씩 보내 주시면 됩니다.'}</p></div>`;
   const S1 = () => `<div class="ez-2"><img src="${P}poster.jpg" alt="평택 HIT 홀덤펍 ${W('800GTD', '평일 토너먼트')} 포스터"><div class="card ez-a" data-form="easy"><b class="ez-t">이렇게 읽었습니다</b>${fix ? `<div class="ez-f">${READ.map((r, i) => `<label>${r[0]}<input type="text" data-i="${i}" value="${v(i)}"></label>`).join('')}</div>${btn('fix', '고치기 끝', 'main')}`
       : `<div class="ez-k">${READ.map((r, i) => kv([r[0], v(i)], i)).join('')}</div>
       ${any() ? '<p>고치신 값으로 바꿨습니다.</p>' : `<ul class="ez-c">${CHECK().map(x => `<li>${x}</li>`).join('')}</ul>`}<p>${btn('fix', '틀린 곳 고치기')}</p>`}</div></div>

@@ -46,6 +46,7 @@
   const eligible = t => !OH.PIN && t && t.레벨 && Array.isArray(t.레벨.분) && t.날짜 === OH.TODAY && startMin(t) != null;
   const t0Of = t => { const [y, mo, d] = t.날짜.split('-').map(Number); return new Date(y, mo - 1, d, 0, startMin(t)).getTime(); };
   function real(t, t0, reg) {
+    if (OH.pipe('shopReg', null, t)) return true;
     if (OH.ON('live') && OH.BLOCKS.live.test.st()[t.id]) return true;
     if (OH.ON('desk') && OH.BLOCKS.desk.test.has(t.id)) return true;
     if (OH.ON('boardpic')) { const i = OH.BLOCKS.boardpic.test.info(t.펍); if (i && !i.old && i.ms >= t0) return true; }
@@ -57,7 +58,7 @@
     }));
   }
   function state(t) {
-    if (!eligible(t)) return null;
+    if (!eligible(t) || OH.h.ended(t)) return null;
     const m = model(t.레벨, t.조건 && t.조건.휴식), t0 = t0Of(t), e = (Date.now() - t0) / M;
     if (e < 0 || e >= Math.min(MAX, m.reg != null ? m.reg + AFTER : NOREG) || real(t, t0, m.reg)) return null;
     const p = pos(m, e); if (!p) return null;

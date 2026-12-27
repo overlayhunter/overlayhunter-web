@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0C2240">
+<title>대회 진행 | 오버레이 사냥꾼</title>
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face{font-family:"OT본문";src:url("/옷_조각/본문.woff2") format("woff2");font-weight:500 800;font-display:swap}
+:root{--bg:#071527;--card:#0E2748;--card2:#12305A;--line:#2A4A78;--ink:#F2F7FD;--dim:#A9BDD6;--point:#1E88E5;--sky:#40C4FF;--gold:#FFD640;--warn:#FF8A80}
+*{box-sizing:border-box}html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.45 "Pretendard","OT본문","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#v{max-width:32rem;margin:0 auto;padding:calc(.6rem + env(safe-area-inset-top)) .75rem calc(5rem + env(safe-area-inset-bottom))}
+b,strong{font-weight:800}h1{font-size:1.5rem;line-height:1.3;margin:.3rem 0 .6rem}h2{font-size:1.1rem;margin:1.1rem 0 .5rem}p{margin:.4rem 0}
+button,input,a.btn{font:inherit;font-weight:700;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:.75rem;min-height:3.1rem;padding:.4rem .7rem;letter-spacing:inherit;touch-action:manipulation}
+button,a.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.25}
+input{background:var(--bg)}input::placeholder{color:var(--dim);font-weight:500}button:active{filter:brightness(1.25)}button:disabled{opacity:.45}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.main{background:var(--point);border-color:var(--point);color:#fff;font-size:1.35rem;font-weight:800;min-height:4rem;width:100%}
+.low{background:none;color:var(--dim);font-weight:500}.w{width:100%}.row{display:flex;gap:.5rem;margin-top:.5rem}.row>*{flex:1 1 0;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.6rem}.top>b{font-size:1.15rem;min-width:0}.see{margin-left:auto;display:flex;align-items:center;gap:.4rem;color:var(--dim);font-size:.85rem;text-align:right}.see button{flex:none;white-space:nowrap;min-height:2.75rem;font-size:.9rem;padding:.2rem .7rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.8rem;margin:.6rem 0}.card.on{border-color:var(--sky)}
+.name{display:block;font-size:1.25rem;line-height:1.3;font-weight:800}.name i{font-style:normal;color:var(--sky);margin-right:.35rem}.dim{color:var(--dim);font-size:.95rem}.fold{width:100%;text-align:left;display:block;background:var(--card);border-radius:.9rem;padding:.8rem;margin:.6rem 0}
+.tb{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem}.tb:first-child{border-top:0;margin-top:0;padding-top:0}.tag{display:inline-block;font-size:.85rem;font-weight:700;color:#06203C;background:var(--sky);border-radius:.4rem;padding:.05rem .45rem;margin-left:.35rem;vertical-align:.1em}.tag.b{background:var(--gold);color:#3a2b00}
+.lvls{display:flex;flex-wrap:wrap;gap:.3rem;margin:.45rem 0 .6rem;padding:0;list-style:none;font-size:.9rem}.lvls li{background:var(--card2);border-radius:.4rem;padding:.15rem .45rem;font-variant-numeric:tabular-nums}
+.clk{background:linear-gradient(135deg,#123A6E,#0C2240);border-radius:.9rem;padding:.7rem .8rem .8rem;text-align:center;margin:.4rem 0 .6rem}.clk.rest{background:linear-gradient(135deg,#0B6E8F,#0A3C5A)}.clk.pause{background:linear-gradient(135deg,#6B4B00,#3A2900)}
+.clk .n{font-size:1rem;color:#D6E4F5;font-weight:700}.clk .lv{font-size:1.2rem;font-weight:800;color:var(--sky)}.clk.pause .lv{color:var(--gold)}.clk .t{font-size:3.6rem;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.clk .bl{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}.clk .nx{color:#C3D3E8;font-size:.95rem;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.big button{flex-direction:column;min-height:8.2rem;border-radius:1.1rem;font-size:1.35rem;font-weight:800;padding:.5rem}.big .in{background:var(--point);border-color:var(--point);color:#fff}.big span{display:block;font-size:2.3rem;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:.95rem;font-weight:700;opacity:.9}
+.undo{width:100%;margin:.6rem 0 0;color:var(--gold);justify-content:center}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}.three button{padding:.4rem .3rem}.three .on{background:#6B4B00;border-color:var(--gold)}
+.stat{color:var(--dim);font-size:.9rem;text-align:center;margin:.7rem 0 0}.stat.bad{color:var(--warn);font-weight:700}.ask{border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.35rem 0 .3rem}.chips button{min-width:3.2rem;min-height:2.9rem;padding:.3rem .6rem}.chips .on{background:var(--point);border-color:var(--point);color:#fff}
+.step{display:flex;align-items:center;gap:.6rem}.step button{width:3.6rem;font-size:1.5rem}.step b{flex:1;text-align:center;font-size:1.15rem}
+.edit{display:grid;gap:.3rem;margin:.6rem 0}.edit>div{display:grid;grid-template-columns:1.3rem 2rem repeat(3,minmax(0,1fr)) 2.4rem;gap:.25rem;align-items:center;font-size:.85rem}.edit input,.edit button{min-height:2.75rem;padding:0 .1rem;font-size:.85rem;border-radius:.4rem;text-align:center;width:100%;min-width:0;letter-spacing:-.05em}.edit .s{font-size:.68rem}.edit .on{background:#0B6E8F}.edit .h{color:var(--dim);text-align:center}
+.code{font-size:2rem;text-align:center;letter-spacing:.3em;width:100%;min-height:4rem;font-variant-numeric:tabular-nums}.tabs{display:flex;gap:.4rem;margin:.3rem 0}.tabs button{flex:1 1 0;min-width:0;font-size:.95rem}.tabs .on{background:var(--point);border-color:var(--point)}
+#say{position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));max-width:30rem;margin:0 auto;background:#F2F7FD;color:#0C2240;border-radius:.8rem;padding:.8rem 1rem;font-weight:700;box-shadow:0 .4rem 1.5rem rgba(0,0,0,.5);display:none;z-index:5}#say.on{display:block}
+.prac{background:var(--gold);color:#3a2b00;border-radius:.8rem;padding:.5rem .7rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-weight:800}.prac button{background:#fff;color:#3a2b00;border-color:#fff}
+.foot{margin-top:1.6rem;border-top:1px solid var(--line);padding-top:.8rem;color:var(--dim);font-size:.9rem}.foot .chips{align-items:center}
+</style></head><body><main id="v"><p class="dim">여는 중입니다</p></main><div id="say" role="status" aria-live="polite"></div>
+<script src="/now_core.js"></script>
+<script src="/data.js" onerror="this.remove()"></script>
+<script>
+
+
+(function () {
+  'use strict';
+
+  if (location.hostname === 'www.overlayhunter.kr' && navigator.onLine !== false) { location.replace('https://overlayhunter.kr' + location.pathname + location.search + location.hash); return; }
+  const N = window.NOW, v = document.getElementById('v'), sayBox = document.getElementById('say'), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const rd = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k)); return x == null ? d : x; } catch (e) { return d; } }, wr = (k, x) => { try { localStorage.setItem(k, JSON.stringify(x)); } catch (e) { } };
+  const PICK = 'oh_계정_고른곳', SIZE = 'oh_글자크기', PRE = 'oh_현황_', SIZES = [['보통', 1], ['크게', 1.125], ['아주 크게', 1.25]];
+  let S = null, Q = {}, mine = [], P = null, off = 0, st = 'load', cutMsg = '', stops = [];
+  let V = { tid: '', panel: '', open: '', ask: null, in: {}, M: null }, hold = false, dirty = false, last = '';
+  const clock = () => Date.now() + off, key = k => PRE + k + '|' + (S ? S.place.id : '') + '|' + (S ? S.day : '');
+  const nid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function size() { const k = (SIZES[+rd(SIZE, 0)] || SIZES[0])[1]; document.documentElement.style.fontSize = 16 * k + 'px'; } size();
+  let sayT = 0; function say(s, ms) { sayBox.textContent = s; sayBox.className = 'on'; clearTimeout(sayT); sayT = setTimeout(() => { sayBox.className = ''; }, ms || 4000); }
+
+
+  async function call(path, body) {
+    const c = new AbortController(), k = setTimeout(() => c.abort(), 12000), t = Date.now();
+    try {
+      const r = await fetch('/api/' + path, body === undefined ? { cache: 'no-store', signal: c.signal } : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: c.signal }), j = await r.json().catch(() => null);
+      if (!j || typeof j.ok !== 'boolean') return { ok: false, code: 'net', status: r.status }; j.status = r.status; if (j.now) { const o = j.now - (t + Date.now()) / 2; if (Math.abs(o - off) > 700) { off = Math.round(o); wr(PRE + '시계', off); } } return j;
+    } catch (e) { return { ok: false, code: 'net', status: 0 }; } finally { clearTimeout(k); }
+  }
+  const save = () => { if (S && !P) { wr(key('본것'), S); wr(key('보낼것'), Q); wr(key('내것'), mine.slice(-60)); } };
+  function restore() { Q = rd(key('보낼것'), {}); mine = rd(key('내것'), []); }
+  function sweep() { try { const keep = N.addDay(S.day, -2); Object.keys(localStorage).forEach(k => { if (k.startsWith(PRE)) { const d = k.split('|')[2]; if (d && d < keep) localStorage.removeItem(k); } }); } catch (e) { } }
+
+  async function open() {
+    const want = rd(PICK, ''), j = await call('now/open' + (want ? '?place=' + encodeURIComponent(want) : ''));
+    if (j.ok && !j.seat) { st = 'noseat'; stops = Array.isArray(j.stops) ? j.stops : []; return render(true); }
+    if (j.ok && !j.on) { location.replace('/?my=1&tab=store&do=' + (location.hash === '#in' && j.post ? 'hi' : 'count')); return; }
+    if (j.ok) {
+      await late(j.place.id, j.day); if (location.hash) history.replaceState(null, '', location.pathname);
+      S = j; wr(PICK, j.place.id); wr(PRE + '곳', { place: j.place, day: j.day }); restore(); sweep(); st = 'ok'; lost = false; lastAt = Date.now(); save(); render(true); send(); return;
+    }
+    if (j.code === 'net' || j.status >= 429) {
+      const w = rd(PRE + '곳', null); off = +rd(PRE + '시계', 0) || 0;
+      if (!S && w && w.day === N.bizDay(clock())) { S = { place: w.place, day: w.day }; const o = rd(key('본것'), null); S = o && o.recs ? o : null; if (S) { restore(); st = 'ok'; } }
+      lost = true; if (!S) st = 'net'; render(true); clearTimeout(openT); openT = setTimeout(open, 8000); return;
+    }
+    st = 'stop'; cutMsg = j.msg || '지금은 쓸 수 없습니다.'; render(true);
+  }
+
+  async function late(place, day) {
+    let a = []; try { a = Object.keys(localStorage).filter(k => k.startsWith(PRE + '보낼것|' + place + '|') && !k.endsWith('|' + day)); } catch (e) { }
+    for (const k of a) { const d = k.split('|')[2], q = rd(k, {}); if (!Object.keys(q).length || d < N.addDay(day, -2)) { localStorage.removeItem(k); continue; } const go = o => call('desk/sync', { place, day: d, ver: 0, recs: pack(o) }), j = await go(q);
+      if (!j.ok && j.status !== 400) continue; if (!j.ok && Object.keys(q).length > 1) for (const id in q) { const r = await go({ [id]: q[id] }); if (r.ok || r.status === 400) { delete q[id]; wr(k, q); } } else { localStorage.removeItem(k); continue; }
+      if (!Object.keys(q).length) localStorage.removeItem(k); }
+  }
+
+
+  const recs = () => P ? P.recs : S.recs, wait = () => P ? {} : Q, stack = () => P ? P.mine : mine;
+  const rec = id => merge(recs()[id] || {}, wait()[id]);
+  function merge(b, p) {
+    const r = { ev: (b.ev || []).slice(), del: (b.del || []).slice(), 시계: (b.시계 || []).slice(), 표: (b.표 || []).slice(), 일정: b.일정 || (p && p.일정) || null }; if (!p) return r;
+    const del = new Set(r.del.concat(p.del)), has = new Set(r.ev.map(e => e.i)); r.ev = r.ev.concat(p.ev.filter(e => !has.has(e.i))).filter(e => !del.has(e.i)); r.del = [...del];
+    p.표.forEach(t => { if (!N.find(r.표, t.번호)) r.표.push(t); }); p.시계.forEach(l => N.add(r.시계, l, r.표, clock())); return r;
+  }
+  function put(t, o) {
+    const q = P ? P.q : Q, x = q[t.id] || (q[t.id] = { ev: [], del: [], 시계: [], 표: [], 일정: { 이름: t.이름, 시작: t.시작 || '', 참가비: t.참가비 || '', 보장: t.보장 || '' } });
+    if (o.ev) x.ev.push(o.ev); if (o.del) x.del.push(o.del); if (o.표) x.표.push(o.표); if (o.시계) x.시계.push(o.시계);
+    if (P) { P.recs[t.id] = merge(P.recs[t.id] || {}, x); P.q = {}; return; }
+    save(); send();
+  }
+  function press(t, k, n, text) { const e = { i: nid(), k, n, t: clock() }; if (S.nick && !P) e.w = S.nick; put(t, { ev: e }); if (text) stack().push({ i: e.i, id: t.id, k: 'ev', t: e.t, say: text }); buzz(); }
+  function tick(t, a, text, x, 표) {
+    const r = rec(t.id), h = N.head(r.시계), l = { i: nid(), 본: h ? h.i : '', a, t: clock() }; if (x) l.x = x; if (S.nick && !P) l.w = S.nick;
+    if (N.add(r.시계.slice(), l, 표 ? r.표.concat([표]) : r.표, l.t) !== 'ok') { say('지금은 누를 수 없습니다.'); return false; }
+    put(t, { 시계: l, 표 }); if (a !== '되돌림') stack().push({ i: l.i, id: t.id, k: '시계', t: l.t, say: text || a }); buzz(); return true;
+  }
+  const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { } };
+  function undo(t) {
+    const m = stack(), i = m.map(x => x.id === t.id && !x.un).lastIndexOf(true); if (i < 0) return; const x = m[i];
+    if (x.k === 'ev') { put(t, { del: x.i }); m.splice(i, 1); }
+    else { const r = rec(t.id), a = N.alive(r.시계), h = a[a.length - 1]; if (!h || h.i !== x.i || !tick(t, '되돌림', '', x.i)) say('그 뒤에 다른 폰이 시계를 바꿔서 되돌릴 수 없습니다.'); m.splice(i, 1); }
+    if (!P) save(); buzz();
+  }
+
+
+  let busy = false, fails = 0, sendT = 0, sentAt = 0, lastAt = 0, lost = false, openT = 0, apart = false;
+  const pack = q => { const o = {}; Object.keys(q).slice(0, 20).forEach(id => { const x = q[id]; o[id] = { ev: x.ev, del: x.del, at: 0, 시계: x.시계, 표: x.표, 일정: x.일정 }; }); return o; };
+  const some = (q, n) => { const o = {}; Object.keys(q).slice(0, n).forEach(id => { o[id] = JSON.parse(JSON.stringify(q[id])); }); return o; };
+
+  function sent(went) { for (const id in went) { const x = Q[id], y = went[id]; if (!x) continue; ['ev', '시계'].forEach(k => { const s = new Set(y[k].map(e => e.i)); x[k] = x[k].filter(e => !s.has(e.i)); }); const s = new Set(y.del); x.del = x.del.filter(e => !s.has(e)); if (!x.시계.length) x.표 = []; if (!x.ev.length && !x.del.length && !x.시계.length) delete Q[id]; } if (!left()) apart = false; }
+
+  function refuse(went, place, day) {
+    const id = Object.keys(went)[0], y = went[id], no = y.ev.concat(y.시계).map(e => e.i), n = no.length + y.del.length; wr(PRE + '못보냄', [].concat(rd(PRE + '못보냄', []), { place, day, q: went, at: Date.now() }).slice(-5));
+    sent(went); apart = false; mine = mine.filter(x => !no.includes(x.i)); save(); say(N.plain(y.일정 && y.일정.이름 || '이 대회') + ': 누름 ' + n + '개를 받지 못했습니다. 숫자를 보고 다시 눌러 주세요.', 8000); render(true); if (left()) send(); else listen(true);
+  }
+  const left = () => Object.keys(Q).reduce((n, id) => n + Q[id].ev.length + Q[id].del.length + Q[id].시계.length, 0);
+  async function send(now) {
+    if (busy || st !== 'ok' || !left()) return; const gap = (S.틈 && S.틈.누름 || 2) * 1000, w = fails ? 0 : sentAt + gap - Date.now(); clearTimeout(sendT); if (w > 0 && !now) { sendT = setTimeout(send, w); return; }
+    busy = true; sentAt = Date.now(); const place = S.place.id, day = S.day, went = some(Q, apart ? 1 : 20), j = await call('desk/sync', { place, day, ver: S.ver || 0, full: 1, recs: pack(went) }); busy = false;
+    if (!S || S.place.id !== place || S.day !== day) return;
+    if (j.ok) {
+      fails = 0; lost = false; lastAt = Date.now(); const bad = [];
+      sent(went); take(j); for (const id in j.안받음 || {}) went[id].시계.filter(l => j.안받음[id].includes(l.i)).forEach(l => bad.push([id, l])); tellBad(bad); save(); render(); if (left()) send();
+    } else if (j.code === 'net' || j.status === 429 || j.status >= 500) { fails++; lost = true; sendT = setTimeout(send, Math.min(300, 4 * Math.pow(2, fails - 1)) * 1000); render(); }
+    else if (j.code === 'seat' || j.code === 'closed' || j.code === 'role' || j.code === 'off') { st = 'stop'; cutMsg = j.msg; save(); render(true); }
+    else { fails = 0; lost = false; if (Object.keys(went).length > 1) { apart = true; send(); } else refuse(went, place, day); }
+  }
+
+  function tellBad(bad) {
+    if (!bad.length) return; const gone = new Set(bad.map(b => b[1].i)); mine = mine.filter(x => !gone.has(x.i));
+    const odd = bad.filter(([id, l]) => { const r = rec(id), g = N.face(r.시계), t = N.tableOf(r, g), q = t ? N.regOf(t, g, clock()) : { closed: false }; return !(l.a === '시작' ? g.S != null : l.a === '멈춤' ? g.M != null : l.a === '다시' ? g.S != null && g.M == null : l.a === '마감' ? q.closed : l.a === '열기' ? !q.closed : l.a === '끝' ? g.E != null : false); });
+    if (odd.length) say('다른 폰이 먼저 눌렀습니다. 지금 ' + word(rec(odd[0][0])), 6000);
+  }
+  function word(r) { const g = N.face(r.시계), p = N.pos(N.tableOf(r, g), g, clock()); return p.st === 'before' ? '시작 전입니다.' : p.st === 'end' ? '대회 끝입니다.' : p.st === 'over' ? '표가 다 끝났습니다.' : (p.rest ? '휴식' : p.lv + '레벨') + (p.st === 'pause' ? ' 멈춤입니다.' : '입니다.'); }
+  function take(j) { if (j.recs) { S.recs = j.recs; } S.ver = j.ver; ['phones', 'tvs', '틈'].forEach(k => { if (j[k] !== undefined) S[k] = j[k]; }); }
+  async function listen(force) {
+    if (st !== 'ok' || busy || document.hidden || P) return; if (N.bizDay(clock()) !== S.day) { V.tid = ''; loadDay(); return open(); }
+    if (left()) { if (force) send(true); return; } if (!force && Date.now() - Math.max(sentAt, lastAt) < (S.틈 && S.틈.폰 || 60) * 1000) return;
+    busy = true; const day = S.day, j = await call('desk/sync?place=' + S.place.id + '&day=' + day + '&ver=' + (S.ver || 0)); busy = false; lastAt = Date.now(); if (!S || S.day !== day) return;
+    if (j.ok) { lost = false; take(j); if (!j.recs && !j.same) S.recs = {}; save(); render(); } else if (j.code === 'net' || j.status >= 429) { lost = true; render(); } else { st = 'stop'; cutMsg = j.msg; render(true); }
+    if (left()) send();
+  }
+  function loadDay() { const s = document.createElement('script'); s.src = '/data.js?d=' + Math.floor(Date.now() / 36e5); s.onload = () => { s.remove(); render(); }; s.onerror = () => s.remove(); document.head.append(s); }
+
+
+  function items() {
+    if (P) return [Object.assign({ id: 'x1', 날: S.day }, P.일정)];
+    const r = {}; [S.recs, Q].forEach(o => Object.keys(o).forEach(id => { r[id] = r[id] || rec(id); })); return N.list(N.today(window.OH_DATA, S.piece, S.place.id, S.day), r, S.day);
+  }
+  const state = t => N.look(rec(t.id), clock());
+  const runs = l => l.filter(t => { const s = state(t).p.st; return s === 'run' || s === 'pause' || s === 'over'; });
+
+
+  const lvText = r => r.length === 1 ? '휴식 ' + r[0] + '분' : N.num(r[1]) + '/' + N.num(r[2]) + (r[3] ? ' (' + N.num(r[3]) + ')' : '');
+  function tabSay(T) { const L = T.줄.filter(r => r.length > 1), m = [...new Set(L.slice(0, T.마감lv || 12).map(r => r[0]))], q = T.줄.findIndex(r => r.length === 1); return [m.length === 1 ? '레벨 ' + m[0] + '분' : '레벨 ' + m[0] + '~' + m[m.length - 1] + '분', T.마감lv ? T.마감lv + '레벨까지 받음' : '마감 레벨 모름', q > 0 ? T.줄.slice(0, q).length + '레벨 뒤 휴식' : '휴식 없음'].join(' · '); }
+  const mark = T => T.틀 === '기본' ? '<span class="tag b">기본 틀</span>' : T.틀 === '포스터기본' ? '<span class="tag b">블라인드는 기본 틀</span>' : '<span class="tag">매장 표</span>';
+  function choices(t) {
+    const a = [], add = (T, name) => { if (T && !a.some(x => x.T.번호 === T.번호)) a.push({ T, name }); }, set = P ? {} : S.set || {}; add(P ? null : N.lastTable(t, set.last), '지난번 그대로'); add(N.posterTable(t), '포스터 시간'); (set.표 || []).forEach(T => add(T, T.이름)); [10, 15, 20].forEach(m => add(N.baseTable(m, t), m + '분')); return a;
+  }
+  const tabCard = (x, a, id, text, n) => `<div class="tb"><b>${esc(x.name)}</b>${mark(x.T)}<div class="dim">${esc(tabSay(x.T))}</div><ul class="lvls">${x.T.줄.slice(0, 5).filter(r => r.length > 1).slice(0, 4).map((r, i) => `<li>${i + 1} · ${lvText(r)}</li>`).join('')}</ul><button class="${n ? 'w' : 'main'}" data-a="${a}" data-id="${esc(id)}" data-x="${x.T.번호}">${text}</button></div>`;
+
+
+  const B = (a, text, o) => a === 'tv' && !(S && S.TV고름) ? '' : `<button data-a="${a}"${o && o.id ? ` data-id="${esc(o.id)}"` : ''}${o && o.x != null ? ` data-x="${esc(o.x)}"` : ''}${o && o.c ? ` class="${o.c}"` : ''}${o && o.off ? ' disabled' : ''}>${text}</button>`;
+  function view() {
+    if (st === 'load') return '<p class="dim">여는 중입니다</p>';
+    if (st === 'net') return `<h1>인터넷을 확인해 주세요</h1><p>이어지면 저절로 열립니다.</p>${B('again', '다시 하기', { c: 'main' })}`;
+    if (st === 'noseat' && stops.length) return `<h1>지금은 정지되어 있습니다</h1><p>${esc(stops.join(', '))} · 지금 정지된 상태입니다. 연결이 끊긴 것은 아니고 올리신 것도 그대로 있습니다. 다시 여시려면 오버레이 사냥꾼에 물어봐 주세요.</p><a class="btn w" href="/ad/">물어보기</a>`;
+    if (st === 'noseat') return '<h1>로그인이 필요합니다</h1><p>구글로 로그인해 주세요. 처음이시면 사장님이 보내신 초대 링크를 먼저 눌러 주세요.</p><a class="btn w" href="/in/">구글로 로그인하기</a>';
+    if (st === 'stop') return `<h1>지금은 누를 수 없습니다</h1><p>${esc(cutMsg)}</p>${left() ? `<p class="dim">아직 못 보낸 누름 ${left()}개는 이 폰에 남아 있습니다.</p>` : ''}${B('again', '다시 하기', { c: 'main' })}`;
+    const l = items(), on = runs(l), t = l.find(x => x.id === V.tid), h = P ? `<div class="prac"><span>연습 중 · 아무 데도 안 보냅니다</span>${B('unprac', '연습 끝내기')}</div>` : head();
+    if (V.panel === 'tv') return h + tvPanel(); if (V.panel === 'maker') return h + maker(t);
+    if (t) { const s = state(t); if (V.panel === 'table') return h + tableList(t, s); if (s.p.st !== 'before') return h + (on.length > 1 ? tabs(on, t) : '') + (s.p.st === 'end' ? ended(t, s) : playing(t, s)) + stat() + foot(false); }
+    return h + home(l, on) + stat() + foot(true);
+  }
+  const head = () => { const hid = S.set && S.set.숨김; return `<div class="top"><b>${esc(S.place.name)}</b><span class="see">손님 화면에 ${hid ? '안 보임' : '보임'}${S.role === 'boss' ? B(hid ? 'show' : 'hide', hid ? '보이기' : '숨기기') : ''}</span></div>`; };
+  const info = t => [t.참가비 && '참가 ' + t.참가비, t.보장, t.레지마감 && (/마감/.test(t.레지마감) ? t.레지마감 : t.레지마감 + ' 마감')].filter(Boolean).map(esc).join(' · ');
+  const nm = t => esc(N.plain(t.이름)), full = t => (t.시작 ? esc(t.시작) + ' ' : '') + nm(t);
+  const title = t => `<span class="name">${t.시작 ? `<i>${esc(t.시작)}</i>` : ''}${nm(t)}</span>`;
+  const nums = c => [c.엔 != null ? '엔트리 ' + c.엔 : '', c.남 != null ? '남은 ' + c.남 : ''].filter(Boolean).join(' · ');
+  function home(l, on) {
+    const yet = l.filter(t => state(t).p.st === 'before'), open = V.open || (yet.length === 1 && !on.length ? yet[0].id : ''), set = S.set || {}, lastOne = !P && (set.last || [])[0];
+    let o = V.ask ? askBox(l) : '';
+    if (on.length) o += on.map(t => { const s = state(t); return `<button class="fold card on" data-a="go" data-id="${esc(t.id)}">${title(t)}<span class="dim">지금 ${esc(word(s.r).replace('입니다.', ''))}${nums(s.c) ? ' · ' + nums(s.c) : ''}${unseen(t, s) ? ' · 손님 화면에 안 나옴' : ''} · 누르면 열립니다</span></button>`; }).join('');
+    l.forEach(t => {
+      const s = state(t); if (s.p.st === 'end') { o += `<button class="fold card" data-a="go" data-id="${esc(t.id)}">${title(t)}<span class="dim">대회 끝${nums(s.c) ? ' · ' + nums(s.c) : ''}</span></button>`; return; } if (s.p.st !== 'before') return;
+      if (open !== t.id) { o += `<button class="fold card" data-a="fold" data-id="${esc(t.id)}">${title(t)}<span class="dim">${info(t) || '누르면 펴집니다'}</span></button>`; return; }
+      const ch = choices(t), own = ch[0] && ch[0].name === '지난번 그대로' ? ch[0] : null;
+      o += `<section class="card on">${title(t)}<div class="dim">${info(t)}</div>${own ? `<div class="tb"><div>블라인드 표: <b>지난번 그대로</b>${mark(own.T)}<div class="dim">${esc(tabSay(own.T))}</div></div><div class="row">${B('start', '시 작', { id: t.id, x: own.T.번호, c: 'main' })}</div><div class="row">${B('tables', '표 바꾸기', { id: t.id })}${P ? '' : B('tv', 'TV 붙이기')}</div></div>`
+        : ch.map((x, i) => tabCard(x, 'start', t.id, '이 표로 시작', i)).join('') + `<div class="row">${P ? '' : B('maker', '우리 매장 표 만들기', { id: t.id }) + B('tv', 'TV 붙이기')}</div>`}
+        <div class="row">${B('in', `엔트리 +1${s.c.엔 != null ? ` (${s.c.엔})` : ''}`, { id: t.id })}${undoBtn(t, true)}</div></section>`;
+    });
+    if (!l.length) o += '<div class="card"><b>오늘 일정 자료에 이 매장 대회가 없습니다</b><p class="dim">아래 단추로 바로 시작하실 수 있습니다.</p></div>';
+    if (P) return o;
+    if (V.panel === 'new') o += `<section class="card on"><b>일정에 없는 대회 시작</b><p class="dim">이름은 '오늘 대회', 시작은 누른 때로 들어갑니다.</p>${lastOne ? `<div class="tb"><div class="dim">지난번: ${nm(lastOne)} · ${esc(tabSay(lastOne.표))}</div><div class="row">${B('fresh', '지난번과 같은 대회로 시작', { x: 'last', c: 'main' })}</div></div>` : ''}${choices({}).filter(x => x.name !== '지난번 그대로').map((x, i) => tabCard(x, 'fresh', '', '이 표로 시작', i || lastOne)).join('')}</section>`;
+    else o += `<div class="row">${B('new', '일정에 없는 대회 시작', { c: 'w' })}</div>`;
+    return o + `<div class="row">${B('prac', '연습해 보기', { c: 'low' })}${yet.length ? '' : B('tv', 'TV 붙이기', { c: 'low' })}</div>`;
+  }
+  const askBox = l => { const a = V.ask.on.map(id => l.find(t => t.id === id)).filter(Boolean); return `<div class="card ask"><b>${a.map(full).join(', ')} 대회가 아직 돌고 있습니다</b><div class="row">${B('askend', '앞 대회는 끝났음')}${B('askboth', '같이 돌림')}</div><div class="row">${B('askno', '그만두기', { c: 'low' })}</div></div>`; };
+  const tabs = (on, t) => `<div class="tabs">${on.map(x => B('go', full(x), { id: x.id, c: x.id === t.id ? 'on' : '' })).join('')}</div>`;
+  function undoBtn(t, small) { const m = stack().filter(x => x.id === t.id), x = m[m.length - 1]; return x ? B('undo', `되돌리기: ${N.hm(x.t)} ${esc(x.say)}`, { id: t.id, c: small ? '' : 'undo' }) : ''; }
+  function clockBox(t, s) {
+    const p = s.p, cls = p.st === 'pause' ? 'pause' : p.rest ? 'rest' : '', nx = p.next ? `다음 ${N.num(p.next.sb)} / ${N.num(p.next.bb)}${p.next.an ? ' (' + N.num(p.next.an) + ')' : ''}` : '';
+    return `<div class="clk ${cls}"><div class="n">${full(t)}</div><div class="lv">${p.st === 'pause' ? '멈춤 · ' : ''}${p.st === 'over' ? '표가 다 끝났습니다' : p.rest ? '휴식 · 다음 LEVEL ' + (p.next ? p.next.lv : '') : 'LEVEL ' + p.lv}</div>${p.st === 'over' ? '' : `<div class="t" id="t">${N.clock(p.left)}</div>`}
+      ${p.sb != null ? `<div class="bl">${N.num(p.sb)} / ${N.num(p.bb)}${p.an ? ' (' + N.num(p.an) + ')' : ''}</div>` : ''}<div class="nx">${nx}${nx && p.toBreak != null ? ' · ' : ''}${p.toBreak != null ? '휴식까지 <span id="k">' + N.span(p.toBreak) + '</span>' : ''}</div><div class="nx">${regSay(s)}${s.T && s.T.틀 !== '매장' ? (regSay(s) ? ' · ' : '') + (s.T.틀 === '기본' ? '기본 틀' : '블라인드는 기본 틀') : ''}</div></div>`;
+  }
+  const regSay = s => s.p.reg.closed ? '레지 마감됨' : s.p.reg.left != null && s.p.reg.at != null ? '레지 마감까지 <span id="r">' + N.span(s.p.reg.left) + '</span>' : s.T && s.T.마감lv && !s.p.reg.again ? s.T.마감lv + '레벨까지 받음' : '';
+
+
+  const goes = (t, r, now, d) => { const l = N.line(Object.assign({}, r, { 일정: Object.assign({}, r.일정, { 날: S.day }, d) }), S.place.id, t.id, now); return !!l && l.까지 > now; };
+  function unseen(t, s) {
+    const r = s.r, now = clock(), g = s.g; if (P || S.set && S.set.숨김 || !r.일정 || goes(t, r, now)) return ''; const tap = (k, n) => Object.assign({}, r, { ev: r.ev.concat({ i: '-', k, n, t: now }) });
+    if (goes(t, tap('탈', 0), now)) return '오래 누르신 것이 없어 이 숫자가 지금은 손님 화면에 안 나옵니다. ‘아직 진행 중’을 누르시면 다시 나옵니다.';
+    let n = 1; while (n < 9 && !goes(t, tap('바', n), now)) n++; if (n > 8) return '이 숫자는 지금 손님 화면에 안 나옵니다.';
+    const at = N.startMs(S.day, r.일정.시작), early = at != null && g.S < at, why = at == null ? (t.id.charAt(0) === 'x' ? '일정에 없는 대회라 ' : '시작 시각이 안 적혀 있어 ') : goes(t, r, now, { 시작: N.hm(g.S) }) ? `적힌 시각(${r.일정.시작})보다 ${N.RULE[early ? 'early' : 'late'] / N.MIN}분 넘게 ${early ? '일찍' : '늦게'} 시작해서 ` : '';
+    return `${why}이 숫자는 아직 손님 화면에 안 나옵니다. 엔트리가 ${(s.c.엔 || 0) + n} 이상이면 나옵니다.`;
+  }
+  function playing(t, s) {
+    const p = s.p, c = s.c, done = c.남 === 1 && p.reg.closed, idle = !P && clock() - N.lastPress(s.r) > N.RULE.ask, more = V.panel === 'more', off = unseen(t, s);
+    return clockBox(t, s) + (off ? `<div class="card ask" role="status">${esc(off)}</div>` : '') + (idle ? `<div class="card ask"><b>한 시간 넘게 누르신 것이 없습니다</b><div class="row">${B('still', '아직 진행 중', { id: t.id })}${B('end', '끝났음', { id: t.id })}</div></div>` : '') + (done ? `<div class="row">${B('end', '대회 끝', { id: t.id, c: 'main' })}</div><p></p>` : '') +
+      `<div class="big"><button class="in" data-a="in" data-id="${esc(t.id)}">엔트리 +1<span>${c.엔 == null ? 0 : c.엔}</span></button><button data-a="out" data-id="${esc(t.id)}">탈 락<span>${c.남 == null ? '-' : c.남}</span><small>${c.남 == null ? '남은 인원은 비어 있음' : '남은 인원'}</small></button></div>
+      ${undoBtn(t)}<div class="three">${B(p.st === 'pause' ? 'go2' : 'pause', p.st === 'pause' ? '다시 시작' : '멈춤', { id: t.id, c: p.st === 'pause' ? 'on' : '', off: p.st === 'over' })}${B(p.reg.closed ? 'regopen' : 'reg', p.reg.closed ? '마감됨<br>다시 열기' : '마감', { id: t.id, c: p.reg.closed ? 'on' : '' })}${B('more', more ? '접기' : '더 보기', { id: t.id })}</div>` + (more ? morePanel(t, s) : '');
+  }
+  function morePanel(t, s) {
+    const p = s.p, I = { id: t.id }, over = p.st === 'over', nx = p.then === 'rest' ? '휴식으로' : p.next ? 'LV' + p.next.lv + '로' : '';
+    return `<section class="card"><div class="row">${B('prev', '앞 레벨' + (p.rest ? `<br>LV${p.lv}로` : p.i === 0 ? '<br>처음부터' : ''), I)}${B('next', '다음 레벨' + (nx ? '<br>' + nx : ''), { id: t.id, off: over || !p.then })}</div>
+      <div class="row">${B('plus', '1분 더', { id: t.id, off: over })}${B('minus', '1분 덜', { id: t.id, off: over || p.left <= N.MIN })}</div>
+      <h2>남은 인원 맞추기</h2><div class="row"><input id="man" data-in="man" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="남은 인원" placeholder="${s.c.남 == null ? '몇 명' : '지금 ' + s.c.남}" value="${esc(V.in.man || '')}">${B('man', '맞추기', I)}</div>
+      <div class="row">${B('tables', '표 바꾸기', I)}${P ? '' : B('tv', 'TV 붙이기')}</div>
+      ${V.sure ? `<div class="row">${B('end', '네, 끝났습니다', { id: t.id, c: 'main' })}</div><div class="row">${B('unsure', '아직 아닙니다', { c: 'low' })}</div>` : `<div class="row">${B('sure', '대회 끝내기')}${P ? '' : B('list', '다른 대회 보기')}</div>`}</section>`;
+  }
+  function ended(t, s) { return `<div class="clk"><div class="n">${full(t)}</div><div class="lv">대회 끝</div><div class="bl">${nums(s.c) || '적힌 인원이 없습니다'}</div><div class="nx">${N.hm(s.e)}에 끝남</div></div>${undoBtn(t)}<div class="row">${s.g.E == null ? B('still', '아직 진행 중', { id: t.id }) : ''}${P ? '' : B('list', '오늘 대회 보기', { c: 'main' })}</div>`; }
+  function tableList(t, s) { const live = s.p.st !== 'before'; return `<h1>표 바꾸기</h1>${live ? '<p class="dim">지금 레벨과 지난 시간은 그대로 두고 표만 바뀝니다.</p>' : ''}<section class="card">${choices(t).filter(x => !live || x.T.번호 !== s.g.T).map(x => tabCard(x, live ? 'swap' : 'start', t.id, live ? '이 표로 바꾸기' : '이 표로 시작', 1)).join('')}</section><div class="row">${P ? '' : B('maker', '우리 매장 표 만들기', { id: t.id })}${B('back', '뒤로', { c: 'low' })}</div>${P || !(S.set && S.set.표 && S.set.표.length) ? '' : `<h2>우리 매장 표</h2>${S.set.표.map(T => `<div class="card"><b>${esc(T.이름)}</b><div class="dim">${esc(tabSay(T))}</div><div class="row">${B('drop', '이 표 빼기', { x: T.번호, c: 'low' })}</div></div>`).join('')}`}`; }
+  function tvPanel() { const own = S.TV고름 && V.tvl && V.tvl.length ? V.tvl : [], l = own.length ? items().filter(t => state(t).p.st !== 'end') : []; return (own.length ? `<h1>TV마다 보일 대회</h1>${own.map(x => `<section class="card tvc"><b>${esc(x.n)}</b>${[{ id: '' }].concat(l).map(t => `<div class="row">${B('tvpick', t.id ? full(t) : '저절로', { id: t.id, x: x.k, c: (l.some(y => y.id === x.고른) ? x.고른 : '') === t.id ? 'on' : '', off: !!V.wait })}</div>`).join('')}</section>`).join('')}<p class="dim">저절로 = 도는 대회를 알아서 보입니다. 고른 것은 그날만 갑니다.</p>` : '') + `<h1>TV 붙이기</h1><section class="card"><p><b>1.</b> 매장 TV 의 인터넷에서 <b>${esc(location.host.replace(/^www\./, ''))}/tv</b> 를 엽니다.</p><p><b>2.</b> TV 에 보이는 숫자 5자리를 여기에 적습니다.</p><input class="code" id="code" data-in="code" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="TV 에 보이는 숫자 5자리" value="${esc(V.in.code || '')}"><div class="row">${B('pair', '붙이기', { c: 'main', off: !!V.wait })}</div><p class="dim">지금 붙은 TV ${S.tvs || 0}대. 노트북을 TV 에 꽂아 쓰시면 노트북에서 매장 로그인을 한 뒤 같은 주소를 여시면 됩니다.</p></section><div class="row">${B('back', '뒤로', { c: 'low' })}</div>`; }
+
+  const made = M => M.rows ? N.cleanTable({ 틀: '매장', 이름: M.분 + '분 표', 줄: M.rows, 마감lv: M.마감lv || null }) : N.shopTable({ 분: M.분, bb: M.bb, 앤티: M.앤티, 쉼: M.쉼, 마감lv: M.마감lv || null, 이름: M.분 + '분 표' });
+  function maker() {
+    const M = V.M, T = made(M), chip = (k, a) => `<div class="chips">${a.map(([x, n]) => B('m', n, { id: k, x: JSON.stringify(x), c: M[k] === x ? 'on' : '' })).join('')}</div>`; let n = 0;
+    return `<h1>우리 매장 표 만들기</h1><section class="card"><b>레벨 시간(분)</b>${chip('분', [8, 10, 12, 15, 20, 25, 30].map(x => [x, x]))}<b>첫 빅블라인드</b>${chip('bb', [100, 200, 500, 1000].map(x => [x, N.num(x)]))}<b>앤티</b>${chip('앤티', [[false, '없음'], [true, 'BB 와 같게']])}<b>휴식 10분</b>${chip('쉼', [[0, '없음'], [4, '4레벨마다'], [5, '5레벨마다']])}
+      <b>몇 레벨까지 받나요</b><div class="step">${B('mlv', '−', { x: -1 })}<b>${M.마감lv ? M.마감lv + '레벨까지' : '모름'}</b>${B('mlv', '+', { x: 1 })}</div></section>
+      <section class="card">${T ? `<b>${esc(T.이름)}</b><div class="dim">${esc(tabSay(T))}</div><ul class="lvls">${T.줄.slice(0, 12).map(r => `<li>${r.length > 1 ? ++n + ' · ' : ''}${lvText(r)}</li>`).join('')}</ul>` : '<b>빈 칸이나 0 이 있습니다</b>'}${B('medit', M.edit ? '줄마다 고치기 접기' : '줄마다 고치기', { c: 'w' })}${M.edit ? editRows(M) : ''}</section>
+      <div class="row">${B('msave', '저장하기', { c: 'main', off: !T || !!V.wait })}</div><p class="dim">매장마다 ${N.RULE.shelf}개까지 둘 수 있습니다. 한 번 저장하면 다음부터 골라 쓰시면 됩니다.</p><div class="row">${B('back', '뒤로', { c: 'low' })}</div>`;
+  }
+  function editRows(M) {
+    let n = 0, o = '<div class="edit"><div class="h"><span>LV</span><span>분</span><span>SB</span><span>BB</span><span>앤티</span><span>뒤에</span></div>', max = Math.max(20, (M.마감lv || 0) + 6);
+    for (let i = 0; i < M.rows.length && n < max; i++) { const r = M.rows[i]; if (r.length === 1) continue; n++; const rest = i + 1 < M.rows.length && M.rows[i + 1].length === 1; o += `<div><b>${n}</b>${[0, 1, 2, 3].map(k => `<input${String(r[k]).length > 4 ? ' class="s"' : ''} data-r="${i}" data-k="${k}" inputmode="numeric" maxlength="${k ? 9 : 3}" autocomplete="off" aria-label="${n}레벨 ${['분', 'SB', 'BB', '앤티'][k]}" value="${r[k]}">`).join('')}${B('mrest', '휴식', { x: i, c: rest ? 'on' : '' })}</div>`; }
+    return o + '</div>';
+  }
+  function stat() { if (P) return ''; const n = left(); return n && (lost || fails) ? `<p class="stat bad">아직 못 보낸 누름 ${n}개${S.tvs ? ' · TV 에 아직 안 갔습니다' : ''}. 이어지면 저절로 갑니다</p>` : n ? '<p class="stat">보내는 중</p>' : lost ? '<p class="stat bad">인터넷이 끊겨 있습니다. 누르셔도 됩니다. 이어지면 저절로 갑니다</p>' : `<p class="stat">맞춰짐 · 폰 ${S.phones || 1}대${S.tvs ? ` · TV ${S.tvs}대` : ''}</p>`; }
+  function foot(home) {
+    if (P) return ''; const k = +rd(SIZE, 0) || 0; return `<div class="foot">${home && (S.places || []).length > 1 ? `<div>매장 바꾸기</div><div class="chips">${S.places.map(p => B('place', esc(p.name), { id: p.id, c: p.id === S.place.id ? 'on' : '' })).join('')}</div>` : ''}<div>글자 크기</div><div class="chips">${SIZES.map((x, i) => B('size', x[0], { x: i, c: i === k ? 'on' : '' })).join('')}</div>${home && (S.role === 'boss' || S.post) ? '<div class="row"><a class="btn low" href="/my/">포스터 올리기 · 우리 매장 화면</a></div>' : ''}</div>`;
+  }
+  const typing = () => { const a = document.activeElement; return !!a && a.tagName === 'INPUT' && v.contains(a); };
+  function render(mine) {
+    if (!mine && (hold || typing())) { dirty = true; return; } dirty = false; let h; try { h = view(); } catch (e) { console.error(e); h = `<h1>화면을 다시 열어 주세요</h1>${B('again', '다시 하기', { c: 'main' })}`; } if (h !== last) { last = h; v.innerHTML = h; }
+  }
+
+  let mark1 = '';
+  setInterval(() => {
+    if (st !== 'ok' || document.hidden) return; const t = V.tid && !V.panel.match(/tv|maker|table/) && items().find(x => x.id === V.tid); if (!t) return; const s = state(t), p = s.p, m = [t.id, p.st, p.i, p.reg && p.reg.closed].join();
+    if (m !== mark1) { mark1 = m; render(); } const a = document.getElementById('t'), k = document.getElementById('k'), r = document.getElementById('r'); if (a && p.left != null && a.textContent !== N.clock(p.left)) a.textContent = N.clock(p.left); if (k && p.toBreak != null) k.textContent = N.span(p.toBreak); if (r && p.reg && p.reg.left != null) r.textContent = N.span(p.reg.left);
+  }, 200);
+  setInterval(() => { listen(); if (dirty) render(); }, 1000);
+  setInterval(() => { if (!V.tid && !document.hidden) render(); }, 20e3);
+
+
+  function start(t, x, T) {
+    const on = runs(items()).filter(o => o.id !== t.id); if (on.length && !V.ask) { V.ask = { on: on.map(o => o.id), go: [t, x, T] }; scrollTo(0, 0); return; } V.ask = null;
+    if (tick(t, '시작', '시작', x, T)) { V.tid = t.id; V.panel = ''; V.open = ''; scrollTo(0, 0); }
+  }
+  function fresh(x) {
+    const last = ((S.set || {}).last || [])[0], T = x === 'last' ? last.표 : choices({}).map(c => c.T).find(c => c.번호 === x); let n = 1; const all = Object.assign({}, S.recs, Q); while (all['x' + n]) { const g = N.face(rec('x' + n).시계); if (g.S == null && !N.count(rec('x' + n).ev).엔) break; n++; }
+    start({ id: 'x' + n, 날: S.day, 이름: x === 'last' ? last.이름 : '오늘 대회', 시작: '', 참가비: x === 'last' ? last.참가비 : '', 보장: x === 'last' ? last.보장 : '' }, T.번호, T);
+  }
+  async function set(body, ok) { V.wait = true; render(true); const j = await call('now/set', Object.assign({ place: S.place.id }, body)); V.wait = false; if (j.ok) { S.set = j.set; save(); if (ok) ok(); } else say(j.code === 'net' ? '인터넷이 이어져 있을 때 할 수 있습니다.' : j.msg || '다시 해 주세요.'); render(true); }
+  async function tvs(body) {
+    V.wait = !!body; const j = body ? await call('now/tvpick', body) : await call('now/tvs?place=' + encodeURIComponent(S.place.id)); V.wait = false; if (j.ok) { V.tvl = j.tvs; if (body) say('바꿨습니다. 잠시 뒤 TV 에 나옵니다.'); } else if (body) say(j.code === 'net' ? '인터넷이 이어져 있을 때 할 수 있습니다.' : j.msg || '다시 해 주세요.'); if (V.panel === 'tv') render(!typing());
+  }
+  async function pair() {
+    const code = String(V.in.code || '').replace(/\D/g, ''); if (code.length !== 5) return say('TV 에 보이는 숫자 5자리를 적어 주세요.'); V.wait = true; render(true); const j = await call('now/tvjoin', { place: S.place.id, code }); V.wait = false;
+    if (j.ok) { V.in.code = ''; V.panel = ''; S.tvs = (S.tvs || 0) + 1; say('TV 를 붙였습니다. 잠시 뒤 TV 에 나옵니다.'); lastAt = 0; listen(true); } else say(j.code === 'net' ? '인터넷이 이어져 있을 때 할 수 있습니다.' : j.msg || '다시 해 주세요.', 6000); render(true);
+  }
+  const A = {
+    again: () => { st = 'load'; open(); }, place: d => { if (left()) return say('못 보낸 누름을 먼저 보낸 뒤에 바꿀 수 있습니다.'); wr(PICK, d.id); V.tid = ''; V.open = ''; S = null; st = 'load'; open(); }, size: d => { wr(SIZE, +d.x); size(); },
+    fold: d => { V.open = V.open === d.id ? '' : d.id; }, go: d => { V.tid = d.id; V.panel = ''; }, list: () => { V.tid = ''; V.panel = ''; V.sure = false; }, back: () => { V.panel = ''; }, new: () => { V.panel = 'new'; }, more: () => { V.panel = V.panel === 'more' ? '' : 'more'; V.sure = false; },
+    start: (d, t) => start(t, d.x, choices(t).map(c => c.T).find(T => T.번호 === d.x)), fresh: d => fresh(d.x), askboth: () => start(...V.ask.go), askno: () => { V.ask = null; },
+    askend: () => { const g = V.ask.go; V.ask.on.forEach(id => { const t = items().find(x => x.id === id); if (t) tick(t, '끝', '대회 끝'); }); start(...g); },
+    in: (d, t) => press(t, '바', 1, '엔트리 +1'), out: (d, t) => press(t, '탈', 1, '탈락'), undo: (d, t) => undo(t), still: (d, t) => press(t, '탈', 0, ''), end: (d, t) => { V.sure = false; V.panel = ''; tick(t, '끝', '대회 끝'); },
+    pause: (d, t) => tick(t, '멈춤'), go2: (d, t) => tick(t, '다시', '다시 시작'), reg: (d, t) => tick(t, '마감'), regopen: (d, t) => tick(t, '열기', '다시 열기'), prev: (d, t) => tick(t, '앞', '앞 레벨'), next: (d, t) => tick(t, '다음', '다음 레벨'), plus: (d, t) => tick(t, '더', '1분 더'), minus: (d, t) => tick(t, '덜', '1분 덜'), sure: () => { V.sure = true; }, unsure: () => { V.sure = false; },
+    man: (d, t) => { const n = parseInt(String(V.in.man || '').replace(/\D/g, ''), 10); if (!(n >= 0 && n <= 9999)) return say('남은 인원을 숫자로 적어 주세요.'); press(t, '남=', n, '남은 인원 ' + n); V.in.man = ''; V.panel = ''; },
+    tables: d => { V.tid = d.id; V.panel = 'table'; scrollTo(0, 0); }, swap: (d, t) => { const T = choices(t).map(c => c.T).find(T => T.번호 === d.x); if (T && tick(t, '표', '표 바꾸기', T.번호, T)) V.panel = ''; }, drop: d => set({ 뺌: d.x }),
+    tv: () => { V.panel = 'tv'; V.tvl = null; scrollTo(0, 0); if (S.TV고름) tvs(); }, pair, tvpick: d => tvs({ place: S.place.id, TV: d.x, 대회: d.id || '' }), hide: () => set({ 숨김: true }, () => say(`손님 화면에서 뺐습니다. ${S.tvs ? 'TV 와 폰은' : '폰은'} 그대로 돕니다.`)), show: () => set({ 숨김: false }, () => say('손님 화면에 다시 보입니다.')),
+    maker: (d, t) => { if (t) V.tid = t.id; V.M = { 분: 15, bb: 200, 앤티: false, 쉼: 0, 마감lv: (t && N.regLevel(t)) || 10, rows: null, edit: false }; V.panel = 'maker'; scrollTo(0, 0); },
+    m: d => { V.M[d.id] = JSON.parse(d.x); V.M.rows = null; if (V.M.edit) V.M.rows = N.shopTable(V.M).줄.map(r => r.slice()); }, mlv: d => { V.M.마감lv = Math.max(0, Math.min(30, V.M.마감lv + +d.x)); }, medit: () => { const M = V.M; M.edit = !M.edit; if (M.edit && !M.rows) M.rows = N.shopTable(M).줄.map(r => r.slice()); },
+    mrest: d => { const L = V.M.rows, i = +d.x; if (i + 1 < L.length && L[i + 1].length === 1) L.splice(i + 1, 1); else L.splice(i + 1, 0, [10]); }, msave: () => { const T = made(V.M); if (T) set({ 표: T }, () => { V.panel = V.tid ? 'table' : ''; say('저장했습니다. 표 고르기에 나옵니다.'); }); },
+    prac: () => { P = { recs: {}, q: {}, mine: [], 일정: { 이름: '연습 대회', 시작: N.hm(clock()), 참가비: '', 보장: '' } }; V = { tid: '', panel: '', open: 'x1', ask: null, in: {}, M: null }; scrollTo(0, 0); }, unprac: () => { P = null; V = { tid: '', panel: '', open: '', ask: null, in: {}, M: null }; }
+  };
+  const need = /^(start|in|out|undo|still|end|pause|go2|reg|regopen|prev|next|plus|minus|man|swap)$/;
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-a]'); if (!b || b.disabled) return; const f = A[b.dataset.a], t = b.dataset.id && S && st === 'ok' ? items().find(x => x.id === b.dataset.id) : null; if (!f || (need.test(b.dataset.a) && !t)) return;
+    hold = false; f(b.dataset, t); if (st !== 'load' || S) render(true);
+  });
+  addEventListener('pointerdown', () => { hold = true; }, true); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => { setTimeout(() => { hold = false; if (dirty) render(); }, 60); }, true));
+  v.addEventListener('input', e => { const x = e.target; if (x.dataset.in) V.in[x.dataset.in] = x.value; else if (x.dataset.r != null) { const n = parseInt(x.value.replace(/\D/g, ''), 10); V.M.rows[+x.dataset.r][+x.dataset.k] = isNaN(n) ? -1 : n; } });
+  v.addEventListener('change', e => { if (e.target.dataset.r != null) setTimeout(() => { if (!typing()) render(true); }, 0); });
+  addEventListener('online', () => { fails = 0; if (st === 'net') open(); else if (left()) send(true); else listen(true); }); addEventListener('offline', () => { lost = true; render(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; fails = 0; if (st === 'ok') listen(true); render(); });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/count/sw.js', { scope: '/count/' }).catch(() => { });
+  window.OHNOWCOUNT = { get S() { return S; }, get Q() { return Q; }, get V() { return V; }, rec, clock, items, render };
+  open();
+})();
+</script></body></html>

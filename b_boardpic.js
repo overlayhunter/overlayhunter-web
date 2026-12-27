@@ -147,7 +147,7 @@
   document.head.appendChild(css);
 
   OH.reg('boardpic', {
-    get tab() { return OH.ON('live') ? [] : { id: 'live', label: '현황판', view: () => '<h1>현황판</h1>' + box('menu') }; },
+    get tab() { return OH.ON('live') || window.OHOFF && OHOFF('live') ? [] : { id: 'live', label: '현황판', view: () => '<h1>현황판</h1>' + box('menu') }; },
     slots: { overRoom: () => room().length ? box('over') : '', boardPics: () => box('menu'), pubDetail: p => box(p.id) },
     act(a, d) { if (a === 'open') open(d.id); return false; },
     after, stop,

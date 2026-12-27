@@ -261,7 +261,7 @@
   const net = () => OH.ON('desknet') && OH.BLOCKS.desknet.forget ? OH.BLOCKS.desknet : null;
   function quitPage(pid) {
     const p = B.pubById[pid], own = B.toursOf(pid).filter(t => t.출처 === '사장님 입력').length + rests().filter(r => r.펍 === pid).reduce((a, r) => a + (r.own || []).length, 0);
-    return `<h2>이 매장 관리 그만두기</h2><div class="box"><b>지워지는 것(이 기기에서)</b><ul class="sh-ul"><li>직접 넣은 대회 ${own}개와 그 대회로 만든 포스터·시계</li><li>쉬는 날 표시와 취소 표시</li><li>첫 준비 끝 표시, 내 매장 목록의 ${esc(p.이름)}</li>${net() && net().linkedTo(pid) ? '<li>이 폰에 이어 둔 매장 링크(다시 쓰시려면 링크를 새로 여시면 됩니다)</li>' : ''}</ul></div>
+    return `<h2>이 매장 관리 그만두기</h2><div class="box"><b>지워지는 것(이 기기에서)</b><ul class="sh-ul"><li>직접 넣은 대회 ${own}개와 그 대회로 만든 포스터·시계</li><li>쉬는 날 표시와 취소 표시</li><li>첫 준비 끝 표시, 내 매장 목록의 ${esc(p.이름)}</li>${net() && net().linkedTo(pid) ? '<li>이 기기에 이어 둔 매장 기록(다시 쓰시려면 구글로 로그인하시면 됩니다)</li>' : ''}</ul></div>
       <div class="box"><b>남는 것</b><ul class="sh-ul"><li>원래 올라와 있던 대회 일정과 포스터. 쉬는 날이나 취소로 가려 둔 대회도 손님 화면에 다시 나옵니다. 내리고 싶으시면 메일로 알려 주세요.</li><li>‘대회 중’에서 누른 숫자와 설정</li></ul></div>
       ${quitStep ? `<div class="box sh-ask" id="sh_focus" role="alert"><b class="sh-t">정말 그만두시나요?</b><p class="sh-p">${OH.h.plg(p)}${esc(p.이름)} 사장님 화면에서 나갑니다.</p><div class="sh-col">${btn('quit2', '정말 그만두기', 'main sh-big')}${btn('page', '아니요, 계속 쓰기', '', '')}</div></div>` : `<div class="sh-col">${btn('quit1', '그만두기')}${btn('page', '아니요, 계속 쓰기', '', '')}</div>`}`;
   }

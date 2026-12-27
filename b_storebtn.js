@@ -17,12 +17,15 @@
 
   const 안드 = () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '') && !/; wv\)/.test(navigator.userAgent);
   const 앱열기 = url => `intent://${url.replace(/^https:\/\//, '')}#Intent;scheme=https;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  const 길 = x => { const 바로 = !x.웹 && 안드(); return `${바로 ? '' : ' target="_blank"'} rel="noopener" href="${esc(바로 ? 앱열기(x.url) : x.url)}"`; };
+
+  function mini(키들) {
+    const x = [].concat(키들).map(찾기).filter(Boolean).find(x => !x.웹);
+    return x ? `<a class="store-one store-mini" data-app="${esc(x.앱)}"${길(x)} aria-label="${esc(x.앱)} 앱 플레이스토어에서 받기"><span><svg viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0l8 5-8 5z"/></svg><i><i>${esc(x.앱)}</i>앱 받기</i></span></a>` : '';
+  }
   function row(키들) {
     const l = [...new Set([].concat(키들).map(찾기).filter(Boolean))];
-    const 단추 = x => {
-      const 바로 = !x.웹 && 안드();
-      return `<a class="btn"${바로 ? '' : ' target="_blank"'} rel="noopener" href="${esc(바로 ? 앱열기(x.url) : x.url)}">${x.웹 ? '웹에서 열기' : '플레이스토어에서 받기'}</a>`;
-    };
+    const 단추 = x => `<a class="btn"${길(x)}>${x.웹 ? '웹에서 열기' : '플레이스토어에서 받기'}</a>`;
     return l.length ? `<div class="store-row">${l.map(x => `<div class="store-one" data-app="${esc(x.앱)}"><b>${esc(x.웹 ? x.앱 : x.앱 + ' 앱')}</b>${단추(x)}</div>`).join('')}</div>` : '';
   }
 
@@ -52,8 +55,15 @@
 .store-one[hidden],.store-row[hidden]{display:none!important}
 .sp-c .store-row{margin:4px 0 0}.sp-c .store-one>b{display:none}
 @media (min-height:740px),(min-width:600px){.sp-c.sp-has{height:auto}}
-@media (max-width:599px) and (max-height:739px){.sp-c .store-row{display:none}}
+.store-mini{display:none}.sp-h0>b{padding:10px 0}
+@media (max-width:599px) and (max-height:739px){.sp-c .store-row{display:none}
+.sp-h>.store-mini{display:flex;flex:none;position:relative;align-items:center;justify-content:center;min-width:40px;height:40px;margin:0 -5px;color:#0C2240;text-decoration:none}
+.store-mini>span{display:flex;align-items:center;justify-content:center;height:26px;margin-bottom:5px;padding:0 4px;border-radius:7px;background:#E3F0FD;box-shadow:inset 0 0 0 1px #1E88E5;font-size:11px;font-weight:700;line-height:1.1;letter-spacing:-.3px;white-space:nowrap}
+.store-mini svg{flex:none;width:8px;height:10px;margin-right:3px;fill:#1565C0}.store-mini i{display:block;font-style:normal}}
+@media (max-width:599px) and (max-height:739px){.sp-hm+.sp-b{margin-top:8px}}
+@media (max-width:359px) and (max-height:599px){.sp-run>.sp-has{min-width:246px}.sp-h>.store-mini{margin:0 -4px}.sp-h>.store-mini+button{padding:0 2px;font-size:13px}
+.store-mini>span{display:grid;grid-template-columns:auto auto;align-content:center;padding:0 2px;letter-spacing:-.5px}.store-mini i{display:contents}.store-mini i>i{display:block;grid-column:1/3;grid-row:1;text-align:center}.store-mini svg{grid-row:2;width:6px;height:8px;margin-right:2px}}
 html.hp-on #hp_rest .store-row{display:none}`;
   document.head.appendChild(css);
-  OH.reg('storebtn', { row, test: { 표, 앱열기, 정리 } });
+  OH.reg('storebtn', { row, mini, test: { 표, 앱열기, 정리 } });
 })();

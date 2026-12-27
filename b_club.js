@@ -41,14 +41,21 @@
 
 
 
-  const noId = s => s.replace(/(?:(?:카카오\s?톡|카톡|(?<![가-힣])라인|텔레(?:그램)?|인스타(?:그램)?)\s*)?(?:아이디|아디|(?<![a-z])id(?![a-z]))\s*(?:는|은)?\s*[:：=\-]?\s*@?[a-z0-9._\-]{3,}/gi, '')
-    .replace(/(?:카카오\s?톡|카톡|(?<![가-힣])라인|텔레그램|텔레|인스타그램|인스타|[Kk]akao(?:[Tt]alk)?)\s*[:：=]?\s*@?[a-z0-9_][A-Za-z0-9._\-]{3,}/g, '').replace(/@[A-Za-z0-9._\-]{3,}/g, '');
+
+  const swap = (s, re, no, to) => {
+    let out = '', at = 0, m; re.lastIndex = 0;
+    while ((m = re.exec(s))) { if (m.index && no(s[m.index - 1], m[0])) { re.lastIndex = m.index + 1; continue; } out += s.slice(at, m.index) + to(m); at = re.lastIndex; }
+    return out + s.slice(at);
+  };
+  const 글자뒤 = (p, m) => /^라인/.test(m) ? /[가-힣]/.test(p) : /^id/i.test(m) && /[a-z]/i.test(p);
+  const noId = s => swap(swap(s, /(?:(?:카카오\s?톡|카톡|라인|텔레(?:그램)?|인스타(?:그램)?)\s*)?(?:아이디|아디|id(?![a-z]))\s*(?:는|은)?\s*[:：=\-]?\s*@?[a-z0-9._\-]{3,}/gi, 글자뒤, () => ''),
+    /(?:카카오\s?톡|카톡|라인|텔레그램|텔레|인스타그램|인스타|[Kk]akao(?:[Tt]alk)?)\s*[:：=]?\s*@?[a-z0-9_][A-Za-z0-9._\-]{3,}/g, 글자뒤, () => '').replace(/@[A-Za-z0-9._\-]{3,}/g, '');
   const noLink = s => noId(String(s || '')).replace(/(https?:\/\/|www\.)\S+/gi, '').replace(/[a-z0-9-]+\.(com|net|kr|io|gg|me|co)\b\S*/gi, '').replace(/01[016789][\s.-]?\d{3,4}[\s.-]?\d{0,4}/g, '');
   const noMoney = s => s.replace(/(\d[\d,.]*\s*(억|천만|백만|만|천)?\s*원)|(\d[\d,.]*\s*(억|천만|백만|만)(?!\s*(칩|GTD|\d)))|(\d{1,3}(,\d{3})+(?!,\d|\s*(칩|GTD|명|만|억|천|\d)))|(\d{5,}(?!\s*(칩|GTD|명|\d)))/gi, '○○');
 
-  const KWON = /(?!(?<=[가-힣])만)[일이삼사오육칠팔구십백천만억]*[십백천만억][일이삼사오육칠팔구십백천만억]*(?:\s?[십백천만억])*\s?(?:원|불|달러)(?!정|래|인|장|형)/g;
-  const KNUM = /(?<![가-힣\d])(?:(?:[일이삼사오육칠팔구]?[십백천]만|[일이삼사오육칠팔구]백|[삼오육칠팔구]천|[일이삼사오육칠팔구]억)(?:\s?[일이삼사오육칠팔구]?[십백천]만?)*|\d+\s?[백천])(?=$|[^가-힣]|을|를|이나|이|은|는|도|벌|땄|따|먹|넘|정도|짜리|쯤|씩|가량)(?!\s*(?:칩|GTD|명|개런티|\d))/gi;
-  const clean = (s, money) => { const t = txt(noLink(s), 60); return money ? t : noMoney(t).replace(KWON, '○○').replace(KNUM, '○○'); };
+  const KWON = /[일이삼사오육칠팔구십백천만억]*[십백천만억][일이삼사오육칠팔구십백천만억]*(?:\s?[십백천만억])*\s?(?:원|불|달러)(?!정|래|인|장|형)/g;
+  const KNUM = /(?:(?:[일이삼사오육칠팔구]?[십백천]만|[일이삼사오육칠팔구]백|[삼오육칠팔구]천|[일이삼사오육칠팔구]억)(?:\s?[일이삼사오육칠팔구]?[십백천]만?)*|\d+\s?[백천])(?=$|[^가-힣]|을|를|이나|이|은|는|도|벌|땄|따|먹|넘|정도|짜리|쯤|씩|가량)(?!\s*(?:칩|GTD|명|개런티|\d))/gi;
+  const clean = (s, money) => { const t = txt(noLink(s), 60); return money ? t : swap(swap(noMoney(t), KWON, (p, m) => m[0] === '만' && /[가-힣]/.test(p), () => '○○'), KNUM, p => /[가-힣\d]/.test(p), () => '○○'); };
 
 
   const blank = kind => ({ kind, nick: nickNow(), title: '', place: '', date: OH.TODAY, rank: '', entry: '', seat: '', prize: '', say: '', money: false, theme: 0, n: 0, itm: 0, score: 0, tier: '' });
@@ -153,7 +160,7 @@
       <h2>같이 어울리기</h2>
       <a class="btn cl-row" data-old href="/meetup/"><span><b>정모</b><small>정모 날짜와 참가 방법</small></span><i>›</i></a>
       <a class="btn cl-row" data-old href="/review/"><span><b>매장 후기</b><small>다녀온 손님이 쓴 글</small></span><i>›</i></a>
-      <a class="btn cl-row" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzbQ2vXWISMZxaTxfSoPIIbj564PpcpiJyQwwHpEi5YxA6Nb6mfNpWjf7C7xGtIFQnaLg/exec"><span><b>후기 쓰기</b><small>핀볼 이용권으로 다녀오신 분</small></span><i>›</i></a>
+      <a class="btn cl-row rv-write" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzbQ2vXWISMZxaTxfSoPIIbj564PpcpiJyQwwHpEi5YxA6Nb6mfNpWjf7C7xGtIFQnaLg/exec"><span><b>후기 쓰기</b><small>핀볼 이용권으로 다녀오신 분</small></span><i>›</i></a>
       ${rooms()}${devBox()}
       <h2>처음 가는 날 챙길 것 <small>${o.챙김.length}/${CHECK.length}</small></h2>
       ${CHECK.map((t, i) => `<button class="cl-row" data-b="club.check" data-id="${i}" aria-pressed="${o.챙김.includes(i)}"><span>${o.챙김.includes(i) ? '✅' : '⬜'} ${esc(t)}</span></button>`).join('')}

@@ -102,7 +102,7 @@ body.oq-on #nav{padding-left:50px}   /* 단추는 메뉴 띠 안 자기 칸 — 
       <h3>오사방 카톡방 들어가기</h3><div class="oq-g">${ROOMS.filter(r => r.url).map(r => `<a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`).join('')}</div>`;
   }
   function after() {
-    box.style.display = ''; document.body.classList.add('oq-on');
+    const hide = !!(window.OHOFF && OHOFF('quickbtn')); box.style.display = hide ? 'none' : ''; document.body.classList.toggle('oq-on', !hide); if (hide) open = keep = false;
     const cur = snapNow(), url = address();
     const was = history.state;
     if (!stack.length) {

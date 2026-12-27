@@ -94,7 +94,7 @@
   function help(t, g, why) {
     shut(); const e = document.createElement('div'), kakao = /KAKAOTALK/i.test(ua()), android = /Android/i.test(ua());
     e.id = 'kk_send'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '그림 보내기');
-    e.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.82);overflow:auto;padding:16px';
+    e.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:rgba(0,0,0,.82);overflow:auto;padding:16px';
 
     const open = phone() && inApp() && (kakao || android), br = android ? '크롬' : '사파리', again = phone() && !inApp() && !!navigator.share, big = 'style="width:100%;min-height:52px;margin-top:8px"';
     e.innerHTML = `<div class="box" style="max-width:460px;margin:0 auto"><b class="dk-t">${why}</b>
@@ -126,7 +126,7 @@
     }
     const no = () => help(t, g, '그림을 복사하지 못했습니다');
     if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) return no();
-    navigator.clipboard.write([new ClipboardItem({ 'image/png': g.file })]).then(() => { posted(t); d.say(`${hm()} 그림을 복사했습니다. 카톡방 입력칸에서 Ctrl+V 를 누르고 보내 주세요.`); }, no);
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': g.file })]).then(() => { posted(t); d.say(`${hm()} 그림을 복사했습니다. 카톡방 입력칸에${phone() ? '서 길게 눌러 붙여넣고' : '서 Ctrl+V 를 누르고'} 보내 주세요.`); }, no);
   }
 
 

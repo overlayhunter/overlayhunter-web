@@ -14,6 +14,7 @@ window.OH_OVSKIN = function (h) {
     for (let i = 0; i < 40; i++) { if (g.휴[lv] > 0) return 끝; lv++; if (!g.블[lv]) return null; 끝 += g.분 * 6e4; }
     return null;
   }
+  const 직접 = g => !!(h.직접 && h.직접(g)), 붙인 = g => g.붙임 && 직접(g) ? '<br>' + esc(g.붙임) : '';
 
   function vm(r, g) {
     const m = { r, g, p: h.pub(g.펍[0]) || {}, 끝: h.endOf(g), 마감: r ? r.끝 <= now() : h.shutPlain(g) };
@@ -28,15 +29,16 @@ window.OH_OVSKIN = function (h) {
     } else {
       const n = g.지금, e = n.끝시 ? KST(n.끝시) : null, 산 = e != null && e > now() - GRACE;
       Object.assign(m, { 때: KST(n.때), lv: n.lv, sb: n.sb, bb: n.bb, 시계: 산 ? e : null, 쉼: !!n.쉼, 지남: e != null && !산, 남은: n.남은, 첫: n.첫, 리: n.리, 엔: n.엔, 총칩: n.총칩,
-        칩: g.바인 && g.바인[0] ? g.바인[0].칩 : null, 다음: n.다음 && n.다음.bb && !n.쉼 && 산 ? n.다음 : null, 휴: null, 매장: n.매장 || 1 });
+        칩: g.바인 && g.바인[0] ? g.바인[0].칩 : null, 다음: n.다음 && n.다음.bb && !n.쉼 && 산 ? n.다음 : null, 휴: null, 매장: n.매장 || 1, 멈춤: !!n.멈춤 && 직접(g) });
       m.평균 = n.평균 || (n.총칩 && n.남은 > 0 ? n.총칩 / n.남은 : null);
     }
     m.옛 = h.mins(now() - m.때) > OLD;
     m.빈 = m.남은 === 0 && m.엔 === 0; if (m.빈) m.평균 = null;
     m.종료 = r ? h.doneR(r) : h.doneP(g);
-    m.그때 = m.시계 == null && (!r || r.확인 || !!g.공개);
+    m.그때 = m.시계 == null && !m.멈춤 && (!r || r.확인 || !!g.공개);
     m.앉 = !m.마감 && !m.그때 && m.칩 && m.bb ? Math.round(m.칩 / m.bb) : 0;
     m.숫자 = !!(m.lv || m.bb || m.남은 != null || m.엔 != null);
+    if (m.첫 != null && m.남은 > m.첫) m.첫 = null;
     return m;
   }
   const age = m => h.left(Math.max(0, h.mins(now() - m.때))) + ' 전';
@@ -46,7 +48,7 @@ window.OH_OVSKIN = function (h) {
 
   function reg(m) {
     const g = m.g;
-    if (m.종료 && m.끝 != null && m.끝 <= now()) return `<span class="os-r"><i>레지 마감</i><b>${h.hc(m.끝)}</b></span>`;
+    if (m.종료 && m.끝 != null && m.끝 <= now()) return `<span class="os-r"><i>레지 마감</i><b>${(m.g.누른끝 ? h.hm : h.hc)(m.끝)}</b></span>`;
     if (m.마감) return `<span class="os-r"><b>레지 마감</b>${m.끝 != null && m.끝 <= now() ? `<i>${h.hc(m.끝)}</i>` : ''}</span>`;
     if (m.끝 != null) return `<span class="os-r${m.끝 - now() <= 18e5 ? ' soon' : ''}"><i>${m.끝 - now() <= 18e5 ? '곧 레지 마감' : '레지 마감까지'}</i><b>${T('cl', h.dur(m.끝 - now()))}</b></span>`;
     return g.마감lv ? `<span class="os-r"><i>레지 마감</i><b>${g.마감lv}레벨까지</b></span>` : '<span class="os-r"><i>마감 시각 모름</i></span>';
@@ -57,6 +59,7 @@ window.OH_OVSKIN = function (h) {
     if (m.종료) return x('', '종료', at, 1);
     if (m.시계 != null) return x(m.마감 && !m.쉼 ? (lv ? T('lv', lv) : '이번 레벨') + '<br>남은 시간' : m.쉼 || lv ? T('lv', m.쉼 ? '쉬는 시간' : lv) : '', T('ck', h.dur(m.시계 - now())), m.쉼 ? h.hm(m.시계) + ' 다시 시작' : '');
     if (m.마감) return x(lv, '레지 마감', m.숫자 ? at : '', 1);
+    if (m.멈춤) return x(lv, '멈춤', at, 1);
     if (m.쉼) return x(lv, '쉬는 시간', at, 1);
     if (lv) return x('', lv, at + '<span class="os-hide"> · </span><br>남은 시간 모름' + (m.지남 ? '<br>새 숫자 기다리는 중' : ''), 2);
     return x('', '진행 중', m.숫자 ? at : '들어온 숫자 없음', 1);
@@ -106,7 +109,7 @@ window.OH_OVSKIN = function (h) {
     const m = vm(r, g), id = esc(g.id), name = `<b>${h.pubHtml(g)}</b><small>${esc(h.GN(g))}</small>`, note = [r && g.표 && !m.마감 && !band(m) ? seat(g).filter(Boolean).join(' · ') : '', money(m), many(m)].filter(Boolean).join(' · ') + (low && r && g.표 && !m.마감 && !r.확인 && !h.NM(g) ? ' <em>셈값 가장 낮음</em>' : '');
     const s = `<div class="os-h">${h.on('pub') ? `<button class="os-n" data-b="over.pub" data-id="${esc(g.펍[0])}">${name}</button>` : `<span class="os-n">${name}</span>`}${reg(m)}</div>${band(m)}${note ? `<div class="os-o">${note}</div>` : ''}
       <button class="os-z" data-b="over.big" data-id="${id}">${stage(m, '<span class="os-go">크게 보기 ›</span>')}</button>${blinds(m)}
-      <div class="os-f"><span>${m.옛 ? '<em>확인 필요</em> ' : ''}${h.stamp(m.때)} 현황판 기준 <span class="os-nw">· ${T('age', age(m))}</span>${m.마감 ? '' : `<br>${none(m) ? none(m) + ' · ' : ''}<span class="os-nw">가기 전 전화 확인</span>`}</span>${g.그림 ? `<button class="os-a" data-b="over.poster" data-id="${id}">포스터</button>` : ''}${route(m)}</div>${more(m) ? `<div class="os-q">${more(m)}</div>` : ''}`;
+      <div class="os-f"><span>${m.옛 ? '<em>확인 필요</em> ' : ''}${h.stamp(m.때)} 현황판 기준 <span class="os-nw">· ${T('age', age(m))}</span>${붙인(g)}${m.마감 ? '' : `<br>${none(m) ? none(m) + ' · ' : ''}<span class="os-nw">가기 전 전화 확인</span>`}</span>${g.그림 ? `<button class="os-a" data-b="over.poster" data-id="${id}">포스터</button>` : ''}${route(m)}</div>${more(m) ? `<div class="os-q">${more(m)}</div>` : ''}`;
     const k = sig(s + m.마감);
     return { k, V, html: `<div class="os-c${m.마감 ? ' end' : ''}" data-ovc="${id}"${low ? ' data-oslow="1"' : ''} data-oh="${k}">${s}</div>` };
   }
@@ -118,7 +121,7 @@ window.OH_OVSKIN = function (h) {
     const 엔 = m.엔 != null ? num(m.엔) + (m.첫 != null && m.리 != null ? `<small>첫 참가 ${num(m.첫)} · 리엔트리 ${num(m.리)}</small>` : '') : m.첫 != null ? `<small>첫 참가 ${num(m.첫)} · 리엔트리 수 모름</small>` : '';
     const s = `<div class="os-c L${m.마감 ? ' end' : ''}"><div class="os-h"><span class="os-n"><b>${esc(h.GN(g))}</b><small>${[start, many(m)].filter(Boolean).join(' · ')}</small></span>${reg(m)}</div>${band(m)}<div class="os-z">${stage(m)}</div>${blinds(m)}</div>
       <div class="os-t">${row('레지 마감', m.마감 ? '' : h.regText(g))}${row('다음 블라인드', m.다음 ? `${chip(m.다음.sb || 0)} / ${chip(m.다음.bb)}<small>LEVEL ${m.다음.lv}${m.시계 != null ? ' · ' + h.hm(m.시계) + '부터' : ''}</small>` : '')}${row('엔트리', m.빈 ? (m.마감 ? '숫자 없음' : '집계 전') : 엔)}${row('전체 칩', m.총칩 ? chip(m.총칩) : '')}${row('시작 칩', m.칩 ? chip(m.칩) : '')}${row('지금 앉으면', m.앉 ? m.앉 + ' BB' : '')}${r && !nm && !g.표 && g.보장 > 0 ? row('총 시상', h.man(g.보장) + ' 원' + (g.시상말 ? `<small>${esc(g.시상말)}</small>` : '')) : ''}${r && !nm ? row('참가비', h.fee(g) || h.man(g.바인[0].돈) + ' 원') : ''}${mine(m) && !g.표 ? row('내 몫', mine(m)) : ''}${r && g.표 && !m.마감 && !band(m) ? row('따는 자리', seat(g)[0] + (seat(g)[1] ? `<small>${seat(g)[1]}</small>` : '')) : ''}${mine(m) && g.표 ? row('자리 한 장에 평균', `${mine(m)}<small>${h.sum1(r)}</small>`) + row('시상', g.시상말 ? `<small>${esc(g.시상말)}</small>` : '') : ''}${m.매장 > 1 && r ? r.ps.map(c => row(esc(c.곳 || '매장'), `${c.남은 != null ? num(c.남은) + '명 · ' : ''}${chip(c.총칩)}`)).join('') : ''}</div>
-      <p class="os-p">${m.옛 ? '<em>확인 필요</em> ' : ''}${h.stamp(m.때)} 자료 · ${T('age', age(m))}${m.지남 && !m.마감 ? '<br>' + h.PASSED : ''}${m.마감 ? '' : (r ? [none(m), more(m)].filter(Boolean).map(x => '<br>' + x).join('') : g.까닭 && g.까닭[0] ? '<br>' + esc(h.why(g.까닭[0])) : '') + '<br>가기 전 전화 확인'}</p>
+      <p class="os-p">${m.옛 ? '<em>확인 필요</em> ' : ''}${h.stamp(m.때)} 자료 · ${T('age', age(m))}${붙인(g)}${m.지남 && !m.마감 ? '<br>' + h.PASSED : ''}${m.마감 ? '' : (r ? [none(m), more(m)].filter(Boolean).map(x => '<br>' + x).join('') : g.까닭 && g.까닭[0] ? '<br>' + esc(h.why(g.까닭[0])) : '') + '<br>가기 전 전화 확인'}</p>
       ${mine(m) ? `<details class="os-d" data-od="fee"><summary>참가비별로 보기</summary>${r.옵.map(o => `<div><span>${esc(o.b.이름)} · ${h.man(o.b.돈)} 원 · ${chip(o.b.칩)} 칩</span><b>${g.표 ? `확률 약 ${Math.round(o.s * g.표 * 100)}%` : `${h.man(o.몫)} 원 (${h.pct(o.ev)})`}</b></div>`).join('')}</details>` : ''}
       ${r && !m.마감 ? `<details class="os-d" data-od="words"><summary>엔트리·% 숫자 읽는 법</summary>${h.WORDS}</details>` : ''}
       <div class="os-g">${h.route(m.p).replace(/class="btn"/g, 'class="btn main"')}${r && !g.표 && !m.마감 && h.tab() === 'over' ? `<button data-b="over.calc" data-id="${esc(g.id)}">계산기</button>` : ''}</div>`;

@@ -53,6 +53,9 @@
   const picOf = a => { const p = PIC[a.id]; if (!p) return null; const x = (p.arts || []).find(r => OH.TODAY <= r.to);
     return x ? Object.assign({ tone: p.tone }, x) : p.logo ? { tone: p.lt || p.tone, logo: p.logo } : null; };
 
+  const fullOf = a => { const P = picOf(a), x = (OH.D.앞포스터 || []).filter(f => f.대회사 && OH.TODAY <= f.끝 && names(a).includes(f.대회사)).reverse().sort((x, y) => (x.시작 > OH.TODAY) - (y.시작 > OH.TODAY) || (x.시작 > OH.TODAY ? x.시작.localeCompare(y.시작) : y.시작.localeCompare(x.시작))), out = x.flatMap(f => f.뺄그림 || []);
+    return [...new Set(x.map(f => f.사진).concat(((P && P.full) || []).filter(p => !out.includes(p))))]; };
+
 
   const BAN = {
     o_lulu: [{ k: 'lulu0', to: '9999', t: '포커룰루 공식 앰버서더' }],
@@ -83,6 +86,8 @@
   const mdS = d => (+d.slice(5, 7)) + '/' + (+d.slice(8));
   const ADS = [];
   const SLOT = { top: true, feed: true, pub: true, todayEnd: true, calEnd: true, pubs: true };
+  Object.entries({ top: 'ad_top', feed: 'ad_feed', pub: 'ad_pub', todayEnd: 'ad_end', calEnd: 'ad_end' }).forEach(([k, off]) => { let v = SLOT[k]; Object.defineProperty(SLOT, k, { enumerable: true, get: () => v && !(window.OHOFF && OHOFF(off)), set: x => { v = x; } }); });
+
   const spin = /*개발>*/OH.DEV ? 0 : /*<개발*/Math.floor(Math.random() * ORGS.length);
   const 꺼둠 = k => [].concat((window.OHSW || {}).off || []).includes(k) || (OH.MODULES || []).some(m => m.key === k && m.on === false);
   const live = a => a.on !== false && !(a.sw && 꺼둠(a.sw)) && (!a.from || OH.TODAY >= a.from) && (!a.to || OH.TODAY <= a.to);
@@ -115,13 +120,13 @@
     if (!OH.h.started) return null;
     const soon = (rows, 시차분) => rows.filter(x => x.날짜 >= OH.TODAY && !OH.h.started({ 날짜: x.날짜, 시작: x.시작, 시차분 }))
       .sort((x, y) => (x.날짜 + (x.시작 || '99')).localeCompare(y.날짜 + (y.시작 || '99')))[0];
-    let far = null;
+    let near = null, far = null;
     for (const h of OH.D.대회사일정 || []) {
       if (!h.기간 || h.기간.끝 < OH.TODAY || !hostIs(h, a)) continue;
       const x = soon(h.일정 || [], h.시차분), n = x && { day: x.날짜, time: x.시작 || '', name: x.이름, abroad: !!h.시차분, host: h.이름 };
-      if (n && !n.abroad) return n;
-      far = far || n;
+      if (n && !n.abroad) { if (!near || n.day + (n.time || '99') < near.day + (near.time || '99')) near = n; } else far = far || n;
     }
+    if (near) return near;
     const x = BASE_IDS.has(a.id) && soon((OH.D.대회 || []).filter(t => namedBy(t.이름, a)));
     return x ? { day: x.날짜, time: x.시작 || '', name: x.이름 } : far;
   }
@@ -230,7 +235,8 @@
     run.querySelectorAll('.has-art').forEach(s => { s.classList.remove('t2', 't1'); for (const k of ['t2', 't1']) if (s.querySelector('.ad-body').scrollHeight > H) s.classList.add(k); });
     if ([...run.querySelectorAll('.has-art:not(.art-logo) .ad-body')].some(b => b.scrollHeight > H * 1.5)) band.classList.add('art-big'); }
   const playing = () => OH.S.tab === 'quiz' && !!window.OHPLAYVIEW && window.OHPLAYVIEW.on();
-  const blocked = () => hov || paused || document.hidden || playing() || !!band.querySelector(':focus-visible');
+  const keyed = () => { try { return !!band.querySelector(':focus-visible'); } catch (e) { return false; } };
+  const blocked = () => hov || paused || document.hidden || playing() || keyed();
   function arm(sec) { clearTimeout(timer); timer = 0; if (still.matches || !band.isConnected) return; timer = setTimeout(tick, (sec || SLIDE_SEC) * 1000); }
   function tick() { if (!band.isConnected || still.matches) { timer = 0; return; } if (blocked()) return arm(1); show(cur + 1, cur + 1 < ADS.length); arm(); }
   band.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hov = true; }); band.addEventListener('pointerleave', () => { hov = false; arm(); });
@@ -304,7 +310,7 @@
     const list = rows.length ? `<p class="rm-when">${esc(rows.length > 1 && rows[0].날짜 !== rows[rows.length - 1].날짜 ? day(rows[0].날짜) + ' ~ ' + day(rows[rows.length - 1].날짜) : day(rows[0].날짜))}</p>` + rows.map(r =>
       `<button type="button" class="rm-ev" data-b="ad.day" data-d="${esc(r.날짜)}" data-id="${esc(a.id)}"><b>${esc(day(r.날짜) + (r.시작 ? ' ' + r.시작 : ''))}</b><span>${esc(r.이름)}</span>${[r.장소, r.참가비 && '참가 ' + r.참가비, r.보장].filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('')}</button>`).join('') : '';
     const far = rows.length && rows.every(r => r.해외);
-    const P = picOf(a), full = (P && P.full) || [];
+    const full = fullOf(a);
     roomBox = document.createElement('div'); roomBox.id = 'ad_room';
     roomBox.innerHTML = `<div class="rm-in" role="dialog" aria-modal="true" aria-label="${esc(shown(a.who))}"><div class="rm-top"><span class="ad-tag">광고</span><h2>${esc(shown(a.who))}</h2><button type="button" class="rm-x" data-b="ad.close" aria-label="닫기">×</button></div>${full.map((p, i) => `<a class="rm-pic rm-full" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${esc(shown(a.who))} 포스터 ${i + 1} 원본" loading="eager"></a>`).join('')}${far ? '' : list}
       <a class="rm-go" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a>${내려받기(a.who)}${far ? list : ''}${(a.posters || []).filter(p => !full.includes(p)).map((p, i) => `<a class="rm-pic" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${esc(a.who)} 포스터 ${i + 1}" loading="lazy"></a>`).join('')}</div>`;
@@ -489,8 +495,8 @@ body #ad_top.ad-art,body #ad_top.ad-art.ad-low{position:relative;padding:0;gap:0
     return h + `<button type="button" class="hp-sat" data-b="sat.go" data-id="${esc(id)}">새틀 화면에서 자세히 보기 ›</button>`;
   }
   function hpSolo(k, nt) {
-    const a = k.a, P = picOf(a), full = P && P.full && P.full.length;
-    if (a.web) return 내려받기(a.who) + (full ? `<div class="hp-pics">${P.full.map((p, i) => `<img src="${esc(p)}" alt="${esc(shown(a.who))} 포스터 ${i + 1}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>` : '');
+    const a = k.a, 그림들 = fullOf(a), full = 그림들.length;
+    if (a.web) return 내려받기(a.who) + (full ? `<div class="hp-pics">${그림들.map((p, i) => `<img src="${esc(p)}" alt="${esc(shown(a.who))} 포스터 ${i + 1}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>` : '');
     const line = nt.line && (!nt.to || OH.TODAY <= nt.to) ? `<h2 class="hp-h hp-line">${esc(nt.line)}</h2>` : '';
     const acts = a.room || full ? `<div class="hp-acts">${a.room ? `<a class="hp-room" href="${esc(a.room)}" target="_blank" rel="noopener">오픈채팅방 들어가기</a>` : ''}${full ? `<button type="button" class="hp-poster" data-b="ad.room" data-id="${esc(a.id)}">포스터 크게 보기</button>` : ''}</div>` : '';
     return line + acts + 내려받기(a.who === 'APL' ? '포커룰루' : a.who) + (nt.sat ? hpSat(nt.sat) : '');

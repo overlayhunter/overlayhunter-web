@@ -39,7 +39,7 @@
     const b = blank(); if (!o || typeof o !== 'object' || !Array.isArray(o.p) || o.p.length < 2) return b;
     const p = o.p.slice(0, MAX).map(x => Array.isArray(x) ? [str(x[0], 12), str(x[1], 20)] : ['', '']), a = Array.isArray(o.pay) ? o.pay : [], f = Array.isArray(o.off) ? o.off : [];
     return { p, pay: Array.from({ length: Math.max(p.length, Math.min(MAX, a.length)) }, (_, i) => str(a[i], 16)), unit: UNIT[o.unit] ? +o.unit : 0, step: STEP.includes(o.step) ? o.step : 1,
-      keep: str(o.keep, 16), how: Object.hasOwn(HOW, o.how) ? o.how : 'icm', off: p.map((_, i) => str(f[i], 16)) };
+      keep: str(o.keep, 16), how: Object.prototype.hasOwnProperty.call(HOW, o.how) ? o.how : 'icm', off: p.map((_, i) => str(f[i], 16)) };
   }
   let d = clean(OH.store.get('딜', null)), open = false, guest = false, more = d.off.some(Boolean), note = '', ask = false;
   const save = () => { if (!guest && !OH.store.set('딜', d)) note = '⚠ 저장이 안 됐습니다. 이 기기의 저장 공간을 확인해 주세요.'; };
@@ -121,7 +121,7 @@
     if (a !== 'reset') ask = false; note = '';
     if (a === 'open') { open = true; up(); }
     else if (a === 'close') { open = false; up(); }
-    else if (a === 'how') { if (Object.hasOwn(HOW, s.v)) d.how = s.v; save(); }
+    else if (a === 'how') { if (Object.prototype.hasOwnProperty.call(HOW, s.v)) d.how = s.v; save(); }
     else if (a === 'add') { if (d.p.length < MAX) { d.p.push(['', '']); d.off.push(''); while (d.pay.length < d.p.length) d.pay.push(''); save(); } }
     else if (a === 'del') { if (d.p.length > 2) { d.p.splice(+s.i, 1); d.off.splice(+s.i, 1); save(); } }
     else if (a === 'more') more = true;

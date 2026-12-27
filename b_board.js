@@ -94,8 +94,8 @@
     if (PHONE.test(t)) return '전화번호';
     for (const r of CONTACT) { const m = t.match(r); if (m) return m[0]; } return null;
   }
-  const MONEY = [/(?<![가-힣])내기/, /(밥|술|돈|커피|바인)\s*내기/, /판돈/, /(?<![한두세] ?)모금/, /각출/, /송금/, /입금/, /계좌/, /스테이킹/, /백킹/, /지분/, /(돈|원|만|천)\s*(을|를)?\s*(걸|빌)/, /걸고\s*(치|칠|할|한판|한 판)/, /돈\s*(을)?\s*모/, /빌려\s*(줘|주|드)/, /(\d|만|천)\s*원?\s*(빵|씩\s*(걸|모|내서))/, /반띵|뿜빠이|엔빵/];
-  function money(text) { for (const r of MONEY) { const m = String(text).match(r); if (m) return m[0]; } return null; }
+  const MONEY = [[/(?:^|[^가-힣])내기/, '내기'], /(밥|술|돈|커피|바인)\s*내기/, /판돈/, [/(?:^|[^한두세 ]|(?:^|[^한두세]) )모금/, '모금'], /각출/, /송금/, /입금/, /계좌/, /스테이킹/, /백킹/, /지분/, /(돈|원|만|천)\s*(을|를)?\s*(걸|빌)/, /걸고\s*(치|칠|할|한판|한 판)/, /돈\s*(을)?\s*모/, /빌려\s*(줘|주|드)/, /(\d|만|천)\s*원?\s*(빵|씩\s*(걸|모|내서))/, /반띵|뿜빠이|엔빵/];
+  function money(text) { for (const x of MONEY) { const m = String(text).match(x[0] || x); if (m) return x[1] || m[0]; } return null; }
   function banned(text) { const c = contact(text); if (c) return c; text = String(text).replace(OKLINK, ' '); for (const r of BAN) { const m = String(text).match(r); if (m) return m[0]; } return null; }
   const whyNot = (bad) => bad === '전화번호' ? '전화번호는 적을 수 없습니다. 댓글이나 참가 단추를 써 주세요.' : `전화번호·아이디·홍보·링크·돈 거래로 보이는 말('${bad}')이 있어 올릴 수 없습니다`;
   function listPosts() {

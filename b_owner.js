@@ -1,10 +1,9 @@
 
 
 
-/*개발>*/
 (function () {
   "use strict";
-  if (!window.OH.DEV) return;
+  if (!window.OH.SEAT.shop) return;
   const OH = window.OH, { esc, md, DOW, dOf, addDay, won } = OH.h, B = OH.base;
   let me = OH.store.get('로그인_펍', null), sub = OH.store.get('로그인_칸', '') || '', draft = null, msg = null, delAsk = null;
   if (me && !B.pubById[me]) me = null;
@@ -87,7 +86,7 @@
 
 
 
-  const BAN = ['카지노', '바카라', '슬롯', '토토', '룰렛', '배당', '충전', '환전', '머니상', '총판', '텔레그램'];
+  const BAN = ['\uce74\uc9c0\ub178', '바카라', '슬롯', '토토', '룰렛', '배당', '충전', '환전', '머니상', '총판', '텔레그램'];
   const banHit = d => { const s = [d.이름, d.덧말, d.프라이즈, d.기타].join(' '); return BAN.filter(w => s.includes(w)); };
   function check(d) {
     const bad = [], warn = [];
@@ -452,5 +451,5 @@
     who: () => me && B.pubById[me] ? B.pubById[me].이름 : '',
     test: { who: () => me, moved, check, apply, money, odd } });
 })();
-/*<개발*/
+
 

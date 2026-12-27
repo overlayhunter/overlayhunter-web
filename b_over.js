@@ -108,7 +108,7 @@
   const sameOrg = (org, name) => { const A = OH.BLOCKS.ad, a = A && A.orgs && A.orgs().find(a => A.isHost({ 이름: org }, a)); return String(org).split(' · ').concat(a ? A.names(a) : []).some(w => { w = flat(w).replace(/^더/, ''); return [w, 영문[w]].some(v => v && flat(name).includes(v)); }); };
   const orgOf = (p, t) => t.대회사 || (((window.OH_MONTH || {}).큰대회 || []).find(k => k.여는회사 && k.찾기 && k.여는곳 === (B.pubById[p] || {}).이름 && new RegExp(k.찾기, 'i').test(OH.h.raw(t).이름 || '')) || {}).여는회사;
   const byOrg = g => { const p = [].concat(g.펍)[0]; return !!(g.대회사 || (B.pubById[p] || {}).행사장) || (OH.h.isHost({ 이름: g.이름 }) && B.toursOf(p, D.날).some(t => (o => !!o && sameOrg(o, g.이름))(orgOf(p, t)))); };
-  const NM = g => byOrg(g) ? !OH.h.hostMoney() : !OH.h.shopMoney(), GN = g => NM(g) ? MONEY.test.name(g.이름, g.보장) : String(g.이름 || ''), GT = (g, s) => s && NM(g) ? (byOrg(g) ? OH.h.cleanHost : OH.h.cleanText)(s) : s || '';
+  const NM = g => byOrg(g) ? !OH.h.hostMoney() : !OH.h.shopMoney(), GN = g => NM(g) ? (s => 매장것.has(g) && g.누름 && window.NOW ? window.NOW.plain(s) || '대회' : s)(MONEY.test.name(g.이름, g.보장)) : String(g.이름 || ''), GT = (g, s) => s && NM(g) ? (byOrg(g) ? OH.h.cleanHost : OH.h.cleanText)(s) : s || '';
   const PZ = g => !!g.상 && (!NM(g) || g.상.every(x => (String(x[1]).match(/\d[\d,.]*\s*\S?/g) || []).every(m => /[장매석]$/.test(m))));
   const WB = w => OH.h.noMoney({ 이름: w.이름 }) ? '' : w.보장;
   const fee = g => g.정가 && g.정가 !== g.바인[0].돈 ? `첫 바인 ${man(g.바인[0].돈)}(원래 ${man(g.정가)})` : '';
@@ -117,7 +117,7 @@
     const f = face(r), g = r.g;
     return `<div class="ov-b" data-ovb="${g.id}"><button class="ov-p" data-b="over.big" data-id="${g.id}" aria-label="${esc(pubName(g))} 포스터 크게">${logo(g)}</button>
       <div class="ov-c1"><em>${K(r, 'lv', f)}</em><strong>${K(r, 'clk', f)}</strong><p><small>${K(r, 'nx', f)}</small> ${K(r, 'bl', f)}</p></div>
-      <div class="ov-c2"><div><i>남은 인원</i><b><u>${r.첫}명 중 </u>${r.남은}</b></div><div><i>엔트리</i><b>${r.엔}</b></div><div><i>전체 칩</i><b>${chip(r.총칩)}</b></div></div>
+      <div class="ov-c2"><div><i>남은 인원</i><b>${r.남은 > r.첫 ? '' : `<u>${r.첫}명 중 </u>`}${r.남은}</b></div><div><i>엔트리</i><b>${r.엔}</b></div><div><i>전체 칩</i><b>${chip(r.총칩)}</b></div></div>
       <div class="ov-at"><b>인원·총칩은 ${stamp(r.때)} ${g.공개 ? '자료' : '사진'}</b> <span>${K(r, 'age', f)} 숫자</span> <em>${K(r, 'tag', f)}</em><small>${g.공개 ? '이 시각' : '사진'} 뒤에 사람이 더 왔으면 ${g.표 ? '내 확률이' : '아래 숫자가'} 줄어듭니다</small></div></div>
       ${g.조각.length > 1 ? `<div class="ov-co"><b>${g.조각.length}개 매장이 한 게임</b>${r.ps.map(c => `<span>${esc(c.곳)} <u>${c.남은 != null ? c.남은 + '명 · ' : ''}${chip(c.총칩)}</u></span>`).join('')}</div>` : ''}`;
   }
@@ -129,7 +129,7 @@
     return `<div class="ov-k">${pt('내 몫', man(o.몫) + ' 원', fee(g).replace('(', '<br>(') || man(g.바인[0].돈) + ' 원 내고')}${bb}${cl}</div>`;
   }
   const ago = r => r.묵은 > 0 ? ' · ' + left(r.묵은) + ' 전' : '';
-  const asOf = r => `<div class="ov-d${r.확인 ? ' warn' : ''}">${r.확인 ? '<b>확인 필요</b>' : ''}<span>${stamp(r.때)} 자료${ago(r)}</span></div>`;
+  const asOf = r => `<div class="ov-d${r.확인 ? ' warn' : ''}">${r.확인 ? '<b>확인 필요</b>' : ''}<span>${stamp(r.때)} 자료${ago(r)}</span></div>${붙인(r.g) ? `<div class="ov-d"><span>${붙인(r.g)}</span></div>` : ''}`;
   const pc1 = v => Math.round(v * 1000) / 10 + '%';
   const sum1 = r => { const g = r.g, o = r.옵[0], d = g.덤 || 0; return `셈: ${d ? `(참가비 ${man(g.바인[0].돈)} − 이용권 ${d}장 값 중 내 몫 ${man(o.s * d)})` : `참가비 ${man(g.바인[0].돈)}`} ÷ 자리 확률 ${pc1(o.s * g.표)}${d ? ' (1장 = 1만 원)' : ''}${r.본전 ? '' : ' → 이용권 몫이 참가비보다 커서 0'}`; };
   const helpBtn = id => `<button class="ov-q" data-b="over.help" data-id="${id}" aria-label="셈 방법 보기" aria-expanded="${helpId === id}">?</button>`;
@@ -165,21 +165,21 @@
   function plain(g) {
     const S = SK(); if (S) return S.card(null, g);
     const n = g.지금, t = KST(n.때), old = mins(now() - t) > 40, cell = (k, v) => v ? `<div><i>${k}</i><b>${v}</b></div>` : '';
-    const cells = cell('남은 인원', n.남은 != null ? (n.첫 != null ? '<u>' + num(n.첫) + '명 중 </u>' : '') + num(n.남은) : '') + cell('엔트리', n.엔 != null ? num(n.엔) : '') +
+    const cells = cell('남은 인원', n.남은 != null ? (n.첫 != null && !(n.남은 > n.첫) ? '<u>' + num(n.첫) + '명 중 </u>' : '') + num(n.남은) : '') + cell('엔트리', n.엔 != null ? num(n.엔) : '') +
       cell('평균 칩', n.평균 ? chip(n.평균) : '') + cell('레지 마감', regText(g));
-    const lv = n.lv ? (n.쉼 ? '쉬는 시간 · 다음 LV' : 'LEVEL ') + n.lv : '';
-    const next = n.다음 && n.다음.bb && !n.쉼 ? `다음 LV${n.다음.lv} ${num(n.다음.sb || 0)} / ${num(n.다음.bb)}${n.끝시 ? ' · ' + hm(KST(n.끝시)) + '부터' : ''}` : n.쉼 && n.끝시 ? hm(KST(n.끝시)) + ' 다시 시작' : '';
+    const 직접 = 매장것.has(g), lv = (직접 && n.멈춤 ? '멈춤 · ' : '') + (n.lv ? (n.쉼 ? '쉬는 시간 · 다음 LV' : 'LEVEL ') + n.lv : '');
+    const next = 직접 && n.다음 && n.다음.lv && !n.다음.bb && !n.쉼 && n.끝시 ? `다음 LV${n.다음.lv} · ${hm(KST(n.끝시))}부터` : n.다음 && n.다음.bb && !n.쉼 ? `다음 LV${n.다음.lv} ${num(n.다음.sb || 0)} / ${num(n.다음.bb)}${n.끝시 ? ' · ' + hm(KST(n.끝시)) + '부터' : ''}` : n.쉼 && n.끝시 ? hm(KST(n.끝시)) + ' 다시 시작' : '';
     const p = pub(g.펍[0]) || {}, ends = n.끝시 && (next || n.쉼) ? KST(n.끝시) : 0;
     return `<div class="card ov-g${old ? ' old' : ''}" data-ovg="${g.id}" data-ovt="${t}"><div class="ov-h${NEW() ? ' ov-wr' : ''}">${OH.ON('pub') ? `<button class="ov-nm" data-b="over.pub" data-id="${g.펍[0]}">${pubHtml(g)} ›</button>` : `<b class="ov-nm">${pubHtml(g)}</b>`}${regChip(g)}</div>
       <div class="ov-gn">${g.그림 ? `<img src="${esc(g.그림)}" alt="${esc(p.이름 || '')} 오늘 포스터" loading="lazy">` : ''}<span>${esc(GN(g))}${g.시작 ? `<small>${esc(g.시작)} 시작</small>` : ''}${g.매장수 > 1 ? `<small>${n.매장 > 1 ? n.매장 + '개 매장 합친 숫자' : '여러 매장이 같이 여는 판 · 이 매장 숫자만'}</small>` : ''}</span></div>
       <div class="ov-gl"${ends ? ` data-ove="${ends}"` : ''}>${lv ? `<em>${ends && ends <= now() ? stamp(t) + ' 기준 ' : ''}${lv}</em>` : ''}${n.bb ? `<strong>${num(n.sb || 0)} / ${num(n.bb)}</strong>` : ''}${next ? `<small>${ends && ends <= now() ? PASSED : next}</small>` : ''}</div>
       ${cells ? `<div class="ov-gc">${cells}</div>` : ''}
-      <div class="ov-f">${stamp(t)} 자료 · <span class="ov-age">${ageText(t)}</span>${g.까닭 && g.까닭[0] ? '<br>' + esc(why(g.까닭[0])) : ''}</div>
+      <div class="ov-f">${stamp(t)} 자료 · <span class="ov-age">${ageText(t)}</span>${붙인(g) ? '<br>' + 붙인(g) : ''}${g.까닭 && g.까닭[0] ? '<br>' + esc(why(g.까닭[0])) : ''}</div>
       <div class="row ov-a">${(OH.h.routeBtns ? OH.h.routeBtns(p, true) : '').replace('class="btn"', 'class="btn main"')}</div></div>`;
   }
   const shutPlain = g => !!(g.닫힘 || (g.마감 && KST(g.마감) <= now()));
 
-  const doneP = g => { if (!NEW()) return false; const n = g.지금, k = Math.max(g.펍.length, g.매장수 || 0); return !!n && shutPlain(g) && n.남은 === 1 && n.엔 >= 2 && (k <= 1 || n.매장 >= k); };
+  const doneP = g => { if (!NEW()) return false; if (g.끝남) return true; const n = g.지금, k = Math.max(g.펍.length, g.매장수 || 0); return !!n && shutPlain(g) && n.남은 === 1 && n.엔 >= 2 && (k <= 1 || n.매장 >= k); };
   const doneR = r => r.끝 <= now() && r.남은 === 1 && r.엔 >= 2 && r.ps.every(c => c.남은 != null) && whole(r);
   const box2 = (h, l) => l.length ? `<h2>${h}</h2><div class="ov-l">${l.map(plain).join('')}</div>` : '';
   const plains = l => { if (!NEW()) return l.length ? `<h2>지금 진행 현황 ${l.length}개</h2><div class="ov-l">${l.filter(g => g.펍.some(pub)).map(plain).join('')}</div>` : ''; const a = l.filter(g => g.펍.some(pub)), run = a.filter(g => !doneP(g)), fin = a.filter(doneP); return box2(`지금 진행 현황 ${run.length}개`, run) + box2(`종료 ${fin.length}개`, fin); };
@@ -219,8 +219,16 @@
     const L = document.querySelectorAll('[data-ovk]'); if (!L.length) return; const m = {};
     L.forEach(x => { const [id, k] = x.dataset.ovk.split('|'); const 판 = D.판.find(g => g.id === id); if (!판) return; const f = m[id] || (m[id] = face(work(판))); if (x.textContent !== f[k]) x.textContent = f[k]; });
   }, 1000);
+
+  const 매장것 = new WeakSet(); let 통과 = null;
+  const 판들 = () => {
+    const a = D.판.concat(진행), b = OH.pipe('overNow', a, D.날); if (b === a || !Array.isArray(b)) return a; if (통과 && 통과.b === b) return 통과.r;
+    const 원 = new Set(a), r = b.flatMap(g => { if (원.has(g)) return [g]; if (g.끝남 && !NEW()) return []; const x = 판거름([g])[0]; if (!x) return []; 매장것.add(x); return [x]; }); 통과 = { b, r }; return r;
+  };
+  const 진행들 = () => 판들().filter(g => g.진행), 셈들 = () => 판들().filter(g => !g.진행 && !g.미확인);
+  const 붙인 = g => 매장것.has(g) && g.붙임 ? esc(g.붙임) : '';
   function rows() {
-    const a = D.판.filter(g => !g.미확인).map(work).filter(whole).filter(r => r.남 > 0 && r.g.펍.some(pub));
+    const a = 셈들().map(work).filter(whole).filter(r => r.남 > 0 && r.g.펍.some(pub));
     const back = r => r.묵은 > ROUTE_OLD || r.남 <= ROUTE_LEFT ? 1 : 0;
     return { 돈: a.filter(r => !r.g.표).sort((x, y) => back(x) - back(y) || y.ev - x.ev), 표: a.filter(r => r.g.표).sort((x, y) => back(x) - back(y) || x.본전 - y.본전) };
   }
@@ -272,7 +280,7 @@
   }
 
   function popLine(t) {
-    if (t.날짜 !== D.날) return '';
+    if (t.날짜 !== D.날 || OH.h.ended(t)) return '';
     const c = OH.h.closeMin(t); if (c == null) return '';
     const g = D.판.find(g => !g.미확인 && g.펍.includes(t.펍) && Math.abs((KST(g.마감) - KST(D.날 + 'T00:00')) / 6e4 - c) <= 10); if (!g) return '';
     const r = work(g);
@@ -295,8 +303,8 @@
     const g = (l, n0) => `<div class="ov-l">${l.map((r, i) => card(r, i + 1 + (n0 || 0))).join('')}</div>`;
     const flag = r => `<small>${stamp(r.때)} 자료${r.확인 ? ' · 확인 필요' : ''}</small>`;
     const head = !(a || b)
-      ? 서버 ? (진행.length ? '' : `<div class="ov-none"><b>${끊김 ? '지금은 새 숫자를 못 받고 있습니다' : '지금은 도는 판이 없습니다'}</b><p>매장 시계에 숫자가 들어오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` + bigToday())
-      : `<div class="ov-none"><b>지금은 새로 온 현황판이 없습니다</b><p>이 화면은 매장의 현황판 사진(참가 인원)이 들어온 판만 보여 줍니다. 지금은 셈할 수 있는 마감 전 판이 없습니다.</p><p>${last ? '마지막 사진 ' + stamp(last) + ' · ' : ''}새 사진이 오면 여기에 저절로 나옵니다. 그동안은 오늘 대회에서 시작 시각과 마감을 보세요.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` +
+      ? 서버 || 진행들().length ? (진행들().length ? '' : `<div class="ov-none"><b>${끊김 ? '지금은 새 숫자를 못 받고 있습니다' : '지금은 도는 판이 없습니다'}</b><p>매장 시계에 숫자가 들어오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` + bigToday())
+      : `<div class="ov-none">${window.OHOFF && OHOFF('boardpic') ? '' : `<b>지금은 새로 온 현황판이 없습니다</b><p>이 화면은 매장의 현황판 사진(참가 인원)이 들어온 판만 보여 줍니다. 지금은 셈할 수 있는 마감 전 판이 없습니다.</p><p>${last ? '마지막 사진 ' + stamp(last) + ' · ' : ''}새 사진이 오면 여기에 저절로 나옵니다. 그동안은 오늘 대회에서 시작 시각과 마감을 보세요.</p>`}<button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` +
         (p => p.length ? `<h2>지난 자료 · ${dayName()} 가장 컸던 판 ${p.length}개</h2>${p.map(pastRow).join('')}<small class="ov-ex">지난 현황판 기준이라 지금은 참가할 수 없고, 최종 숫자가 아닙니다</small>` : '')(ended().filter(r => !r.g.펍.some(p => shownRoom.has(p))).sort((x, y) => y.g.보장 - x.g.보장).slice(0, 3)) +
         bigToday()
       : `<div class="ov-tt">${a && a.ev >= .05 ? `<button class="ov-top${a.확인 ? ' old' : ''}" data-b="over.go" data-id="${a.g.id}"><span>${a.확인 ? '확인 필요 · ' : '지금 '}${OH.h.anyMoney() ? 'GTD' : '오버레이'} 1순위</span><b>${pubHtml(a.g)} ${pct(a.ev)}</b><p>마감까지 ${K(a, 'cl', face(a))}</p>${flag(a)}</button>` : ''}${b ? `<button class="ov-top${b.확인 ? ' old' : ''}" data-b="over.go" data-id="${b.g.id}"><span>${b.확인 ? '확인 필요 · ' : '지금 '}새틀 1순위</span><b>${NM(b.g) ? '' : man(b.g.바인[0].돈) + ' → '}${esc((D.길[b.g.길] || {}).짧게 || b.g.표말 || '참가권')}</b><p>${esc(pubName(b.g))} · ${K(b, 'cl', face(b))}</p>${flag(b)}</button>` : ''}</div>`;
@@ -310,7 +318,7 @@
       const room = OH.slot('overRoom');
       const empty = N.open ? '' : wasRoom ? `<div class="ov-none"><b>접수 중인 것이 확인된 현황판은 아직 없습니다</b><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>` : none
         ? (서버 ? `<div class="ov-none"><b>${끊김 ? '지금은 새 숫자를 못 받고 있습니다' : '지금은 도는 판이 없습니다'}</b><p>매장 시계에 숫자가 들어오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`
-          : `<div class="ov-none"><b>지금은 새로 온 현황판이 없습니다</b><p hidden></p><p>${last ? '마지막 사진 ' + stamp(last) + ' · ' : ''}새 사진이 오면 여기에 저절로 나옵니다.</p><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`)
+          : `<div class="ov-none">${window.OHOFF && OHOFF('boardpic') ? '' : `<b>지금은 새로 온 현황판이 없습니다</b><p hidden></p><p>${last ? '마지막 사진 ' + stamp(last) + ' · ' : ''}새 사진이 오면 여기에 저절로 나옵니다.</p>`}<button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`)
         : `<div class="ov-none"><b>지금 접수 중인 현황판이 없습니다</b><button class="ov-today" data-tab="today">오늘 대회 보기 ›</button></div>`;
       const money = !OH.h.shopMoney || OH.h.shopMoney();
       const sorter2 = N.l.some(x => x.r && !x.g.표) ? `<div class="ov-so" role="group" aria-label="줄 세우기">${Object.keys(SORTS).filter(k => k !== 'fee' || money).map(k => `<button class="${sortBy === k ? 'on' : ''}" aria-pressed="${sortBy === k}" data-b="over.sort" data-id="${k}">${k === 'ev' ? '지금 갈 곳 순' : SORTS[k][0].replace('높은 ', '')}</button>`).join('')}</div>` : '';
@@ -329,7 +337,7 @@
       Object.keys(D.길).map(k => { const l = 표.filter(r => r.g.길 === k); return l.length ? `<h2>${esc(D.길[k].이름)} 자리 따러 가기</h2>${OH.h.shopMoney() ? '<div class="sub ov-sh">한 장 셈값 낮은 순</div>' : ''}${g(l)}` : ''; }).join('') +
       (표.length ? `<h2>새틀 · ${OH.h.shopMoney() ? '가장 싸게 가는' : '지금 갈 수 있는'} 길</h2>${routes(표)}` : '') +
       (sortBy === 'ev' && rest.length ? `<h2>참가비와 비슷하거나 작은 판</h2>${g(rest, top.length)}` : '') +
-      plains(진행) +
+      plains(진행들()) +
       OH.slot('overRoom') + calcBox() +
       waitHtml(wait) +
       `<details class="sub ov-note"><summary>오버레이는 이렇게 셈합니다</summary>내 몫 = 내 칩 ÷ 전체 칩 × 시상. 모두 실력이 같다고 보고 계산한 것이라 실제 결과와 다릅니다. ${OH.h.shopMoney() ? '시상은 포스터 GTD 금액, 이용권 1장·1P는 1만원으로 셈했습니다. ' : ''}할인받고 들어온 사람은 현황판에 따로 안 나오면 원래 참가비로 셈합니다. 콜라보는 한 게임으로 보고 모든 매장 칩을 더해 셈합니다. 새틀 확률도 칩 몫으로 어림한 값입니다. 모든 매장을 같은 식으로 줄 세우고, 마감 20분 안이거나 사진이 1시간 넘은 판은 뒤로 보냅니다.</details>`;
@@ -354,7 +362,7 @@
     calc[k] = parseFloat(String(e.target.value).replace(/[^0-9.]/g, '')) || 0;
     const o = document.getElementById('ovOut'); if (o) o.innerHTML = result(calc);
   });
-  const pubDetail = p => { let l = rows_all().filter(r => r.g.펍.includes(p.id)), q = 진행.filter(g => g.펍.includes(p.id));
+  const pubDetail = p => { let l = rows_all().filter(r => r.g.펍.includes(p.id)), q = 진행들().filter(g => g.펍.includes(p.id));
     if (NEW()) { const o = ordered().filter(x => x.g.펍.includes(p.id) && !(x.r && x.마감)).map(x => x.id), by = (a, b) => o.indexOf(a) - o.indexOf(b); l = l.slice().sort((a, b) => by(a.g.id, b.g.id)); q = q.slice().sort((a, b) => by(a.id, b.id)); }
     if (l.length || q.length) return l.map(r => `<h2>지금 오버레이</h2><div class="ov-l">${card(r, '·')}</div>`).join('') + box2('지금 진행 현황', q.filter(g => !doneP(g))) + box2('종료', q.filter(doneP));
     const old = ended().filter(r => r.g.펍.includes(p.id) && seen(r)); return old.length ? `<h2>지난 자료 · ${dayName()}</h2>${old.map(r => `<p class="ov-pl">${esc(GN(r.g))}<br>${seen(r)}<br><small>지난 현황판 · 최종 숫자가 아닙니다</small></p>`).join('')}` : ''; };
@@ -366,16 +374,16 @@
 
 
   const bigT = t => !!OH.h.isBig(t) || !!(OH.h.isHost && OH.h.isHost(t));
-  const isSpon = g => !!g.대회사 || (!g.펍.some(runPub) && bigT({ 이름: g.이름, 새틀: g.표, 펍: g.펍[0] }));
+  const isSpon = g => !!g.대회사 || (매장것.has(g) && g.누름 ? !!g.큰판 && !g.펍.some(runPub) : !g.펍.some(runPub) && bigT({ 이름: g.이름, 새틀: g.표, 펍: g.펍[0] }));
 
   const gap = r => !r.g.표 && !r.확인 && r.g.보장 > 0 && r.ps.every(c => c.엔트리 != null || (c.첫 != null && c.리 != null)) && Number.isFinite(r.찬) ? 1 - r.찬 : null;
   const badge = r => { const v = gap(r); return NEW() && v != null && Math.round(v * 100) >= 1 && r.끝 > now() ? Math.round(v * 100) : 0; };
   const endOf = g => g.마감 ? KST(g.마감) : null;
 
   function items() {
-    const a = D.판.filter(g => !g.미확인).map(work).filter(whole).filter(r => r.g.펍.some(pub) && (r.끝 > now() || r.묵은 <= DROP))
+    const a = 셈들().map(work).filter(whole).filter(r => r.g.펍.some(pub) && (r.끝 > now() || r.묵은 <= DROP))
       .map(r => ({ id: r.g.id, r, g: r.g, 끝: r.끝, 마감: r.끝 <= now(), 종료: doneR(r), 대회사: isSpon(r.g), 비율: gap(r) }));
-    const b = 진행.filter(g => g.펍.some(pub)).map(g => ({ id: g.id, g, 끝: endOf(g), 마감: shutPlain(g), 종료: doneP(g), 대회사: isSpon(g), 비율: null }));
+    const b = 진행들().filter(g => g.펍.some(pub)).map(g => ({ id: g.id, g, 끝: endOf(g), 마감: shutPlain(g), 종료: doneP(g), 대회사: isSpon(g), 비율: null }));
     return a.concat(b);
   }
   const late = x => x.끝 == null ? 9e15 : x.끝;
@@ -431,8 +439,8 @@
   const chipText = end => { const m = Math.ceil((end - now()) / 6e4); return m <= 0 ? '레지 마감' : (m <= 30 ? '곧 마감 · ' : '접수 중 · ') + left(m) + ' 남음'; };
   const regChip = g => { if (doneP(g)) return '<span class="ov-gt">종료</span>'; if (!NEW()) return '<span class="ov-gt">진행 현황</span>'; if (shutPlain(g)) return '<span class="ov-gt">레지 마감</span>'; const e = endOf(g); return e == null ? '<span class="ov-gt">진행 현황</span>' : `<span class="ov-gt on${e - now() <= 18e5 ? ' soon' : ''}" data-ovleft="${e}">${chipText(e)}</span>`; };
 
-  const pick = id => { const a = D.판.find(g => g.id === id && !g.미확인); if (a) return { r: work(a), g: a }; const b = 진행.find(g => g.id === id); return b ? { r: null, g: b } : null; };
-  const 옷 = window.OH_OVSKIN ? window.OH_OVSKIN({ D, esc, now, KST, mins, hm, hc, stamp, left, dur, chip, num, man, pct, pub, pubName, pubHtml, clock, gap, endOf, shutPlain, regText, why, fee, logo, prize, NM, GN, PZ, WB, sum1, doneP, doneR, WORDS, PASSED, pick,
+  const pick = id => { const a = 셈들().find(g => g.id === id); if (a) return { r: work(a), g: a }; const b = 진행들().find(g => g.id === id); return b ? { r: null, g: b } : null; };
+  const 옷 = window.OH_OVSKIN ? window.OH_OVSKIN({ D, esc, now, KST, mins, hm, hc, stamp, left, dur, chip, num, man, pct, pub, pubName, pubHtml, clock, gap, endOf, shutPlain, regText, why, fee, logo, prize, NM, GN, PZ, WB, sum1, doneP, doneR, WORDS, PASSED, pick, 직접: g => 매장것.has(g),
     on: k => OH.ON(k), tab: () => OH.S.tab, route: p => OH.h.routeBtns ? OH.h.routeBtns(p, true) : '' }) : null;
 
   let 벗음 = OH.store.get('ovskin', 1) === 0;

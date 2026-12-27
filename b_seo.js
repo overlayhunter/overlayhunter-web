@@ -32,7 +32,9 @@
     let x = d.p != null ? fr[+d.p] : null, day = d.d;
     if (!x) {
       const h = (OH.D.대회사일정 || []).find(h => h.이름 === d.h); if (!h) return '';
-      const name = String(h.이름).toUpperCase(), f = fr.find(f => { const b = String(f.이름).toUpperCase(); return (b === name || b.startsWith(name + ' ') || name === 'APS · CENTER-P' && b.startsWith('CENTER-P ')) && /총/.test(f.글 || ''); });
+      const name = String(h.이름).toUpperCase(), 것 = fr.filter(f => { const b = String(f.이름).toUpperCase(); return b === name || b.startsWith(name + ' ') || name === 'APS · CENTER-P' && b.startsWith('CENTER-P ') || f.한장 && f.대회사 === h.이름; }),
+
+        f = 것.find(f => /총/.test(f.글 || '') && (!f.한장 || (h.일정 || []).every(r => r.한장 === f.한장) || f.시작 !== f.끝 && f.시작 === h.기간.시작 && f.끝 === h.기간.끝 && !것.some(y => y !== f && y.시작 === f.시작 && y.끝 === f.끝)));
       x = { 이름: h.이름, 시작: h.기간.시작, 끝: h.기간.끝, 곳: h.장소 || h.장소말, 글: f && f.글 };
     }
     if (!day) day = x.시작 > OH.TODAY ? x.시작 : OH.TODAY;
@@ -56,7 +58,9 @@
     const fd = (q('find') || '').trim(); if (fd && fd.length <= 20) { OH.S.tab = 'pubs'; OH.S.q = fd; }
     const hit = pub && (OH.base.pubById[pub] ? pub : (OH.D.펍.find(p => p.코드 === pub) || {}).id);
     const t = q('ev') && OH.base.tourById(q('ev'));
-    if (t && t.날짜 >= OH.h.addDay(OH.TODAY, -1) && OH.BLOCKS.month && OH.ON('month')) { ev = t; return; }
+    const soon = t && t.날짜 >= OH.h.addDay(OH.TODAY, -1);
+    if (soon && OH.BLOCKS.month && OH.ON('month')) { ev = t; return; }
+    if (soon && window.OHOFF && OHOFF('month')) { if (!day) OH.S.tab = 'today'; return; }
     if (hit) { OH.S.tab = tab === 'today' ? 'today' : 'pubs'; OH.S.pub = hit; if (q('ev')) gone = hit; }
   }
   OH.reg('seo', {

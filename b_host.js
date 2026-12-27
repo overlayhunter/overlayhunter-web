@@ -1,10 +1,9 @@
-/*개발>*/
 
 
 
 (function () {
   "use strict";
-  const OH = window.OH; if (!OH || !OH.DEV) return;
+  const OH = window.OH; if (!OH || !OH.SEAT.host) return;
   const D = OH.D, H = OH.h, esc = H.esc, md = H.md, addDay = H.addDay, B = OH.base;
   const ORIG = D.대회사일정 || [], NAMES = [...new Set(ORIG.map(h => h.이름))];
   const ZONES = [['Asia/Seoul', '한국'], ['Asia/Tokyo', '일본'], ['Asia/Macau', '마카오'], ['Asia/Taipei', '타이베이'], ['Asia/Manila', '마닐라'], ['Asia/Ho_Chi_Minh', '베트남(하노이·호찌민)'],
@@ -14,6 +13,12 @@
   const COLS = [['d', '날짜'], ['t', '시각'], ['n', '이름'], ['fee', '참가비'], ['gtd', 'GTD'], ['chip', '시작 칩'], ['reg', '참가 마감'], ['장소', '장소'], ['', '안 씀']];
   const HEAD = ['날짜', '시작', '대회 이름', '참가비', 'GTD', '시작 칩', '참가 마감', '장소'].join('\t');
   const MAIL = 'battalions5533@gmail.com';
+
+
+
+  const NET = () => { const n = OH.BLOCKS.hostnet; return n && n.seat() ? n : null; };
+  const mk = () => NET() ? NET().newId('e') : uid();
+  let MIX = false;
 
 
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -71,7 +76,7 @@
 
   const shift = (t, n) => { if (!t) return ''; const [h, m] = t.split(':').map(Number), all = h * 60 + m + n; return all >= 1440 ? '다음 날 ' : all < 0 ? '전 날 ' : ''; };
   const lateText = r => r.late > 0 ? `${r.late}분 늦어짐` : r.late < 0 ? `${-r.late}분 당김` : '';
-  const stText = v => v === '마감함' ? '참가 마감' : v;
+  const stText = v => v === '마감함' ?  NET() ? '레지 마감' :  '참가 마감' :  v === '좌석마감함' ? '좌석 마감' :  v;
 
   const was = r => { const t = r.t0 || r.t; return !r.cancel && t && addMin(r.t, r.late || 0) !== t ? t : ''; };
   const keepFirst = (r, t) => { if (r.t && t !== r.t && !r.t0) r.t0 = r.t; };
@@ -102,14 +107,15 @@
   function sync() {
     if (!OH.ON('host')) return;
     const used = new Set(ORIG.map(h => h.이름)), add = [], swap = new Map(); MINE = {};
-    Object.keys(X.ev).forEach(w => X.ev[w].forEach(e => {
+     if (NET()) return;
+    Object.keys(X.ev).filter( w => NAMES.includes(w) ).forEach(w => X.ev[w].forEach(e => {
       if (!e.up || !e.rows.length) return;
       const orig = origOf(e);
       if (orig) { swap.set(orig, hostObj(e, orig.이름)); MINE[orig.이름] = e; return; }
       let n = showName(w, e); while (used.has(n)) n += ' ';
       used.add(n); add.push(hostObj(e, n)); MINE[n] = e;
     }));
-    D.대회사일정 = add.length || swap.size ? ORIG.map(h => swap.get(h) || h).concat(add) : ORIG;
+     if (add.length || swap.size) { D.대회사일정 = ORIG.map(h => swap.get(h) || h).concat(add); MIX = true; } else if (MIX) { D.대회사일정 = ORIG; MIX = false; }
   }
 
   function zoneOf(h) {
@@ -117,10 +123,10 @@
     const same = ZONES.filter(z => lag(z[0], h.기간.시작) === h.시차분), near = same.find(z => z[1].split(/[(·)]/).some(w => w && String(h.장소 || '').includes(w)));
     return (near || same[0] || ZONES[0])[0];
   }
-  const mineOrig = () => ORIG.filter(h => h.이름 === X.who && h.일정.length);
+  const mineOrig = () => ORIG.filter(h => h.이름 ===  (NET() ? NET().seat().name : X.who)  && h.일정.length);
   const takenOf = h => myEvs().find(e => e.src === h.이름 && e.srcKey === h.기간.시작);
   function fromOrig(h) {
-    return { id: uid(), src: h.이름, srcKey: h.기간.시작, name: h.이름 + ' 일정', start: h.기간.시작, end: h.기간.끝, place: h.장소 || '', tz: zoneOf(h), unit: h.시차분 || h.지역 === '해외' ? '' : myCo().unit || '원', up: true, sat: [], res: {}, paste: {},
+    return { id:  mk() , src: h.이름, srcKey: h.기간.시작, name: h.이름 + ' 일정', start: h.기간.시작, end: h.기간.끝, place: h.장소 || '', tz: zoneOf(h), unit: h.시차분 || h.지역 === '해외' ? '' : myCo().unit || '원', up: true, sat: [], res: {}, paste: {},
       rows: h.일정.filter(r => r && r.날짜 && r.이름).map(r => ({ id: uid(), d: r.날짜, t: r.시작 || '', n: r.이름, fee: r.참가비 || '', gtd: r.보장 || '', chip: '', reg: r.레지마감 || '', 장소: r.장소 || '', main: !!r.본대회, st: '', late: 0, cancel: false, ent: 0, o: r })) };
   }
 
@@ -224,13 +230,33 @@
     for (const k of ['fee', 'gtd', 'chip']) take(k, v => /^[^A-Za-z가-힣]*\d[\d,. ]*(만|억|원|[KMB])?(\s*[A-Z]{3})?(\s*\(.*\))?$/i.test(v));
     return { map, head };
   }
+
+  function loose(rows) {
+    if (!rows.length || rows.some(c => c.length > 1)) return null;
+    const out = rows.map(c => {
+      let s = String(c[0] || '').trim(), x = /^((?:\d{2,4}\s*[-./년]\s*)?\d{1,2}\s*(?:[/.-]|월)\s*\d{1,2}\s*일?)(?:\s*\([월화수목금토일]\))?(?=\s|$|,)/.exec(s), r;
+      if (!x) r = c.slice();
+      else {
+        const d = x[1]; s = s.slice(x[0].length); let t = '', fee = '', gtd = '';
+        const cut = re => { const m = re.exec(s); if (!m) return ''; s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); return m[1].trim(); };
+        t = cut(/((?:(?:오전|오후)\s*)?(?:\d{1,2}:\d\d|\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?))/);
+        gtd = cut(/GTD\s*:?\s*([\d,.]+\s*(?:억|천만|백만|만)?\s*원?)/i) || cut(/([\d,.]+\s*(?:억|천만|백만|만)?\s*원?)\s*GTD/i);
+        fee = cut(/(?:바이인|참가비|buy-?in)\s*:?\s*([\d,.]+\s*(?:만)?\s*원?)/i);
+        r = [d, t, s.replace(/[\s,·|/]+/g, ' ').trim(), fee, gtd];
+      }
+      r.ln = c.ln; return r;
+    });
+    if (!out.some(r => r.length > 1)) return null;
+    const head = ['날짜', '시작', '대회 이름', '참가비', 'GTD']; head.ln = 0; return [head].concat(out);
+  }
   function parse(e) {
-    const rows = cells(e.paste.text); if (!rows.length) return null;
+    let rows = cells(e.paste.text); if (!rows.length) return null;
+    rows = loose(rows) || rows;
     const g = guess(rows), map = g.map.map((k, i) => e.paste.map && e.paste.map[i] != null ? e.paste.map[i] : k), good = [], no = [];
     rows.slice(g.head ? 1 : 0).forEach(c => {
       const r = {}; map.forEach((k, i) => { if (k) r[k] = c[i] || ''; });
       const why = check(r, e);
-      if (why.length) no.push({ cells: c, ln: c.ln, why: c.length < 2 ? ['칸이 나뉘지 않았습니다. 시트에서 칸을 골라 복사해 주세요'] : why }); else good.push(r);
+      if (why.length) no.push({ cells: c, ln: c.ln, why: c.length < 2 ? ['날짜부터 적어 주시거나 [한 줄씩 넣기]를 눌러 주세요'] : why }); else good.push(r);
     });
     return { map, head: g.head ? rows[0] : null, good, no, sample: rows.slice(g.head ? 1 : 0, (g.head ? 1 : 0) + 2), total: good.length + no.length };
   }
@@ -280,14 +306,15 @@
   V.co = () => {
     const c = myCo(), u = UNITS.includes(c.unit) ? c.unit : c.unit ? '직접 입력' : '원', us = X.cof || { name: c.name || X.who, place: c.place || '', tz: c.tz || 'Asia/Seoul', unit: u, unitX: u === '직접 입력' ? c.unit || '' : '', color: c.color || COLORS[0][0] };
     X.cof = us;
-    return `${c.name ? back('home') : ''}<div class="box" data-form="host"><b class="hs-t">우리 회사</b><p>손님에게 보여도 되는 것만 적습니다.</p>
-      ${field('대회사 이름', 'co.name', us.name)}${field('자주 여는 곳', 'co.place', us.place)}${select('시간대', 'co.tz', ZONES, us.tz)}${select('돈 단위', 'co.unit', UNITS.map(x => [x, x]), us.unit)}${us.unit === '직접 입력' ? field('돈 단위 직접 적기', 'co.unitX', us.unitX) : ''}
+    return `${c.name ? back('home') : ''}<div class="box" data-form="host"><b class="hs-t">${ NET() ? '새 대회 기본값' :  '우리 회사'}</b><p>${ NET() ? '새 대회를 만들 때 미리 채워 드립니다.' :  '손님에게 보여도 되는 것만 적습니다.'}</p>
+      ${ NET() ? '' :  field('대회사 이름', 'co.name', us.name)}${field('자주 여는 곳', 'co.place', us.place)}${select('시간대', 'co.tz', ZONES, us.tz)}${select('돈 단위', 'co.unit', UNITS.map(x => [x, x]), us.unit)}${us.unit === '직접 입력' ? field('돈 단위 직접 적기', 'co.unitX', us.unitX) : ''}
       <div class="hs-l">색<div class="hs-col">${COLORS.map(([v, t]) => btn('color', `<i style="background:${v}"></i>${t}${us.color === v ? ' ✓' : ''}`, us.color === v ? 'sel' : '', v, `aria-pressed="${us.color === v}"`)).join('')}</div></div>
       ${btn('cosave', '저장', 'main hs-w')}</div>`;
   };
   const ended = e => e.end < OH.TODAY;
   const evItem = e => btn('open', `<b>${esc(e.name)}</b><small>${span(e)} · ${e.rows.length}줄 · ${ended(e) ? '끝남' : e.up ? '올림' : '올리기 전'}</small>`, 'hs-item', e.id);
   V.home = () => {
+     if (NET()) return NET().home(KIT());
     const c = myCo(), es = myEvs().slice().sort((a, b) => b.start.localeCompare(a.start)), now = es.filter(e => !ended(e)), old = es.filter(ended);
     const orig = mineOrig().filter(h => !takenOf(h));
     const origItem = h => btn('take', `<b>${esc(h.이름)} 일정</b><small>${span({ start: h.기간.시작, end: h.기간.끝 })} · ${h.일정.length}줄 · ${h.기간.끝 < OH.TODAY ? '끝남' : '올라 있음'}</small>`, 'hs-item', h.기간.시작);
@@ -302,6 +329,7 @@
   };
   V.ev = () => {
     const e = ev(); if (!e) return V.home();
+     if (NET()) return evNet(e, NET());
     const o = !!origOf(e), over = ended(e), days = [...new Set(e.rows.map(r => r.d))].sort();
     const day = days.includes(X.day) ? X.day : days.find(d => d >= OH.TODAY) || days[days.length - 1], rows = e.rows.filter(r => r.d === day).sort(byWhen);
     return `${back('home')}<h2 class="hs-h">${esc(e.name)}</h2><p class="sub">${span(e)} · ${esc(e.place || '장소 확인 필요')} · ${e.rows.length}줄 · ${over ? '끝남' : e.up ? '올림(이 폰의 손님 화면에 보임)' : '올리기 전'}</p>
@@ -314,6 +342,40 @@
       ${e.up ? btn('down', o ? '고친 것 빼고 원래 일정 보이기' : '손님 화면에서 내리기', 'hs-w') + askBox('down', o ? '손님 화면에 원래 일정이 보입니다. 고친 것은 남습니다. 바꿀까요?' : '손님 화면에서 내릴까요? 적은 것은 남습니다.', o ? '원래대로' : '내리기', 'down') : ''}
       ${btn('del', o ? '고친 것 버리기' : '이 대회 지우기', 'hs-w')}${askBox('del', o ? '고친 것을 버릴까요? 원래 일정은 그대로 남습니다.' : `‘${esc(e.name)}’ 대회를 지울까요?`, o ? '버리기' : '지우기', 'del')}`;
   };
+
+  const KIT = () => ({ X, ended, span, help, askBox, orig: mineOrig });
+  let opened = false;
+  const LEAVE = () => btn('nav', '처음으로<small> · 쓰던 것은 남습니다</small>', 'hs-w hs-gap', 'home');
+  V.start = () => NET() ? NET().starts(KIT()) : V.home();
+  V.today = () => NET() ? NET().todays(KIT()) : V.home();
+  function evNet(e, net) {
+    const may = net.can('post') && net.has('event'), over = ended(e), days = [...new Set(e.rows.map(r => r.d))].sort();
+    const day = days.includes(X.day) ? X.day : days.find(d => d >= OH.TODAY) || days[days.length - 1], rows = e.rows.filter(r => r.d === day).sort(byWhen);
+    return `${back('home')}<h2 class="hs-h">${esc(e.name)}</h2><p class="sub">${span(e)} · ${esc(e.place || '장소 확인 필요')} · ${e.rows.length}줄${over ? ' · 끝남' : ''}</p>${net.stBox(e.id)}
+      ${may && !over ? btn('edit', '대회 고치기', 'main hs-w hs-big') : ''}${askBox('edit', '쓰던 다른 대회가 있습니다. 버리고 이 대회를 고칠까요?', '버리고 고치기', 'edit')}
+      ${!over && net.has('now') ? btn('nav', '대회 중', 'hs-w hs-big', 'live') : ''}
+      <div class="hs-2 hs-gap">${may ? btn('nav', '베껴서 새로', '', 'copy') : ''}${e.rows.length ? btn('nav', '알림 글 만들기', '', 'txt') : ''}</div>
+      ${rows.length ? `<h2>일정 줄${may && !over ? ' — 누르면 고칩니다' : ''}</h2><div class="hs-days">${days.slice(0, 30).map(d => btn('day', md(d), d === day ? 'main' : '', d)).join('')}</div>
+        ${rows.slice(0, nth).map(r => { const t = `<b class="hs-clamp">${esc(r.n)}</b><small>${info(e, r)}${r.cancel ? ' · 취소' : ''}</small>`; return may && !over ? btn('fix', t, 'hs-item', r.id) : `<div class="box hs-row">${t}</div>`; }).join('')}${moreBtn(rows.length)}` : ''}
+      ${may && !over ? btn('del', '이 대회 내리기', 'hs-w hs-gap') + askBox('del', `‘${esc(e.name)}’ 일정 ${e.rows.length}줄이 손님 화면에서 모두 내려갑니다. 내릴까요?`, '내리기', 'del') : ''}`;
+  }
+
+  const clock = ms => { const d = new Date(ms); return `${d.getHours()}시 ${d.getMinutes()}분`; };
+  const chLine = r => r.at ? `바뀜 ${clock(r.at)}${r.t ? ` · 시작 ${shift(r.t, r.late || 0)}${addMin(r.t, r.late || 0)}` : ''}${was(r) ? ` (처음 ${was(r)})` : ''}` : '';
+  function liveNet(e, r) {
+    const now = addMin(r.t, r.late || 0), lock = r.cancel ? 'disabled' : '', on = v => !r.cancel && !r.hold && r.st === v;
+    const st = (v, t) => btn('st', t, on(v) ? 'main' : '', v, `aria-pressed="${on(v)}" ${lock}`);
+    const pad = (k, t, v) => `<label class="hs-l">${t}</label><div class="hn-n">${btn('num', '−', '', k + ':-1', `aria-label="${t} 하나 빼기" ${lock}`)}<input data-f="num.${k}" type="number" inputmode="numeric" min="0" max="99999" aria-label="${t}" value="${v === '' || v == null ? '' : esc(v)}" ${lock}>${btn('num', '+', '', k + ':1', `aria-label="${t} 하나 더하기" ${lock}`)}</div>`;
+    return `${btn('row', '‹ 대회 목록', '', '')}
+      <div class="box hs-now"><b class="hs-t">${esc(r.n)}</b>${r.cancel ? '<b class="hs-off" role="status">취소된 대회</b>' : `<b role="status">${esc(state(r))}</b>`}<p>${md(r.d)} ${now ? shift(r.t, r.late || 0) + now : '시각 미정'}${kst(e, r, now) ? ` · 한국 ${kst(e, r, now)}` : ''}</p>${chLine(r) ? `<p class="sub">${esc(chLine(r))}</p>` : ''}</div>
+      ${r.cancel ? btn('cancel', '취소 풀기', 'main hs-w hs-big hs-gap') : `<div class="hs-2">${st('시작함', '시작함')}${st('마감함', '레지 마감')}${st('좌석마감함', '좌석 마감')}${btn('hold', '연기', r.hold ? 'main' : '', '', `aria-pressed="${!!r.hold}"`)}</div>
+      <div class="hs-2 hs-gap">${btn('late', '10분 늦어짐', '', 10)}${btn('late', '10분 당기기', '', -10)}</div>${btn('tm', '시작 시각 바꾸기', 'hs-w', '', `aria-expanded="${!!tm}"`)}
+      ${tm ? `<div class="box" data-form="host">${field('시작 시각', 'tm.t', tm.t, 'time')}${btn('tmsave', '바꾼 시각 저장', 'main hs-w')}</div>` : ''}`}
+      <div class="box" data-form="host">${pad('ent', '엔트리', r.ent || '')}${pad('left', '남은 인원', r.left)}${pad('lv', '레벨', r.lv || '')}</div>
+      ${r.cancel ? '' : btn('cancel', '이 이벤트 취소', 'hs-w hs-gap')}${askBox('cancel', '손님에게 ‘취소’로 보입니다. 취소할까요?', '취소로 바꾸기', 'cancel')}
+      ${X.last && X.last.eid === e.id && X.last.rid === r.id ? btn('undo', '방금 누른 것 되돌리기', 'hs-w') : ''}`;
+  }
+
 
   const fixIn = () => X.fixIn === 'draft' ? X.draft : ev();
   V.fix = () => {
@@ -331,10 +393,10 @@
     if (X.step === 1) return `${back('home')}${steps()}<div class="box" data-form="host">
       ${field('대회 이름', 'ev.name', e.name)}${field('시작 날짜', 'ev.start', e.start, 'date')}${field('끝 날짜', 'ev.end', e.end, 'date')}${field('장소 (줄마다 다르면 비워 두고 일정 줄에 적기)', 'ev.place', e.place)}${select('시간대', 'ev.tz', ZONES, e.tz)}
       ${btn('to2', '다음: 일정 넣기', 'main hs-w')}</div>`;
-    if (X.step === 2) return step2(e);
+    if (X.step === 2) return step2(e)  + (NET() ? LEAVE() : '') ;
     const out = e.rows.filter(r => r.d < e.start || r.d > e.end).length;
     return `${btn('step', '‹ 일정 고치기', '', 2)}${steps()}<h2>손님에게 이렇게 보입니다</h2><p class="sub">${esc(e.name)} · ${span(e)} · 날짜를 눌러 하루씩 보세요.</p>${preview(e)}
-      ${out ? `<div class="hs-bad" role="alert">대회 기간 밖 날짜가 ${out}줄 있습니다. 일정이나 기간을 고쳐 주세요.</div>` : btn('publish', '올리기', 'main hs-w hs-big')}<div class="note">지금은 시험 화면이라 이 폰에서만 보입니다. 손님에게는 아직 안 보입니다.</div>`;
+      ${out ? `<div class="hs-bad" role="alert">대회 기간 밖 날짜가 ${out}줄 있습니다. 일정이나 기간을 고쳐 주세요.</div>` : btn('publish', '올리기', 'main hs-w hs-big')}<div class="note">${ NET() ? '올리신 뒤 확인이 필요하면 ‘확인 중’으로 보입니다. 확인이 끝나면 손님에게 보입니다.' :  '지금은 시험 화면이라 이 폰에서만 보입니다. 손님에게는 아직 안 보입니다.'}</div>${ NET() ? LEAVE() : '' }`;
   };
   function step2(e) {
     const how = e.how || 'paste', p = how === 'paste' && e.paste.text ? parse(e) : null, rows = e.rows.slice().sort(byWhen);
@@ -421,26 +483,26 @@
     const e = ev(); if (!e) return V.home();
     const days = [...new Set(e.rows.map(r => r.d))].sort(), day = days.includes(X.day) ? X.day : days.includes(OH.TODAY) ? OH.TODAY : '';
     const r = e.rows.find(x => x.id === X.rid);
-    if (r) return liveRow(e, r);
+    if (r) return  NET() ? liveNet(e, r) :  liveRow(e, r);
     const rows = e.rows.filter(x => x.d === day).sort(byWhen);
-    return `${back('ev', '대회로')}<h2 class="hs-h">대회 중 · ${day ? md(day) : '날짜 고르기'}</h2>
-      ${days.includes(OH.TODAY) ? '' : `<p>오늘(${md(OH.TODAY)}) 열리는 이벤트가 없습니다. 연습하려면 날짜를 눌러 주세요.</p>`}
+    return `${ NET() ? back('home') :  back('ev', '대회로')}<h2 class="hs-h">대회 중 · ${day ? md(day) : '날짜 고르기'}</h2>
+      ${days.includes(OH.TODAY) ? '' : `<p>오늘(${md(OH.TODAY)}) 열리는 이벤트가 없습니다. ${ NET() ? '' :  '연습하려면 '}날짜를 눌러 주세요.</p>`}
       <div class="hs-days">${days.slice(0, 30).map(d => btn('day', md(d), d === day ? 'main' : '', d)).join('')}</div>
-      ${rows.slice(0, nth).map(x => btn('row', `<b class="hs-clamp">${esc(x.n)}</b><small>${esc(when(e, x))} · ${x.late && x.t && !x.cancel ? `바뀐 시작 ${shift(x.t, x.late)}${addMin(x.t, x.late)} · ` : ''}${esc(state(x))} · 엔트리 ${x.ent || 0}</small>`, 'hs-item', x.id)).join('')}${moreBtn(rows.length)}${changeText(e) ? btn('txtmode', '바뀐 것 알림 글 만들기', 'hs-w', 'chg') : ''}`;
+      ${rows.slice(0, nth).map(x => btn('row', `<b class="hs-clamp">${esc(x.n)}</b><small>${esc(when(e, x))} · ${x.late && x.t && !x.cancel ? `바뀐 시작 ${shift(x.t, x.late)}${addMin(x.t, x.late)} · ` : ''}${esc(state(x))} · 엔트리 ${+x.ent || 0}${ NET() && chLine(x) ? `<br>${esc(chLine(x))}` : '' }</small>`, 'hs-item', x.id)).join('')}${moreBtn(rows.length)}${changeText(e) ? btn('txtmode', '바뀐 것 알림 글 만들기', 'hs-w', 'chg') : ''}`;
   };
-  const state = r => r.cancel ? '취소' : [stText(r.st) || '시작 전', lateText(r)].filter(x => x).join(' · ');
+  const state = r => r.cancel ? '취소' : [ (r.hold && '연기') ||  stText(r.st) || '시작 전', lateText(r)].filter(x => x).join(' · ');
   function liveRow(e, r) {
     const now = addMin(r.t, r.late || 0), k = kst(e, r, now);
     const lock = r.cancel ? 'disabled' : '', on = v => !r.cancel && r.st === v ? 'main' : '';
     return `${btn('row', '‹ 오늘 목록', '', '')}
-      <div class="box hs-now"><b class="hs-t">${esc(r.n)}</b>${r.cancel ? '<b class="hs-off" role="status">취소된 대회</b>' : `<b>${esc(state(r))}</b>`}<p>${md(r.d)} ${now ? (k ? '현지 ' : '') + shift(r.t, r.late || 0) + now : '시각 미정'}${k ? ` · 한국 ${k}` : ''}${was(r) ? ` (처음 ${was(r)})` : ''}</p>${r.reg ? `<p>참가 마감 ${esc(r.reg)}</p>` : ''}</div>
+      <div class="box hs-now"><b class="hs-t">${esc(r.n)}</b>${r.cancel ? '<b class="hs-off" role="status">취소된 대회</b>' : `<b>${esc(state(r))}</b>`}<p>${md(r.d)} ${now ? (k ? '현지 ' : '') + shift(r.t, r.late || 0) + now : '시각 미정'}${k ? ` · 한국 ${k}` : ''}${was(r) ? ` (처음 ${esc(was(r))})` : ''}</p>${r.reg ? `<p>참가 마감 ${esc(r.reg)}</p>` : ''}</div>
       ${r.cancel ? btn('cancel', '취소 풀기', 'main hs-w hs-big hs-gap') : ''}
       <div class="hs-2">${btn('st', '시작함', on('시작함'), '시작함', `aria-pressed="${r.st === '시작함'}" ${lock}`)}${btn('st', '참가 마감', on('마감함'), '마감함', `aria-pressed="${r.st === '마감함'}" ${lock}`)}
         ${btn('late', '10분 늦어짐', '', 10, lock)}${btn('late', '10분 당기기', '', -10, lock)}</div>
       ${r.cancel ? '' : btn('tm', '시각 바꾸기', 'hs-w', '', `aria-expanded="${!!tm}"`)}
       ${!r.cancel && tm ? `<div class="box" data-form="host">${field('시작 시각', 'tm.t', tm.t, 'time')}${field('참가 마감 — 레벨이나 시각', 'tm.reg', tm.reg)}<p class="sub">참가 마감은 시작을 늦춰도 저절로 안 바뀝니다. 바뀌었으면 여기서 고쳐 주세요.</p>${btn('tmsave', '바꾼 시각 저장', 'main hs-w')}</div>` : ''}
       ${btn('fix', '이름·GTD 고치기', 'hs-w', r.id)}
-      <div class="box"><b class="hs-num">엔트리 ${r.ent || 0}</b><div class="hs-2">${btn('ent', '+1', r.cancel ? '' : 'main', 1, lock)}${btn('ent', '−1', '', -1, lock)}${btn('ent', '+10', '', 10, lock)}${btn('ent', '−10', '', -10, lock)}</div></div>
+      <div class="box"><b class="hs-num">엔트리 ${+r.ent || 0}</b><div class="hs-2">${btn('ent', '+1', r.cancel ? '' : 'main', 1, lock)}${btn('ent', '−1', '', -1, lock)}${btn('ent', '+10', '', 10, lock)}${btn('ent', '−10', '', -10, lock)}</div></div>
       ${r.cancel ? '' : btn('cancel', '이 이벤트 취소', 'hs-w')}${askBox('cancel', '손님에게 ‘취소’로 보입니다. 취소할까요?', '취소로 바꾸기', 'cancel')}
       ${X.last && X.last.eid === e.id && X.last.rid === r.id ? btn('undo', '방금 누른 것 되돌리기', 'hs-w') : ''}`;
   }
@@ -463,7 +525,7 @@
   V.copy = () => {
     const e = ev(); if (!e) return V.home();
     return `${back('ev', '대회로')}<h2 class="hs-h">다음 대회로 복사</h2><div class="box" data-form="host"><p>‘${esc(e.name)}’의 ${e.rows.length}줄을 새 날짜에 맞춰 같은 간격으로 옮깁니다. 결과·새틀·대회 중 표시는 옮기지 않고, 올리기 전 상태가 됩니다.</p>
-      ${field('새 시작 날짜', 'copy', X.copyDay || '', 'date')}${btn('copy', '복사해서 만들기', 'main hs-w')}</div>`;
+      ${field('새 시작 날짜', 'copy', X.copyDay || '', 'date')}${btn('copy', '복사해서 만들기', 'main hs-w')}${ askBox('copy', '쓰던 일정이 있습니다. 버리고 이것으로 새로 만들까요?', '버리고 새로', 'copy') }</div>`;
   };
   V.quit = () => `${back('home')}<h2>사람이 바뀌거나 그만둘 때</h2>
     <div class="box"><b>담당자가 바뀝니다</b><p>이 화면에는 담당자 정보를 받지 않습니다. 이 폰에서 다음 분이 ‘${esc(coName(X.who))}’를 고르고 들어오면 그대로 이어집니다. 직원을 넘기는 일은 정식 오픈 때 됩니다.</p>${btn('out', '이 폰에서 나가기', 'hs-w')}</div>
@@ -471,6 +533,19 @@
       ${btn('wipe', '우리 것 모두 지우기', 'hs-w')}${askBox('wipe', '회사 정보, 대회, 결과를 이 폰에서 모두 지울까요?', '모두 지우기', 'wipe')}</div>${help}`;
 
   function view() {
+
+    const net = NET(), hub = OH.BLOCKS.hostnet; if (!hub && /[?&]my=1(?=&|$)/.test(location.search)) return '<div class="hs"><h1>대회사 화면</h1><p>불러오는 중입니다.</p></div>';
+    const wrap = b => `<div class="hs"><h1>대회사 화면</h1>${hub.top()}${msg ? `<div class="box hs-ok" role="status">${esc(msg)}</div>` : ''}${bad ? `<div class="box hs-bad" role="alert">${esc(bad)}</div>` : ''}${X.bin ? btn('restore', `방금 ${esc(X.bin.what)} 되돌리기`, 'hs-w') : ''}${b}</div>`;
+    if (net) {
+      const s = net.seat();
+      if (X.who !== s.place) { if (X.who) X.dr[X.who] = X.draft; X.who = s.place; X.draft = X.dr[s.place] || null; X.eid = X.rid = X.day = ''; X.view = 'home'; X.last = X.bin = X.cof = X.satf = null; }
+      if (!opened) { opened = true; if (!(X.view === 'new' && X.draft) && !(X.view === 'live' && ev() && ev().rows.some(r => r.d === OH.TODAY))) { X.view = 'home'; X.rid = ''; } }
+      if (!myCo().name) X.co[s.place] = { name: s.name, place: '', tz: 'Asia/Seoul', unit: '원', color: COLORS[0][0] }; X.co[s.place].name = s.name;
+      if (['door', 'info', 'quit', 'sat', 'res'].includes(X.view) || !V[X.view]) X.view = 'home';
+      return wrap(V[X.view]());
+    }
+    if (hub && hub.MY) return wrap(hub.cutView(KIT()));
+
     if (!X.who || !NAMES.includes(X.who)) { if (X.view !== 'info') X.view = 'door'; }
     else if (!myCo().name && X.view !== 'info') X.view = 'co';
     else if (X.view === 'door' || !V[X.view]) X.view = 'home';
@@ -481,17 +556,17 @@
 
   const top = () => setTimeout(() => { const e = document.getElementById('list'); if (e) e.scrollTop = 0; scrollTo(0, 0); }, 0);
   const go = v => { X.view = v; ask = ''; nth = 30; copyText = ''; top(); };
-  const bin = what => { X.bin = null; X.bin = { what, ev: JSON.parse(JSON.stringify(X.ev)), co: JSON.parse(JSON.stringify(X.co)), draft: X.draft && JSON.parse(JSON.stringify(X.draft)), who: X.who }; };
+  const bin = what => { X.bin = null;  if (NET() && what !== '뺀 줄') return;  X.bin = { what, ev: JSON.parse(JSON.stringify(X.ev)), co: JSON.parse(JSON.stringify(X.co)), draft: X.draft && JSON.parse(JSON.stringify(X.draft)), who: X.who }; };
   const sure = (key, d) => { if (d.yes === '1' && ask === key) { ask = ''; return true; } ask = key; return false; };
   const rowNow = () => { const e = ev(); return e && e.rows.find(r => r.id === X.rid); };
   function change(fn) {
     const r = rowNow(); if (!r) return;
-    const snap = () => ({ st: r.st, late: r.late, cancel: r.cancel, ent: r.ent, t: r.t, t0: r.t0, reg: r.reg }), before = snap(); fn(r);
-    if (JSON.stringify(before) !== JSON.stringify(snap())) { X.last = { eid: X.eid, rid: X.rid, before }; msg = '저장했습니다'; }
+    const snap = () => ({ st: r.st, late: r.late, cancel: r.cancel, ent: r.ent, t: r.t, t0: r.t0, reg: r.reg , ...(NET() ? { hold: !!r.hold, left: r.left, lv: r.lv } : {})  }), before = snap(); fn(r);
+    if (JSON.stringify(before) !== JSON.stringify(snap())) { X.last = { eid: X.eid, rid: X.rid, before }; msg = '저장했습니다';  if (NET()) { msg = ''; NET().now(ev(), r); }  }
   }
-  const seen = e => !e.up ? '올리기 전이라 아직 손님에게는 안 보입니다.' : ended(e) ? '끝난 대회라 아직 손님에게는 안 보입니다.' : '이 폰의 오늘·달력에서 대회 묶음을 펼치면 보입니다.';
+  const seen = e =>  NET() ? '' :  !e.up ? '올리기 전이라 아직 손님에게는 안 보입니다.' : ended(e) ? '끝난 대회라 아직 손님에게는 안 보입니다.' : '이 폰의 오늘·달력에서 대회 묶음을 펼치면 보입니다.';
   const A = {
-    pic() { OH.hpicWho = X.view === 'door' ? '' : X.who; OH.S.tab = 'hpic'; setTimeout(() => scrollTo(0, 0), 0); },
+    pic() { if (NET()) { OH.BLOCKS.hostnet.pickFiles(); return false; } OH.hpicWho = X.view === 'door' ? '' : X.who; OH.S.tab = 'hpic'; setTimeout(() => scrollTo(0, 0), 0); },
     take(d) { const h = mineOrig().find(x => x.기간.시작 === d.id); if (!h) return; let e = takenOf(h); if (!e) { e = fromOrig(h); myEvs().push(e); } X.eid = e.id; X.rid = X.day = ''; X.bin = null; go('ev'); },
     fix(d) { X.fixIn = X.view === 'new' ? 'draft' : X.view === 'live' ? 'live' : 'ev'; X.rid = d.id; fx = null; go('fix'); },
     unfix() { const to = X.fixIn === 'draft' ? 'new' : X.fixIn === 'live' ? 'live' : 'ev'; if (to !== 'live') X.rid = ''; fx = null; go(to); },
@@ -502,6 +577,7 @@
       const why = check(r, e); if (why.length) { bad = why.join(', '); top(); return; }
       r.main = !!fx.main;
       [e, X.draft].filter((t, i, a) => t && t.id === e.id && a.indexOf(t) === i).forEach(t => { const o = t.rows.find(x => x.id === fx.id); if (!o) return; if (o.t !== r.t) { o.late = 0; if (t.up) keepFirst(o, r.t); } Object.assign(o, r); });
+       if (NET() && X.fixIn !== 'draft') { if (r.d < e.start) e.start = r.d; if (r.d > e.end) e.end = r.d; NET().saveEv(e); A.unfix(); return; }
       A.unfix(); msg = '저장했습니다. ' + (X.fixIn === 'draft' ? '올리기를 눌러야 손님 화면이 바뀝니다.' : seen(e));
     },
     main(d) { const r = X.draft && X.draft.rows.find(x => x.id === d.id); if (r) r.main = !r.main; },
@@ -510,7 +586,7 @@
       const r = rowNow(); if (!r || !tm) return;
       const t = tm.t ? readTime(tm.t) : ''; if (t == null) { bad = '시각을 다시 골라 주세요.'; return; }
       const e = ev();
-      change(x => { if (t !== addMin(x.t, x.late || 0)) { keepFirst(x, t); x.t = t; x.late = 0; } x.reg = String(tm.reg || '').trim().slice(0, 60); });
+      change(x => { if (t !== addMin(x.t, x.late || 0)) { keepFirst(x, t); x.t = t; x.late = 0; }  if (!NET())  x.reg = String(tm.reg || '').trim().slice(0, 60); });
       tm = null; if (msg) msg = '저장했습니다. ' + seen(e); top();
     },
     in() { const n = X.pick && NAMES.includes(X.pick) ? X.pick : NAMES[0]; if (!n) return; X.who = n; X.eid = X.rid = X.day = ''; X.draft = X.dr[n] || null; X.cof = X.satf = null; go(myCo().name ? 'home' : 'co'); },
@@ -537,7 +613,7 @@
     },
     new(d) {
       if (X.draft && !sure('new', d)) return;
-      const c = myCo(); X.draft = fixEv({ id: uid(), name: '', start: '', end: '', place: c.place || '', tz: c.tz || 'Asia/Seoul', unit: c.unit || '원', rows: [], up: false });
+      const c = myCo(); X.draft = fixEv({ id:  mk() , name: '', start: '', end: '', place: c.place || '', tz: c.tz || 'Asia/Seoul', unit: c.unit || '원', rows: [], up: false });
       X.step = 1; one = null; X.bin = null; go('new');
     },
     open(d) { X.eid = d.id; X.rid = X.day = ''; X.bin = null; go('ev'); },
@@ -579,11 +655,11 @@
       if (none) { bad = `장소가 없는 줄이 ${none}개 있습니다. 대회 장소를 적거나 그 줄에 장소를 적어 주세요.`; top(); return; }
       e.up = true; const list = myEvs(), i = list.findIndex(x => x.id === e.id);
       if (i < 0) list.push(e); else {
-        const old = list[i]; e.rows.forEach(r => { const o = old.rows.find(x => x.id === r.id); if (o) Object.assign(r, { st: o.st, late: o.late, cancel: o.cancel, ent: o.ent }); if (old.up && o.t0 && !r.t0) r.t0 = o.t0; }); e.res = old.res; e.sat = old.sat; list[i] = e; }
-      X.eid = e.id; X.draft = null; X.rid = X.day = ''; msg = '저장했습니다. 이 폰의 손님 화면에 올렸습니다.'; go('ev');
+        const old = list[i]; e.rows.forEach(r => { const o = old.rows.find(x => x.id === r.id); if (o) Object.assign(r, { st: o.st, late: o.late, cancel: o.cancel, ent: o.ent , ...(NET() ? { hold: o.hold, left: o.left, lv: o.lv, at: o.at } : {})  }); if (old.up && o.t0 && !r.t0) r.t0 = o.t0; }); e.res = old.res; e.sat = old.sat; list[i] = e; }
+      X.eid = e.id; X.draft = null; X.rid = X.day = ''; msg = '저장했습니다. 이 폰의 손님 화면에 올렸습니다.'; go('ev');  if (NET()) { msg = ''; NET().saveEv(e); }
     },
     down(d) { const e = ev(); if (!e || !sure('down', d)) return; bin('내린 것'); e.up = false; msg = '손님 화면에서 내렸습니다.'; top(); },
-    del(d) { const e = ev(); if (!e || !sure('del', d)) return; bin('지운 대회'); X.ev[X.who] = myEvs().filter(x => x.id !== e.id); if (X.draft && X.draft.id === e.id) X.draft = null; msg = '지웠습니다.'; go('home'); },
+    del(d) { const e = ev(); if (!e || !sure('del', d)) return; bin('지운 대회'); X.ev[X.who] = myEvs().filter(x => x.id !== e.id); if (X.draft && X.draft.id === e.id) X.draft = null; msg = '지웠습니다.'; go('home');  if (NET()) { msg = '내렸습니다.'; NET().drop(e.id, 'cancel'); }  },
     restore() { const b = X.bin; if (!b) return; X.ev = b.ev; X.co = b.co; X.draft = b.draft; X.who = b.who; X.bin = X.cof = null; if (X.view === 'co') X.view = 'home'; msg = '되돌렸습니다.'; ask = ''; top(); },
     pick(d) { const f = satForm(); if (f.pubs.length >= 30) { bad = '한 판에 30곳까지 고를 수 있습니다.'; return; } if (B.pubById[d.id] && !f.pubs.includes(d.id)) f.pubs.push(d.id); },
     unpick(d) { const f = satForm(); f.pubs = f.pubs.filter(x => x !== d.id); },
@@ -594,19 +670,23 @@
     },
     satdel(d) { const e = ev(); if (!e || !sure('sat' + d.id, d)) return; bin('지운 새틀'); e.sat = e.sat.filter(s => s.id !== d.id); msg = '지웠습니다.'; top(); },
     row(d) { X.rid = d.id; ask = ''; tm = null; top(); },
-    st(d) { change(r => { r.st = r.st === d.id ? '' : d.id; }); },
+    st(d) { change(r => {  const h = r.hold; r.hold = false;  r.st = r.st === d.id  && !h  ? '' : d.id; }); },
     late(d) { change(r => { r.late = Math.max(-1440, Math.min(1440, (r.late || 0) + +d.id)); }); },
     ent(d) { change(r => { r.ent = Math.max(0, (r.ent || 0) + +d.id); }); },
     cancel(d) { const r = rowNow(); if (!r) return; if (!r.cancel && !sure('cancel', d)) return; change(x => { x.cancel = !x.cancel; }); },
-    undo() { const l = X.last, r = rowNow(); if (!l || !r || l.rid !== r.id) return; Object.assign(r, l.before); X.last = null; msg = '되돌렸습니다.'; },
+    undo() { const l = X.last, r = rowNow(); if (!l || !r || l.rid !== r.id) return; Object.assign(r, l.before); X.last = null; msg = '되돌렸습니다.';  if (NET()) NET().now(ev(), r);  },
+     hold() { change(r => { r.hold = !r.hold; }); },
+    num(d) { const [k, n] = d.id.split(':'); change(r => { r[k] = Math.max(0, Math.min(99999, (+r[k] || 0) + +n)); }); },
     resmore() { const e = ev(); if (!e) return; const l = arr(e.res[X.rid]), n = Math.min(30, Math.max(3, l.length)); while (l.length <= n && l.length < 30) l.push({ nick: '', prize: '' }); e.res[X.rid] = l; },
     ressave() { const e = ev(); msg = '저장했습니다' + (e ? '. ' + seen(e) : ''); top(); },
     copy() {
       const e = ev(); if (!e) return;
       if (!isDate(X.copyDay)) { bad = '새 시작 날짜를 골라 주세요.'; return; }
+       if (NET() && X.draft && !sure('copy', arguments[0])) return;
       const n = dayNo(X.copyDay) - dayNo(e.start), c = JSON.parse(JSON.stringify(e));
-      delete c.src; delete c.srcKey; c.rows.forEach(r => { delete r.o; delete r.t0; }); Object.assign(c, { id: uid(), start: X.copyDay, end: addDay(e.end, n), up: false, sat: [], res: {}, paste: {} });
+      delete c.src; delete c.srcKey; c.rows.forEach(r => { delete r.o; delete r.t0; }); Object.assign(c, { id:  mk() , start: X.copyDay, end: addDay(e.end, n), up: false, sat: [], res: {}, paste: {} });
       c.rows.forEach(r => Object.assign(r, { d: addDay(r.d, n), st: '', late: 0, cancel: false, ent: 0 }));
+       if (NET()) { delete c.srv; c.rows.forEach(r => ['hold', 'left', 'lv', 'at'].forEach(k => delete r[k])); X.draft = c; X.step = 2; X.copyDay = ''; X.bin = null; msg = '베껴 왔습니다. 바뀐 것만 고치고 아래 ‘다음’을 눌러 주세요.'; go('new'); return; }
       myEvs().push(c); X.eid = c.id; X.copyDay = ''; msg = '복사해서 저장했습니다. 날짜를 확인하고 올려 주세요.'; go('ev');
     },
     stopnext(d) { if (!sure('stopnext', d)) return; bin('내린 것'); let n = 0; myEvs().forEach(e => { if (e.up && e.end >= OH.TODAY) { e.up = false; n++; } }); msg = n ? `앞으로 열 대회 ${n}개를 내렸습니다.` : '내릴 대회가 없습니다.'; if (!n) X.bin = null; top(); },
@@ -615,8 +695,8 @@
   function act(a, d, el) {
     if (a === 'full') { el.classList.toggle('open'); return false; }
     if (!A[a]) return false;
-    msg = ''; bad = '';
-    if (!['no', 'edit', 'rowdel', 'down', 'del', 'satdel', 'cancel', 'stopnext', 'wipe', 'new'].includes(a)) ask = '';
+    msg = ''; bad = '';  if (NET()) NET().clear();
+    if (!['no', 'edit', 'rowdel', 'down', 'del', 'satdel', 'cancel', 'stopnext', 'wipe', 'new' , 'copy' ].includes(a)) ask = '';
     const r = A[a](d); save();
     return r;
   }
@@ -624,6 +704,7 @@
     const f = el.dataset.f, v = el.value, i = +el.dataset.i;
     if (!f) return;
     if (/^(one|fx)\.(fee|gtd)$/.test(f)) { const t = el.closest('[data-form]').querySelector(`[data-tip="${f}"]`); if (t) t.textContent = tipText(v); }
+     if (f.startsWith('num.')) { if (e.type !== 'change') return; const n = v === '' ? '' : Math.max(0, Math.min(99999, Math.round(+v) || 0)); change(r => { r[f.slice(4)] = n; }); save(); return true; }
     if (f === 'pick') X.pick = v;
     else if (f.startsWith('co.')) { if (X.cof) X.cof[f.slice(3)] = v; save(); return f === 'co.unit' && e.type === 'change'; }
     else if (f.startsWith('ev.')) { if (X.draft) X.draft[f.slice(3)] = v; }
@@ -640,7 +721,7 @@
   }
 
   const css = document.createElement('style');
-  css.textContent = `.hs-tags{display:flex;gap:6px;margin-bottom:2px}.hs-day{display:block;font-size:14px;white-space:nowrap}.hs-cust{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;line-height:1.55;overflow-wrap:anywhere}.hs{max-width:640px;margin:0 auto;word-break:keep-all;overflow-wrap:anywhere}.hs p{margin:6px 0 10px;line-height:1.55}.hs .box{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.hs button{min-height:48px;height:auto;padding-top:8px;padding-bottom:8px;white-space:normal;line-height:1.35}
+  css.textContent = `[data-form=host] input[type=date],[data-form=host] input[type=time]{color-scheme:light}.hs-tags{display:flex;gap:6px;margin-bottom:2px}.hs-day{display:block;font-size:14px;white-space:nowrap}.hs-cust{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;line-height:1.55;overflow-wrap:anywhere}.hs{max-width:640px;margin:0 auto;word-break:keep-all;overflow-wrap:anywhere}.hs p{margin:6px 0 10px;line-height:1.55}.hs .box{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.hs button{min-height:48px;height:auto;padding-top:8px;padding-bottom:8px;white-space:normal;line-height:1.35}
 .hs-w{width:100%;margin-top:8px}.hs .hs-big{min-height:60px;font-size:19px}.hs-gap{margin-bottom:14px}.hs-t{font-size:20px}.hs-h{word-break:keep-all}.hs-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hs-gap{margin-top:14px}
 .hs-tip{margin:-4px 0 0;line-height:1.4}.hs-tip:empty{display:none}
 .hs-l{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:14px;min-width:0}.hs textarea{width:100%;min-width:0;font-size:14px}
@@ -672,8 +753,9 @@
   OH.reg('host', { sats, tab: { id: 'host', label: '대회사', view, solo: true }, act, input, after() { sync(); decorate(); },
     stop() { D.대회사일정 = ORIG; MINE = {}; document.body.classList.remove('hs-on'); },
     snap: () => ({ v: X.view, s: X.step, e: X.eid, r: X.rid, w: X.who }),
+     net: { get X() { return X; }, keep: save, addMin, abroad, money, go, clear() { msg = bad = ''; }, run(a, d) { A[a](d); save(); }, big: e => (origOf(e) || {}).큰대회 || '', orig: mineOrig },
     restore(o) { if (!o || o.w !== X.who) return; X.view = o.v; X.step = o.s; X.eid = o.e; X.rid = o.r; ask = msg = bad = ''; OH.store.set('host', X); },
   });
   sync();
 })();
-/*<개발*/
+

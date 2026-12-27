@@ -32,7 +32,7 @@
   const dirty = () => JSON.stringify(d) !== JSON.stringify(BLANK());
   const save = () => dirty() ? OH.store.set(KEY, d) : (OH.store.del(KEY), true);
   const adOn = () => OH.ON('ad') && !!OH.BLOCKS.ad && !!OH.BLOCKS.ad.test.slide;
-  const live = id => id === 'spon' ? OH.ON('spon') && OH.ON('month') : adOn() && OH.BLOCKS.ad.test.SLOT[{ top: 'top', pub: 'pub', today: 'todayEnd', cal: 'calEnd', partner: 'pubs' }[id]];
+  const live = id => id === 'spon' ? OH.ON('spon') : adOn() && OH.BLOCKS.ad.test.SLOT[{ top: 'top', pub: 'pub', today: 'todayEnd', cal: 'calEnd', partner: 'pubs' }[id]];
   const can = (p, biz) => !!live(p.id) && p.ok(biz);
   const len = s => [...s.trim()].length;
   const bizName = () => (BIZ.find(b => b[0] === d.biz) || ['', ''])[1];
@@ -139,7 +139,7 @@
       <h2>어떻게 시작하나</h2><ol><li>아래 단추를 누르고 상호를 적으면 <b>내 광고가 폰·PC에 어떻게 보이는지 미리</b> 볼 수 있습니다. 신청 글도 여기서 만들어집니다.</li><li>그 글을 메일로 보내 주세요.</li><li>답장으로 금액과 순서를 안내해 드립니다.</li><li>싣기 전에 모습을 확인하십니다.</li></ol>
       ${k.id === 'pub' ? '<p>제휴를 원하시면 여기서 만든 신청 글을 메일로 보내 주세요. 답장으로 제휴 방법을 안내해 드립니다.</p>' : ''}<p>금액은 메일로 안내해 드립니다.</p><button class="main" data-b="adreq.start" data-id="${k.id}">${k.name} 광고 미리 보고 신청 글 만들기</button><a class="btn" href="광고안내/index.html">회사에 전달할 한 장 소개 (인쇄·PDF)</a>${k.id === 'pub' && OH.ON('shop') ? '<button data-tab="shopin">먼저 우리 매장 정보 확인하기</button>' : ''}</div>
       <details class="card aq aq-more"><summary>자리 ${PLACES.length}곳 하나씩 보기</summary>${PLACES.map(p => { const on = !!live(p.id) && (p.id === 'top' || p.id === 'spon' || p.id === 'today' || p.id === 'cal'); return `<div class="aq-one" data-place="${p.id}"><h2>${p.name}</h2>${badge(on, on ? p.tag : '메일로 물어봐 주세요')}<p><b>어디에</b> ${p.where}</p>${mocks([p.id])}<p><b>넣는 것</b> ${p.text}</p><button data-b="adreq.pick" data-id="${p.id}">이 자리로 신청 글 만들기</button></div>`; }).join('')}</details>
-      <div class="card aq"><p>몇 번 보이고 눌렸는지는 아직 모으지 않습니다. 지금은 실린 화면 사진으로 확인해 드립니다.</p><p>문의 <a href="mailto:${MAIL}">${MAIL}</a></p><p><a href="/ad/" data-old>광고 · 제휴 문의 글 보기</a></p></div>`;
+      <div class="card aq"><p>몇 번 보이고 눌렸는지는 아직 모으지 않습니다. 지금은 실린 화면 사진으로 확인해 드립니다.</p><p>문의 <a href="mailto:${MAIL}">${MAIL}</a></p>${window.OHOFF && OHOFF('p_ad') ? '' : '<p><a href="/ad/" data-old>광고 · 제휴 문의 글 보기</a></p>'}</div>`;
   }
   function S1() {
     const m = tried ? missing() : [];

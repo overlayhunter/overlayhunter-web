@@ -9,7 +9,7 @@
   if (!R || !Array.isArray(R.큰대회)) return;
   const rx = s => { try { return new RegExp(s, 'i'); } catch (e) { return null; } };
   const SAT = rx(R.새틀낱말), MAIN = rx(R.본대회낱말);
-  const edge = p => '(?<![A-Za-z0-9])(?:' + p + ')(?![A-Za-z0-9])';
+  const edge = p => '(?:^|[^A-Za-z0-9])(?:' + p + ')(?![A-Za-z0-9])';
   const SERIES = R.큰대회.map(s => Object.assign({}, s, { re: rx(edge(s.pat)) })).filter(s => s.id && s.이름 && s.re);
   const RULE = [
     '자료에 어느 큰 대회의 새틀인지 표시된 대회는 그 표시대로 이음',
@@ -85,7 +85,7 @@
     return `<div class="sat-runs"><div class="note" style="margin-top:12px">러너펍 제휴 매장 게임에서 얻는 캐럿으로 러너원(R1) 대회 참가 · 조건은 매장 포스터</div>
       <h2 style="margin-top:8px">오늘 제휴 러너펍 매장 게임${L.length ? ` ${L.length}개` : ''}</h2>
       ${!L.length ? '<div class="note">오늘 올라온 제휴 러너펍 매장 게임이 아직 없습니다</div>' : L.some(go) ? '' : '<div class="note">오늘 게임은 모두 마감했습니다</div>'}
-      ${L.map(t => { const p = B.pubById[t.펍]; return `<button type="button" class="qt-r sat-run${go(t) ? '' : ' sat-x'}" data-b="month.show" data-id="${esc(t.id)}"><b>${OH.h.plg(p)}${esc(p.이름)}</b><span>${esc(t.시작 || '시간 미정')}${OH.h.closeTag(t)} · ${esc(t.이름)}</span>${t.캐럿비율 ? `<span>${esc(t.캐럿비율)}</span>` : ''}</button>`; }).join('')}</div>`;
+      ${L.map(t => { const p = B.pubById[t.펍]; return `${window.OHOFF && OHOFF('month') ? `<div class="sat-run${go(t) ? '' : ' sat-x'}">` : `<button type="button" class="qt-r sat-run${go(t) ? '' : ' sat-x'}" data-b="month.show" data-id="${esc(t.id)}">`}<b>${OH.h.plg(p)}${esc(p.이름)}</b><span>${esc(t.시작 || '시간 미정')}${OH.h.closeTag(t)} · ${esc(t.이름)}</span>${t.캐럿비율 ? `<span>${esc(t.캐럿비율)}</span>` : ''}</${window.OHOFF && OHOFF('month') ? 'div' : 'button'}>`; }).join('')}</div>`;
   };
   function view() {
     const L = links(), host = x => hostOf(x.s);

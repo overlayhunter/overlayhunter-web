@@ -23,7 +23,7 @@
   const LONG = 14 * 60;
   const clean = r => ({
     id: String(r.id || '').replace(/[^\w]/g, '').slice(0, 24) || newId(), 날짜: r.날짜, 종류: r.종류 === '새틀' ? '새틀' : '대회',
-    장소: String(r.장소 || '').slice(0, 40), 이름: String(r.이름 || '').slice(0, 60), 통화: Object.hasOwn(CUR, r.통화) ? r.통화 : 'KRW', 환율: dec(r.환율),
+    장소: String(r.장소 || '').slice(0, 40), 이름: String(r.이름 || '').slice(0, 60), 통화: Object.prototype.hasOwnProperty.call(CUR, r.통화) ? r.통화 : 'KRW', 환율: dec(r.환율),
     방식: r.방식 === '티켓' ? '티켓' : '돈', 티켓이름: String(r.티켓이름 || '').slice(0, 40), 티켓: Math.min(num(r.티켓), 999), 티켓값: r.방식 === '티켓' && given(r.티켓값) ? num(r.티켓값) : null, 얼리받음: r.얼리받음 === true, 얼리: num(r.얼리), 얼리장: Math.min(num(r.얼리장), 999),
     리바인글: String(r.리바인글 || '').slice(0, 60), 리바인값: given(r.리바인값) ? num(r.리바인값) : null,
     바이인: r.방식 === '티켓' ? 0 : num(r.바이인), 리바인: Math.min(num(r.리바인), 99), 경비: num(r.경비), 상금: num(r.상금), 분: Math.min(num(r.분), 6000),
@@ -438,7 +438,7 @@
     else if (a === 'no') { pend = null; top(); }
     else if (a === 'back') { if (f) v = 'form'; top(); }
     else if (a === 'view') v = d.v === 'stat' ? 'stat' : 'home';
-    else if (a === 'by') { if (Object.hasOwn(DIM, d.v)) by = d.v; }
+    else if (a === 'by') { if (Object.prototype.hasOwnProperty.call(DIM, d.v)) by = d.v; }
     else if (a === 'more') more = !more;
     else if (a === 'hide') put({ hide: !db.hide });
     else if (a === 'kind') f.종류 = d.v;
@@ -526,7 +526,7 @@
       pickInto(f, t); f.날짜 = t.날짜;
       return true;
     }
-    if (key === '통화') { if (e.type !== 'change' || !Object.hasOwn(CUR, el.value)) return; f.통화 = el.value; f.환율 = db.rates[el.value] || 0; return true; }
+    if (key === '통화') { if (e.type !== 'change' || !Object.prototype.hasOwnProperty.call(CUR, el.value)) return; f.통화 = el.value; f.환율 = db.rates[el.value] || 0; return true; }
     if (key === '시간') f.분 = Math.min(6000, Math.round(dec(el.value) * 60));
     else if (MONEY.includes(key)) {
       const x = money(el.value, CUR[f.통화][1]); f.못읽음 = f.못읽음 || {};
@@ -547,6 +547,6 @@
     tab: { id: 'bank', label: '내 기록', solo: true, view: () => OH.pipe('bankView', '') || `<div class="bk">${v === 'form' && f ? form() : home()}</div>` }, act, input,
     snap: () => ({ v, id: v === 'form' && f ? f.id || 'new' : '', month, day, all, by }),
     restore: x => { const w = x && x.v; ask = ''; wrote = '';
-      if (x) { month = /^\d{4}-\d\d$/.test(x.month) ? x.month : OH.TODAY.slice(0, 7); day = isDay(x.day) ? x.day : ''; all = x.all === true; by = Object.hasOwn(DIM, x.by) ? x.by : '월'; } if (w === 'form' && f && (f.id || 'new') === x.id) v = 'form'; else v = w === 'stat' ? 'stat' : 'home'; },
+      if (x) { month = /^\d{4}-\d\d$/.test(x.month) ? x.month : OH.TODAY.slice(0, 7); day = isDay(x.day) ? x.day : ''; all = x.all === true; by = Object.prototype.hasOwnProperty.call(DIM, x.by) ? x.by : '월'; } if (w === 'form' && f && (f.id || 'new') === x.id) v = 'form'; else v = w === 'stat' ? 'stat' : 'home'; },
     slots: { tourAct, todayNow }, test: { fee, sum, net, merge, csv, db: () => db, repText, startable } });
 })();

@@ -485,6 +485,7 @@ input:focus,select:focus,textarea:focus{outline:0!important;border-color:#1976D2
 
 html.hp-on{--진글자:#FFFFFF;--흐린글자:#E4E6EC;--옅은글자:#C9CDD6;--파랑옅:var(--hp-card2);--파랑줄:var(--hp-ln)}
 
+html.hp-on .orow,html.hp-on .card,html.hp-on .box,html.hp-on .minebox,html.hp-on .week,html.hp-on .month,html.hp-on .morelist,html.hp-on .hid,html.hp-on .qz-item,html.hp-on .bp-card,html.hp-on .bk .cal,html.hp-on .ad-side,html.hp-on .tt-old,html.hp-on #ttp,html.hp-on #oq_panel,html.hp-on #op_box,html.hp-on #om .om-card,html.hp-on #om_panel{--진글자:#111111;--흐린글자:#3A3A3A;--옅은글자:#555555;--파랑옅:#F0F4F9;--파랑줄:#E3E9F1}
 html.hp-on :is(.orow,.card,.box,.minebox,.week,.month,.morelist,.hid,.qz-item,.bp-card,.bk .cal,.ad-side,.tt-old,#ttp,#oq_panel,#op_box,#om .om-card,#om_panel){--진글자:#111111;--흐린글자:#3A3A3A;--옅은글자:#555555;--파랑옅:#F0F4F9;--파랑줄:#E3E9F1}
 
 @media (min-width:840px){html.hp-on #tt{--진글자:#111111;--흐린글자:#3A3A3A;--옅은글자:#555555;--파랑옅:#F0F4F9;--파랑줄:#E3E9F1}}

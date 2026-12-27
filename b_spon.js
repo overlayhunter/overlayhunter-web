@@ -50,7 +50,7 @@
   const proof = t => t.새틀 !== 'r1' || /러너\s*원|RUNNER\s*ONE|\bR1\b/i.test(JSON.stringify(Object.assign({}, t, { 새틀: 0, 사진: 0, 펍: 0 }))) || !!(satBlock() && satBlock().test.runPubs().some(p => p.id === t.펍));
   function rowsOf(o) {
     const hosts = (OH.D.대회사일정 || []).filter(h => h.기간 && h.기간.끝 >= OH.TODAY && o.host(h)), sid = hosts.map(h => h.큰대회).filter(Boolean);
-    const mine = hosts.flatMap(h => (h.일정 || []).filter(r => r && r.이름).map(r => ({ 날짜: r.날짜, 시작: r.시작, 이름: r.이름, 보장: r.보장, 걸림: !!H.raw(r).보장, 본대회: r.본대회, 펍: r.펍, 시차분: h.시차분 || 0, 해외: !!h.시차분 || h.지역 === '해외', 곳: h.이름, 대회: h.큰대회 })));
+    const mine = hosts.flatMap(h => (h.일정 || []).filter(r => r && r.이름).map(r => ({ 날짜: r.날짜, 시작: r.시작, 이름: r.이름, 보장: r.보장, 걸림: !!H.raw(r).보장, 본대회: r.본대회, 펍: r.펍, 시차분: h.시차분 || 0, 해외: !!h.시차분 || h.지역 === '해외', 곳: h.이름, 대회: h.큰대회, 한장: r.한장 })));
     const key = r => [r.날짜, r.시작, r.펍].join(), have = new Set(mine.filter(r => r.펍).map(key));
     const pub = OH.base.all().filter(t => t.날짜 >= OH.TODAY && OH.base.pubById[t.펍] && (o.hit(H.raw(t).이름) || (t.새틀 && (sid.includes(t.새틀) || (s => !!s && o.hit(s.이름))(match(t))))) && !have.has(key(t)));
     const ok = pub.filter(proof), cut = pub.filter(left).length > ok.filter(left).length;
@@ -60,6 +60,8 @@
 
   const r1N = o => { const s = o.who === '러너1' ? satBlock() : null, x = s && s.test.links().find(x => x.s.id === 'r1'); return x ? x.sats.filter(H.canGo).length : 0; };
   const shown = who => who === '러너1' ? '러너원' : who;
+
+  const frontOf = (F, R) => R.map(r => r && r.한장 && F.find(x => x.한장 === r.한장)).find(Boolean) || F.find(x => x.한장 && !F.some(y => !y.한장 && y.시작 === x.시작 && y.끝 === x.끝)) || F.find(x => !x.한장) || F[0] || null;
   let last = [];
   function cards() {
     const F = OH.BLOCKS.month && OH.BLOCKS.month.fronts ? OH.BLOCKS.month.fronts() : [];
@@ -72,26 +74,30 @@
       const run = OH.base.all().filter(t => ids.has(t.펍) && !t.이벤트 && left(t)).map(t => Object.assign({}, t, { 새틀: t.새틀 || 'r1' }));
       const S = rows.filter(r => isSat(r) && !ids.has(r.펍)).concat(run).sort(byAt), rest = rows.filter(r => !isSat(r) && !ids.has(r.펍)), main = rest.find(r => MAINW.test(r.이름)), next = main || rest[0];
       const sat = (main && S.find(r => MAINW.test(goal(r) || ''))) || S.find(goal) || S[0];
-      return { i, o, n1, r1, host: hosts[0], sat, next, isMain: !!main, far: !!(sat && next && !goal(sat) && at(sat) > at(next)), on, front: F.find(x => o.hit(x.이름)) || null, first: Math.min(...[sat, next, on[0]].filter(Boolean).map(at)) };
+      return { i, o, n1, r1, host: hosts[0], hosts, sat, next, isMain: !!main, far: !!(sat && next && !goal(sat) && at(sat) > at(next)), on, front: frontOf(F.filter(x => o.hit(x.이름)), [next, sat]), first: Math.min(...[sat, next, on[0]].filter(Boolean).map(at)) };
     }).filter(Boolean).sort((a, b) => a.first - b.first || a.i - b.i);
   }
   const place = r => (p => p ? p.이름 : '')(r.펍 && OH.base.pubById[r.펍]);
   const short = n => String(n).replace(/^풀팟홀덤 X 에이피에스\s*/, '').replace(/^(?:APL (?:WINTER GAMES|SEOUL)\s+)+/, '');
   const 내려받기 = 키 => OH.ON('storebtn') && OH.BLOCKS.storebtn ? OH.BLOCKS.storebtn.row(키) : '';
+  const 작은받기 = 키 => OH.ON('storebtn') && OH.BLOCKS.storebtn && OH.BLOCKS.storebtn.mini ? OH.BLOCKS.storebtn.mini(키) : '';
+  const anyCal = () => !(window.OHOFF && OHOFF('month') && OHOFF('sat'));
+  const roomOf = o => !(o.keep && !(o.who === 'APS' && OH.ON('ad') && OH.BLOCKS.ad.homeOf)) && OH.ON('ad') && !!OH.BLOCKS.ad.test && OH.BLOCKS.ad.test.ADS.some(x => x.who === o.who && x.room);
+  const idle = c => anyCal() || roomOf(c.o) ? '' : ' disabled style="opacity:1"';
   function card(c) {
     const s = c.sat, g = s && goal(s), n = c.next, o = c.on[0], x = c.front;
     const S = s ? `<span class="sp-s"><i>${c.far ? '그 뒤 새틀' : '새틀'}</i> <b>${esc(when(s))}</b> ${esc(place(s))} ${g ? `→ <b>${esc(g)}</b>${/milestone/i.test(s.이름) ? ` <small>${esc(short(s.이름))}</small>` : ''}` : esc(short(s.이름))}</span>` : '';
     const N = n ? `<span class="sp-m"><i>${c.isMain ? '본 대회' : '다음 대회'}</i> <b>${esc(when(n))}</b> ${gtd(n) ? `<b>${esc(gtd(n))}</b> ` : ''}${esc([gtd(n) ? short(n.이름).replace(/\s*[\d,]+\s*GTD\b/i, '') : short(n.이름), place(n)].filter(Boolean).join(' · '))}</span>` : '';
     const R = c.n1 ? `<span class="sp-r"><b>새틀 ${c.n1}개 보기</b></span>` : c.r1 ? `<span class="sp-r"><b>제휴 러너펍 매장 게임 보기</b></span>` : '';
-    const 단추 = 내려받기([c.o.who]);
-    return `<div class="sp-c${단추 ? ' sp-has' : ''}" data-who="${esc(c.o.who)}"><button class="sp-p" data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(shown(c.o.who))} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(shown(c.o.who))}</b>`}</button>
-      <div class="sp-t"><div class="sp-h"><b>${esc(shown(c.o.who))}</b>${n || s ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>${(c.o.ment || []).map(x => `<p class="sp-word">${esc(x)}</p>`).join('')}
-      ${n || s || o || R ? `<button class="sp-b${s && o ? ' sp-3' : ''}" data-b="spon.open" data-who="${esc(c.o.who)}">${R}${c.far ? N : S}${o ? `<span class="sp-o"><i>온라인 새틀</i> <b>${esc(when(o))}</b> → <b>${esc(o.가는)}</b>${o.무료 ? ' · 무료' : ''}<small>게임머니(현금 아님) · ${esc(o.확인)} 확인</small></span>` : ''}${c.far ? S : N}</button>` : ''}${단추}</div></div>`;
+    const 단추 = 내려받기([c.o.who]), 작은 = 작은받기([c.o.who]), 일정 = (n || s) && anyCal();
+    return `<div class="sp-c${단추 ? ' sp-has' : ''}" data-who="${esc(c.o.who)}"><button class="sp-p"${idle(c)} data-b="spon.open" data-who="${esc(c.o.who)}" aria-label="${esc(shown(c.o.who))} ${x ? '포스터 크게 보기' : '자세히 보기'}">${x ? `<img src="${esc(x.사진)}" alt="${esc(x.이름)} 포스터">` : c.o.logo || `<b>${esc(shown(c.o.who))}</b>`}</button>
+      <div class="sp-t"><div class="sp-h${작은 ? 일정 ? ' sp-hm' : ' sp-hm sp-h0' : ''}"><b>${esc(shown(c.o.who))}</b>${작은}${일정 ? `<button data-b="spon.cal" data-who="${esc(c.o.who)}">일정 보기 ›</button>` : ''}</div>${(c.o.ment || []).map(x => `<p class="sp-word">${esc(x)}</p>`).join('')}
+      ${n || s || o || R ? `<button class="sp-b${s && o ? ' sp-3' : ''}"${idle(c)} data-b="spon.open" data-who="${esc(c.o.who)}">${R}${c.far ? N : S}${o ? `<span class="sp-o"><i>온라인 새틀</i> <b>${esc(when(o))}</b> → <b>${esc(o.가는)}</b>${o.무료 ? ' · 무료' : ''}<small>게임머니(현금 아님) · ${esc(o.확인)} 확인</small></span>` : ''}${c.far ? S : N}</button>` : ''}${단추}</div></div>`;
   }
   let left0 = 0;
   function view() {
     last = cards(); if (!last.length) return '';
-    return `<section class="sp" id="spon" aria-label="대회사 대회 · 새틀"><div class="sp-top"><h2>대회사 대회 · 새틀</h2>${OH.ON('sat') ? '<button data-b="sat.go">새틀 모두 ›</button>' : ''}</div><div class="sp-run">${last.map(card).join('')}</div></section>`;
+    return `<section class="sp" id="spon" aria-label="대회사 대회${OH.ON('sat') ? ' · 새틀' : ''}"><div class="sp-top"><h2>대회사 대회${OH.ON('sat') ? ' · 새틀' : ''}</h2>${OH.ON('sat') ? '<button data-b="sat.go">새틀 모두 ›</button>' : ''}</div><div class="sp-run">${last.map(card).join('')}</div></section>`;
   }
 
   const rank = r => r.본대회 || (MAINW.test(r.이름) && !isSat(r)) ? 0 : (r.걸림 ?? !!H.raw(r).보장) && !isSat(r) ? 1 : 2;
@@ -99,7 +105,7 @@
     const seen = new Set(), L = roster().flatMap(o => rowsOf(o).rows.filter(r => r.날짜 === OH.TODAY).map(r => ({ o, r }))).sort((a, b) => rank(a.r) - rank(b.r) || byAt(a.r, b.r)).filter(x => { const k = x.o.who + x.r.시작 + x.r.이름; return seen.has(k) ? false : seen.add(k); });
 
     const one = L.filter((x, i) => L.findIndex(y => y.o.who === x.o.who) === i), two = one.concat(L.filter(x => !one.includes(x))).slice(0, 2);
-    return L.length ? `<section class="sp-ov"><h2>오늘 대회사 대회</h2>${two.sort((a, b) => byAt(a.r, b.r)).map(({ o, r }) => `<button data-b="spon.cal" data-who="${esc(o.who)}" data-d="${r.날짜}"><b>${esc(r.시작 || '시간 미정')}${r.시차분 ? ' 현지' : ''}</b><span><b>${esc(o.who)}</b> ${esc(short(r.이름))}${gtd(r) ? ` · ${esc(gtd(r))}` : ''}</span><i>›</i></button>`).join('')}${내려받기(two.map(x => x.o.who))}<small>올라온 일정 기준 · 참가 인원은 자료가 없어 적지 않습니다</small></section>` : '';
+    return L.length ? `<section class="sp-ov"><h2>오늘 대회사 대회</h2>${two.sort((a, b) => byAt(a.r, b.r)).map(({ o, r }) => `<button${anyCal() ? '' : ' disabled style="opacity:1"'} data-b="spon.cal" data-who="${esc(o.who)}" data-d="${r.날짜}"><b>${esc(r.시작 || '시간 미정')}${r.시차분 ? ' 현지' : ''}</b><span><b>${esc(o.who)}</b> ${esc(short(r.이름))}${gtd(r) ? ` · ${esc(gtd(r))}` : ''}</span>${anyCal() ? '<i>›</i>' : ''}</button>`).join('')}${내려받기(two.map(x => x.o.who))}<small>올라온 일정 기준 · 참가 인원은 자료가 없어 적지 않습니다</small></section>` : '';
   }
   const css = document.createElement('style');
   css.textContent = `.sp{margin:0 0 8px;min-width:0}.sp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.sp-top h2{margin:0;font-size:17px;line-height:1.25}.sp-top button,.sp-h button{flex:none;min-height:44px;border:0;background:none;padding:0 6px;font-size:14px;font-weight:700;color:var(--point);white-space:nowrap}
@@ -125,9 +131,10 @@
 
   const of = who => cards().find(c => c.o.who === who);
   function cal(c, d) {
-    const r = c.next || c.sat; if (!r || !OH.BLOCKS.month) return false;
-    const day = d || (c.sat && c.next && at(c.sat) < at(c.next) ? c.sat : r).날짜;
-    OH.BLOCKS.month.act('host', { h: c.host ? c.host.이름 : null, d: day }); return true;
+    const r = c.next || c.sat; if (!r || !OH.ON('month')) return false;
+    const 줄 = d ? rowsOf(c.o).rows.find(x => x.날짜 === d) || r : c.sat && c.next && at(c.sat) < at(c.next) ? c.sat : r, day = d || 줄.날짜;
+    const 묶 = c.hosts.find(h => h.이름 === 줄.곳) || c.hosts.find(h => (h.일정 || []).some(x => x && x.날짜 === day)) || c.host;
+    OH.BLOCKS.month.act('host', { h: 묶 ? 묶.이름 : null, d: day }); return true;
   }
   OH.reg('spon', {
     slots: { todaySpon: view, overTop: over },
@@ -138,10 +145,10 @@
       if (!(c.o.keep && !(c.o.who === 'APS' && OH.ON('ad') && OH.BLOCKS.ad.homeOf)) && OH.ON('ad') && OH.BLOCKS.ad.room && OH.BLOCKS.ad.room(c.o.who)) return false;
       if (c.n1 || c.r1) return satBlock().act('go', { id: 'r1' });
       const i = c.front ? (OH.D.앞포스터 || []).indexOf(c.front) : -1, s = satBlock();
-      if (i >= 0) { OH.BLOCKS.month.act('front', { p: i }); return false; }
+      if (i >= 0 && OH.ON('month')) { OH.BLOCKS.month.act('front', { p: i }); return false; }
       const id = s && (c.sat || c.on.length) && s.idOf ? s.idOf(c.o.who) : null;
       if (id) return s.act('go', { id });
-      return cal(c) || (c.o.who === '러너1' && c.host && OH.BLOCKS.month ? (OH.BLOCKS.month.act('host', { h: c.host.이름, d: OH.TODAY }), true) : false);
+      return cal(c) || (c.o.who === '러너1' && c.host && OH.ON('month') ? (OH.BLOCKS.month.act('host', { h: c.host.이름, d: OH.TODAY }), true) : !OH.ON('month') && (OH.S.tab = 'sat', true));
     },
     after() { const e = document.querySelector('#spon .sp-run'); if (!e) return; if (left0) e.scrollLeft = left0; e.addEventListener('scroll', () => { left0 = e.scrollLeft; }, { passive: true }); e.addEventListener('error', x => { if (x.target.tagName === 'IMG') x.target.remove(); }, true); },
     has: x => last.some(c => c.front === x),

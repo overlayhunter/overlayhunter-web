@@ -6,27 +6,34 @@
   const d = document, S = OH.store, esc = OH.h.esc;
   const QUEUE = '의견_못보냄', ME = '의견_폰', MAX = 20, LIMIT = 300;
   const KINDS = [['wrong', '정보가 틀려요'], ['broken', '안 눌려요·고장'], ['hard', '불편해요'], ['wish', '이런 게 있으면']];
-  const SCREEN = { today: '오늘', cal: '달력', pubs: '펍', over: '오버레이', bank: '내 기록', quiz: '퀴즈', live: '현황판', sat: '새틀', more: '더보기', board: '게시판' };
+  const SCREEN = { store: '우리 매장', host: '대회사', hpic: '대회사 포스터', today: '오늘', cal: '달력', pubs: '펍', over: '오버레이', bank: '내 기록', quiz: '퀴즈', live: '현황판', sat: '새틀', more: '더보기', board: '게시판' };
 
 
   const SUR = '김이박최정강조윤장임한오서신권황안송전홍유고문양손배백허남심노하곽성차주우구민류나진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국편용';
+
+  const swap = (s, re, no, to) => {
+    let out = '', at = 0, m; re.lastIndex = 0;
+    while ((m = re.exec(s))) { if (m.index && no(s[m.index - 1], m[0])) { re.lastIndex = m.index + 1; continue; } out += s.slice(at, m.index) + to(m); at = re.lastIndex; }
+    return out + s.slice(at);
+  };
+  const 수뒤 = p => /\d/.test(p), 글뒤 = p => /[가-힣]/.test(p);
   const MASKS = [
     [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '(메일 가림)'],
     [/(?:https?:\/\/|www\.|open\.kakao\.com)\S*/g, '(주소 가림)'],
-    [/(?<!\d)\d{6}[- ]?[1-4]\d{6}(?!\d)/g, '(번호 가림)'],
-    [/(?<!\d)(?:\+?82[-. ]?)?0?1[016789][-. )]{0,2}\d{3,4}[-. ]{0,2}\d{4}(?!\d)/g, '(전화 가림)'],
-    [/(?<!\d)0\d{1,2}[-. )]{1,2}\d{3,4}[-. ]\d{4}(?!\d)/g, '(전화 가림)'],
+    [/\d{6}[- ]?[1-4]\d{6}(?!\d)/g, '(번호 가림)', 수뒤],
+    [/(?:\+?82[-. ]?)?0?1[016789][-. )]{0,2}\d{3,4}[-. ]{0,2}\d{4}(?!\d)/g, '(전화 가림)', 수뒤],
+    [/0\d{1,2}[-. )]{1,2}\d{3,4}[-. ]\d{4}(?!\d)/g, '(전화 가림)', 수뒤],
     [/[공영]\s*일\s*[공영일육칠팔구](?:[\s-]*[공영일이삼사오육칠팔구]){7,8}/g, '(전화 가림)'],
-    [/(?<![\d,])\d(?:[-. ]?\d){8,}(?![\d,])/g, '(번호 가림)'],
-    [/((?:카톡|카카오톡|카카오|인스타|텔레그램|텔레|라인|(?<![A-Za-z])(?:ID|id|Id))\s*(?:아이디|ID|id)?\s*(?:는|은|:|=)?\s*)@?[A-Za-z][A-Za-z0-9._-]{3,29}/g, '$1(아이디 가림)'],
+    [/\d(?:[-. ]?\d){8,}(?![\d,])/g, '(번호 가림)', p => /[\d,]/.test(p)],
+    [/((?:카톡|카카오톡|카카오|인스타|텔레그램|텔레|라인|(?:ID|id|Id))\s*(?:아이디|ID|id)?\s*(?:는|은|:|=)?\s*)@?[A-Za-z][A-Za-z0-9._-]{3,29}/g, '$1(아이디 가림)', (p, m) => /^(?:ID|id|Id)/.test(m) && /[A-Za-z]/.test(p)],
     [/((?:아이디)\s*(?:는|은|:|=)?\s*)@?[A-Za-z0-9][A-Za-z0-9._-]{3,29}/g, '$1(아이디 가림)'],
     [/@[A-Za-z0-9._]{3,}/g, '(아이디 가림)'],
     [/((?:제|내|저의)\s*이름[은이:]?\s*)[가-힣]{2,4}?(?=이에요|예요|입니다|인데|이고|이라|라고|[\s,.!]|$)/g, '$1(이름 가림)'],
     [new RegExp('((?:저는|전|저)\\s+)[' + SUR + '][가-힣]{2}(?=이에요|예요|입니다|인데|이라고|라고)', 'g'), '$1(이름 가림)'],
-    [new RegExp('(?<![가-힣])[' + SUR + '][가-힣]{2}(?=\\s?(?:드림|올림)(?![가-힣]))', 'g'), '(이름 가림)'],
-    [new RegExp('(?<![가-힣])[' + SUR + '][가-힣]{2}(?=\\s?(?:사장|딜러|실장|매니저|점장))', 'g'), '(이름 가림)'],
+    [new RegExp('[' + SUR + '][가-힣]{2}(?=\\s?(?:드림|올림)(?![가-힣]))', 'g'), '(이름 가림)', 글뒤],
+    [new RegExp('[' + SUR + '][가-힣]{2}(?=\\s?(?:사장|딜러|실장|매니저|점장))', 'g'), '(이름 가림)', 글뒤],
   ];
-  const mask = s => MASKS.reduce((v, [p, r]) => v.replace(p, r), String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029]/g, ' ')).trim();
+  const mask = s => MASKS.reduce((v, [p, r, no]) => no ? swap(v, p, no, m => r.replace('$1', () => m[1])) : v.replace(p, r), String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029]/g, ' ')).trim();
 
   const css = d.createElement('style');
   css.textContent = `#op_win{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;overflow:auto;overscroll-behavior:contain;padding:8px}
@@ -64,11 +71,12 @@
     const s = OH.S, open = (s.tab === 'today' || s.tab === 'cal') ? s.openT : null;
     const tour = tourOf(ds.t || (ds.p ? null : open));
     const pid = ds.p || (tour && tour.pub) || s.pub || '';
-    return { screen: String(s.tab || ''), pub: OH.base.pubById[pid] ? String(pid) : '', tour, w: innerWidth, h: innerHeight, ver: build(), direct: !!ds.t };
+    const me = /^(store|host|hpic)$/.test(s.tab) && OH.SEAT.any && window.OHA && window.OHA.seat() || null;
+    return { screen: String(s.tab || ''), pub: me ? String(me.place) : OH.base.pubById[pid] ? String(pid) : '', me: me ? String(me.name || '') : '', tour, w: innerWidth, h: innerHeight, ver: build(), direct: !!ds.t };
   }
   const withText = () => {
     const p = ctx.pub && OH.base.pubById[ctx.pub], t = ctx.tour;
-    return ['보던 화면(' + (SCREEN[ctx.screen] || ctx.screen) + ')', t ? '대회(' + [OH.h.md(t.date || OH.TODAY), t.start, t.name].filter(Boolean).join(' ') + ')' : '', p ? '매장(' + p.이름 + ')' : '',
+    return ['보던 화면(' + (SCREEN[ctx.screen] || ctx.screen) + ')', t ? '대회(' + [OH.h.md(t.date || OH.TODAY), t.start, t.name].filter(Boolean).join(' ') + ')' : '', ctx.me || p ? '매장(' + (ctx.me || p.이름) + ')' : '',
       '화면 크기 ' + ctx.w + '×' + ctx.h, '지금 보는 홈페이지 판(' + ctx.ver + ')', '같은 기기에서 온 글인지만 아는 번호(이름·전화 아님)'].filter(Boolean).join(', ');
   };
 

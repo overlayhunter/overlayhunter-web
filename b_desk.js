@@ -1,4 +1,3 @@
-/*개발>*/
 
 
 
@@ -6,13 +5,23 @@
 
 (function () {
   "use strict";
-  const OH = window.OH; if (!OH || !OH.DEV) return;
+  const OH = window.OH; if (!OH || !OH.SEAT.shop) return;
   const { esc, won, startMin, byTime, md, addDay } = OH.h, B = OH.base, M = 60000;
   const two = n => String(n).padStart(2, '0'), hm = ms => { const d = new Date(ms); return two(d.getHours()) + ':' + two(d.getMinutes()); };
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return (h ? h + ':' + two(Math.floor(s / 60) % 60) : two(Math.floor(s / 60))) + ':' + two(s % 60); };
   const dur = ms => { const m = Math.max(1, Math.ceil(ms / M)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '') : m + '분'; };
   const chip = v => v >= 1e6 ? (Math.round(v / 1e3) / 10).toLocaleString('ko-KR') + '만' : Math.round(v).toLocaleString('ko-KR');
-  const read = () => { const o = OH.store.obj('리모컨'); Object.keys(o).forEach(id => { const s = o[id]; if (!s || typeof s !== 'object') delete o[id]; else if (Array.isArray(s.ev)) s.ev = s.ev.filter(e => e && typeof e === 'object'); }); return o; };
+  const KEEP = ['adj', 'pause', 'posted', '상', '더칩', '마감', '연장', '끝', '손', '원', '칸', '닫음', '본'];
+  const clk = () => Date.now() + (+OH.gap || 0);
+
+  const real = v => typeof v === 'number' && isFinite(v), key1 = v => (typeof v === 'string' || real(v)) && /^[A-Za-z0-9_-]{1,40}$/.test(v), word = v => typeof v === 'string' ? v.slice(0, 300) : real(v) ? v : null, way = v => /^(auto|semi|hand)$/.test(v) && typeof v === 'string' ? v : '';
+  const evs = a => (Array.isArray(a) ? a : []).filter(e => e && typeof e === 'object' && key1(e.i) && ['바', '리', '애', '첫', '권', '탈', '남='].includes(e.k) && real(e.n) && real(e.t) && (e.u == null || key1(e.u)));
+  const FIT = { posted: v => { const o = {}; if (v && typeof v === 'object') Object.keys(v).forEach(k => { if (key1(k) && real(v[k])) o[k] = v[k]; }); return o; }, 상: word, 더칩: word, 원: v => v && typeof v === 'object' ? v : null, 본: v => typeof v === 'string' && /^(R?(go|end|i\d{1,4}))?$/.test(v) ? v : '' };
+  const fit = (k, v) => v == null ? v : FIT[k] ? FIT[k](v) : real(v) ? v : null;
+  const fitSt = s => { s.ev = evs(s.ev); if (s.del != null) s.del = (Array.isArray(s.del) ? s.del : []).filter(key1); if (!real(s.at)) delete s.at; Object.keys(s).forEach(k => { if (KEEP.includes(k)) s[k] = fit(k, s[k]); }); if (!s.posted) s.posted = {}; return s; };
+  const obj1 = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+  const fitUse = U => { U = Object.assign({}, U); U.mode = way(U.mode); const p = {}; Object.keys(obj1(U.p) || {}).forEach(k => { if (obj1(U.p[k])) p[k] = Object.assign({}, U.p[k], { mode: way(U.p[k].mode) || undefined }); }); U.p = p; U.on = obj1(U.on) || {}; return U; };
+  const read = () => { const o = OH.store.obj('리모컨'); Object.keys(o).forEach(id => { const s = o[id]; if (!s || typeof s !== 'object') delete o[id]; else if (Array.isArray(s.ev)) fitSt(s); }); return o; };
   let all = read(), conf = OH.store.obj('리모컨_설정'), who = OH.store.get('리모컨_나', 'boss');
   let gone = OH.store.obj('리모컨_고름'), dev = OH.store.get('리모컨_기기', ''), nick = OH.store.get('리모컨_이름', '');
   if (!dev) { dev = Math.random().toString(36).slice(2, 7); OH.store.set('리모컨_기기', dev); }
@@ -21,16 +30,16 @@
   let ask = null, sheet = '', said = '', warn = null, tv = false, timer = null, need = 0, nextAsk = false, nextSaid = '';
 
 
-  const ROLES = { boss: ['사장님', '모두 할 수 있습니다'], sub: ['부방장', '포스터 · 일정 · 현황판 · 방에 올리기'], staff: ['직원', '바인 숫자와 시계만'] };
+  const ROLES = { boss: ['사장님', '모두 할 수 있습니다'], sub: ['직원', '올리기부터 끝내기까지 모두 할 수 있습니다'], staff: ['숫자만', '바인 숫자와 시계만'] };
   if (!ROLES[who]) who = 'boss';
 
   const fixed = () => { const r = OH.pipe('deskRole', ''); return ROLES[r] ? r : ''; }, role = () => fixed() || who;
-  const can = w => { const r = role(); return r === 'boss' || (r === 'sub' ? w !== 'money' && w !== 'adv' : w === 'count'); };
+  const can = w => { const r = role(); return r === 'boss' || (r === 'sub' ? w !== 'money' : w === 'count'); };
 
 
   const DEF = { every: 3, on: { start: true, lv: true, reg30: true, reg: true, final: true }, 방: '', 칩: '', 리칩: '', 바인: '', 리값: '',
     얼리칩: { on: false, 칩: '', lv: '' }, 얼리할인: { on: false, 원: '', lv: '' }, 첫방문: { on: false, 원: '' }, 애드온: { on: false, 원: '', 칩: '', lv: '' }, 이용권: { on: false }, 손님: { on: true, 부터: '' }, 제한: { on: false, 회: '' }, 한줄: { on: false, 글: '' }, 쓰기: { 리: true, 남: true, 상: true }, 방식: 'semi', 손때: 0 };
-  const cf = pid => { const c = conf[pid] && typeof conf[pid] === 'object' ? conf[pid] : {}, o = Object.assign({}, DEF, c); ['on', '얼리칩', '얼리할인', '첫방문', '애드온', '이용권', '손님', '제한', '한줄', '쓰기'].forEach(k => { o[k] = Object.assign({}, DEF[k], c[k]); }); return o; };
+  const cf = pid => { const c = conf[pid] && typeof conf[pid] === 'object' ? conf[pid] : {}, o = Object.assign({}, DEF, c); ['on', '얼리칩', '얼리할인', '첫방문', '애드온', '이용권', '손님', '제한', '한줄', '쓰기'].forEach(k => { o[k] = Object.assign({}, DEF[k], obj1(c[k])); }); o.방식 = way(o.방식) || 'semi'; return o; };
   const setCf = (pid, path, v) => { const c = cf(pid), [a, b] = path.split('.'); if (b) c[a][b] = v; else c[a] = v; conf[pid] = c; OH.store.set('리모컨_설정', conf); };
 
 
@@ -43,7 +52,7 @@
     const k = cf(t.펍), U = uses()[t.펍]; if (!U) return k;
     const r = (U.p || {})[pkey(t)] || {}, has = (o, x) => o && o[x] != null;
     const flag = (x, base) => has(r.on, x) ? !!r.on[x] : has(U.on, x) ? !!U.on[x] : has(r.auto, x) ? !!r.auto[x] : base;
-    k.방식 = r.mode || U.mode || k.방식; k.손때 = r.손때 || U.손때 || k.손때;
+    k.방식 = way(r.mode) || way(U.mode) || k.방식; k.손때 = r.손때 || U.손때 || k.손때;
     k.쓰기 = { 리: flag('리', k.쓰기.리), 남: flag('남', k.쓰기.남) && k.방식 !== 'auto', 상: flag('상', k.쓰기.상) };
     k.애드온.on = flag('애', k.애드온.on); k.얼리칩.on = flag('얼', k.얼리칩.on); k.얼리할인.on = flag('할', k.얼리할인.on);
     if (r.애칩) k.애드온.칩 = String(r.애칩); if (r.얼칩) k.얼리칩.칩 = String(r.얼칩);
@@ -63,26 +72,29 @@
   }
 
 
-  const KEEP = ['adj', 'pause', 'posted', '상', '더칩', '마감', '연장', '끝', '손', '원', '칸', '닫음', '본'], face0 = {}, form = s => JSON.stringify(KEEP.map(k => s[k] || 0));
+  const face0 = {}, form = s => JSON.stringify(KEEP.map(k => s[k] || 0));
   const st = id => { let s = all[id]; if (!(s && typeof s === 'object' && Array.isArray(s.ev))) s = all[id] = { ev: [], adj: 0, pause: null, posted: {} }; if (face0[id] == null) face0[id] = form(s); return s; };
   const mix = (s, o) => { const del = new Set((s.del || []).concat(o.del || [])), have = new Set(s.ev.map(e => e.i)); s.ev = s.ev.concat((o.ev || []).filter(e => !have.has(e.i))).filter(e => !del.has(e.i)).sort((a, b) => a.t - b.t); if (del.size) s.del = [...del]; };
   function save(id, touch) {
     const now = read(), o = now[id], s = st(id), f = form(s);
-    if (touch || f !== face0[id]) { s.at = Date.now(); face0[id] = f; }
+    if (touch || f !== face0[id]) { s.at = clk(); face0[id] = f; }
     if (o && Array.isArray(o.ev)) { mix(s, o); s.posted = Object.assign({}, o.posted, s.posted); }
     now[id] = s; all = now; OH.store.set('리모컨', all); OH.pipe('deskSaved', null, id);
   }
 
   function pack(t) { const s = st(t.id), r = { ev: s.ev, del: s.del || [], at: s.at || 0 }; if (s.at) { KEEP.forEach(k => { if (s[k] != null) r[k] = s[k]; }); if (conf[t.펍]) r.설정 = cf(t.펍); const U = uses()[t.펍]; if (U) r.세팅 = U; } if (!(OH.D.대회 || []).some(x => x.id === t.id)) r.대회 = RW(t); return r; }
-  function take(t, r) {
-    if (!r || !Array.isArray(r.ev)) return false; const s = st(t.id), b = JSON.stringify([s.ev.map(e => e.i), s.at || 0]); mix(s, r);
-    if ((r.at || 0) > (s.at || 0)) { KEEP.forEach(k => { if (r[k] != null) s[k] = r[k]; else if (k === 'posted') s.posted = {}; else if (k === 'adj') s.adj = 0; else if (k !== '원') s[k] = null; }); s.at = r.at; if (r.설정) { conf[t.펍] = r.설정; OH.store.set('리모컨_설정', conf); } if (r.세팅) { const a = uses(); a[t.펍] = r.세팅; OH.store.set(UKEY, a); } }
-    face0[t.id] = form(s); if (JSON.stringify([s.ev.map(e => e.i), s.at || 0]) === b) return false;
-    note(t, s); const now = read(); now[t.id] = s; all = now; OH.store.set('리모컨', all);
+  const sign = s => JSON.stringify([s.ev.map(e => [e.i, e.t]), s.at || 0]);
+  function pull(id, now) { const s = all[id]; if (!s || !now || !(s.at > now)) return; s.at = now; const o = read(); o[id] = s; all = o; OH.store.set('리모컨', o); }
+  function take(t, r, now) {
+    if (!r || !Array.isArray(r.ev)) return false; r = fitSt(Object.assign({}, r)); const s = st(t.id), b = sign(s), at = new Map(r.ev.map(e => [e.i, e.t]));
+    s.ev.forEach(e => { if (at.has(e.i)) e.t = at.get(e.i); }); if (now && s.at > now) s.at = now; mix(s, r);
+    if ((r.at || 0) > (s.at || 0)) { KEEP.forEach(k => { if (r[k] != null) s[k] = r[k]; else if (k === 'posted') s.posted = {}; else if (k === 'adj') s.adj = 0; else if (k !== '원') s[k] = null; }); s.at = r.at; if (obj1(r.설정)) { conf[t.펍] = r.설정; OH.store.set('리모컨_설정', conf); } if (obj1(r.세팅)) { const a = uses(); a[t.펍] = fitUse(r.세팅); OH.store.set(UKEY, a); } }
+    face0[t.id] = form(s); if (sign(s) === b) return false;
+    note(t, s); const o = read(); o[t.id] = s; all = o; OH.store.set('리모컨', all);
     const a = document.activeElement; if (!(a && a.closest && a.closest('#dk') && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) redraw(); paint(); return true;
   }
   const note = (t, s) => { if (s.ev.length) s.제 = { p: t.펍, n: t.이름 || '대회', d: t.날짜, s: t.시작 || '', w: (money(t, count(s), plan(t)) || {}).w || 0 }; };
-  const me = () => nick || ROLES[role()][0], uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const me = () => nick || ROLES[role()][0], uid = () => clk().toString(36) + Math.random().toString(36).slice(2, 6);
   const sum = (s, k, f) => s.ev.reduce((a, e) => a + (e.k === k && (!f || e[f]) ? e.n : 0), 0);
   function count(s) {
     const c = { 바: Math.max(0, sum(s, '바')), 리: Math.max(0, sum(s, '리')), 애: Math.max(0, sum(s, '애')), 얼: Math.max(0, sum(s, '바', '얼')), 할: Math.max(0, sum(s, '바', '할')), 첫: Math.max(0, sum(s, '첫')), 권: Math.max(0, sum(s, '권')) };
@@ -134,7 +146,7 @@
     const r = pos0(t, now), end = st(t.id).끝; if (end && r && r.toReg > 0) { r.toReg = 0; r.regAt = end; } return r;
   }
   function pos0(t, now) {
-    now = now || Date.now(); const p = plan(t), s = st(t.id), t0 = t0Of(t); if (OH.PIN || t0 == null) return null;
+    now = now || clk(); const p = plan(t), s = st(t.id), t0 = t0Of(t); if (OH.PIN || t0 == null) return null;
     const k = cft(t), hand = k.방식 === 'hand';
     if (hand && !s.손 && !s.끝 && t0 > (k.손때 || 0)) return { before: 0, hold: true, p };
     let e = (s.pause || now) - t0 + (s.adj || 0); if (e < 0) return { before: -e, p };
@@ -162,7 +174,7 @@
     r.due = !shut && p.reg != null && p.reg * M - at <= 0; r.done = left <= 0; return r;
   }
   function toLevel(t, i) {
-    const s = st(t.id), L = plan(t).L; s.칸 = Math.max(0, Math.min(L.length - 1, i)); s.adj = before(L, s.칸) - (Date.now() - t0Of(t)); s.pause = null;
+    const s = st(t.id), L = plan(t).L; s.칸 = Math.max(0, Math.min(L.length - 1, i)); s.adj = before(L, s.칸) - (clk() - t0Of(t)); s.pause = null;
   }
   const inWin = (t, lv) => { const q = pos(t); return !lv || !q || q.before != null || q.none || (q.lv != null && q.lv <= +lv); };
   function money(t, c, p) {
@@ -188,8 +200,11 @@
 
 
   const blind = q => won(q.sb) + ' / ' + won(q.bb) + (q.an ? ' · 앤티 ' + won(q.an) : '');
-  const toursOf = pid => B.toursOf(pid, OH.TODAY).slice().sort(byTime);
-  const near = ts => ts.filter(t => { const a = t0Of(t); return a != null && a <= Date.now() + 20 * M; });
+
+  const dayOf = (pid, d) => B.toursOf(pid, d).slice().sort(byTime);
+  const lateOf = pid => { const n = new Date(); return OH.PIN || n.getHours() >= 6 || OH.h.iso(n) !== OH.TODAY ? [] : dayOf(pid, OH.h.addDay(OH.TODAY, -1)).filter(t => (t.시작 || '') >= '12:00'); };
+  const toursOf = pid => { const a = lateOf(pid), b = dayOf(pid, OH.TODAY); return a.length ? a.concat(b.filter(t => { const x = t0Of(t); return x != null && x <= Date.now() + 60 * M || !!(all[t.id] && count(st(t.id)).엔); })) : b; };
+  const near = ts => ts.filter(t => { const a = t0Of(t); return a != null && a <= clk() + 20 * M; });
   function pick(pid) {
     const ts = toursOf(pid); if (!ts.length) return null;
     const h = ts.find(t => t.id === sel[pid]); if (h) return h;
@@ -277,7 +292,7 @@
         R(30, 1036, 1020, 250, CD);
         rows.forEach((r, i) => { const wide = i === rows.length - 1 && rows.length % 2, X = 30 + (i % 2) * 510, cw = wide ? 1020 : 510, yy = 1051 + hh * (Math.floor(i / 2) + .5); if (r[0]) T(r[0], X + 26, yy, 28, { c: G, m: 150 }); T(r[1], X + cw - 26, yy, 46, { c: r[2], a: 'right', m: r[0] ? cw - 210 : cw - 52 }); });
       }
-      T(`${hm(Date.now())} 기준 · ※ 19세 이상`, 1050, 1316, 28, { c: G, a: 'right' });
+      T(`${hm(clk())} 기준 · ※ 19세 이상`, 1050, 1316, 28, { c: G, a: 'right' });
     } else {
       const L0 = hasPz ? 450 : 30, CW = 1150 - L0, BY = hasPz ? 590 : 640, BH = 810 - BY;
       if (hasPz) prize(30, 140, 400, 670, 12);
@@ -289,7 +304,7 @@
         e2.forEach((e, i) => { const gp = Math.min(e2.length <= 2 ? 92 : 72, (BH - 24) / e2.length), yy = BY + BH / 2 + (i - (e2.length - 1) / 2) * gp, z = Math.min(40, gp * .72); const v = e[1] + (e[2] ? ' · ' + e[2] : ''); if (e2.length <= 2 && e[0]) { T(e[0], mx, yy - gp * .22, 26, { c: G, a: 'center', m: rw - 40 }); T(v, mx, yy + gp * .2, 38, { a: 'center', m: rw - 30 }); } else { if (e[0]) T(e[0], X + 22, yy, z * .8, { c: G, m: 92 * k2 }); T(e[1], X + rw - 20, yy, z, { a: 'right', m: e[0] ? 200 * k2 : rw - 50 }); } });
       }
       const n = stat.length, sh = (670 - (n - 1) * 16) / n; stat.forEach((r, i) => { const yy = 140 + i * (sh + 16); R(1170, yy, 400, sh, CD); const z = Math.min(i ? 84 : 92, sh * (i ? .5 : .4)), md = yy + sh / 2 + (i ? 0 : -19); T(r[0], 1370, md - z * .5 - 8, 32, { c: G, a: 'center' }); T(r[1], 1370, md + 24, z, { c: r[2], a: 'center', m: 360 }); if (!i) T(`바인 ${c.바} · 리엔트리 ${c.리}`, 1370, yy + sh - 16, 26, { c: G, a: 'center', m: 360 }); });
-      T(`${hm(Date.now())} 기준 · ※ 19세 이상`, 800, 856, 28, { c: G, a: 'center' });
+      T(`${hm(clk())} 기준 · ※ 19세 이상`, 800, 856, 28, { c: G, a: 'center' });
     }
     return cv;
   }
@@ -309,15 +324,15 @@
     if (q.none || q.over) return { a: q.over ? '포스터 시간표가 끝났습니다' : '진행 중', b: '', c: q.toReg != null ? (q.toReg > 0 ? (q.none && q.regAt ? `레지 마감 ${hm(q.regAt)} · ${dur(q.toReg)} 남음` : '레지 마감까지 ' + dur(q.toReg)) : '레지 마감됨') : q.none ? '포스터에 레벨 시간이 없어 시계는 안 나옵니다' : '' };
     return { a: (q.cur.brk ? '휴식' : q.lv + '레벨') + (q.paused ? ' · 멈춤' : ''), b: mmss(q.left), c: [q.cur.bb && blind(q.cur), q.toReg == null ? '' : q.toReg > 0 ? '레지 마감까지 ' + dur(q.toReg) : '레지 마감됨'].filter(Boolean).join(' · ') };
   }
-  const what = e => NAME[e.k] + ' ' + (e.k === '남=' ? e.n + '명' : (e.k === '탈' ? '' : e.n > 0 ? '+' : '−') + Math.abs(e.n) + (e.k === '탈' ? '명' : ''));
+  const what = e => NAME[e.k] + ' ' + (e.k === '남=' ? +e.n + '명' : (e.k === '탈' ? '' : e.n > 0 ? '+' : '−') + Math.abs(e.n) + (e.k === '탈' ? '명' : ''));
   const mine = e => e.d ? e.d === dev : e.w === me(), byWho = e => esc(e.w) + (mine(e) ? '' : ' (다른 폰)');
 
   function slotOf(t, s) {
     if (ask) return `<b>바인에서 1명을 뺍니다. 어느 분인가요?</b><div class="row dk-2">${ask.map((a, i) => btn('minus', a.n, '', `data-v="${i}"`)).join('')}${btn('minus', '그만두기', '', 'data-v="x"')}</div>`;
-    if (warn) return `<p role="status">${esc(warn.t)}</p><div class="row dk-2">${btn('undo', warn.no || '되돌리기', '', `data-i="${warn.i}"`)}${btn('keep', warn.yes || '그대로 두기')}</div>`;
+    if (warn) return `<p role="status">${esc(warn.t)}</p><div class="row dk-2">${btn('undo', warn.no || '되돌리기', '', `data-i="${esc(warn.i)}"`)}${btn('keep', warn.yes || '그대로 두기')}</div>`;
     const ev = s.ev.filter(e => !e.u && !s.ev.some(x => x.u === e.i)), last = ev.slice(-3).reverse(), my = ev.filter(mine).pop();
     if (!last.length) return `<span>손님이 참가하면 <b>바인 +1</b>${cft(t).쓰기.리 === false ? '' : ', 다시 참가하면 <b>리엔트리 +1</b>'}을 누르세요.<br>잘못 누르면 바로 여기에 ‘되돌리기’가 나옵니다.</span>`;
-    return `${my ? btn('undo', `${hm(my.t)} ${what(my)} 되돌리기`, 'sm', `data-i="${my.i}"`) : ''}<div class="dk-log">${last.map(e => `<span>${hm(e.t)} ${what(e)} · ${byWho(e)}</span>`).join('')}</div>`;
+    return `${my ? btn('undo', `${hm(my.t)} ${what(my)} 되돌리기`, 'sm', `data-i="${esc(my.i)}"`) : ''}<div class="dk-log">${last.map(e => `<span>${hm(e.t)} ${what(e)} · ${byWho(e)}</span>`).join('')}</div>`;
   }
   function main(pid) {
     const ts = toursOf(pid), t = pick(pid), nm = names(ts), old = Object.keys(all).some(id => all[id] && all[id].제 && all[id].제.p === pid && all[id].제.d !== OH.TODAY);
@@ -329,21 +344,21 @@
     const regDone = x => { const r = pos(x); return !!(r && r.toReg != null && r.toReg <= 0); };
     const nx = near(ts).filter(x => x.id !== t.id && t0Of(x) > t0Of(t) && !(all[x.id] && count(st(x.id)).엔) && !regDone(x)).pop();
     return `${ts.length > 1 ? `<div class="chips dk-sel">${ts.map((x, i) => btn('sel', `<b>${esc(x.시작 || '')}</b><span>${esc(nm[i])}</span>`, 'sm ' + (x.id === t.id ? 'on' : ''), `data-id="${esc(x.id)}"`)).join('')}</div>` : ''}
-      <div class="dk-top" data-mode="${md_}"><div class="dk-h">${esc(t.시작 || '')} ${esc(t.이름 || '대회')} · ${MODE[md_] || MODE.semi}</div><div class="dk-c"><b data-dk="a">${f.a}</b><strong data-dk="b">${f.b}</strong></div><div class="dk-s${warn || OH.pipe('deskCut', false, pid) ? ' w' : ''}" data-dk="c">${f.c}</div>${md_ === 'semi' ? confirmRow(t, q) : ''}</div>
+      <div class="dk-top" data-mode="${esc(md_)}"><div class="dk-h">${esc(t.시작 || '')} ${esc(t.이름 || '대회')} · ${MODE[md_] || MODE.semi}</div><div class="dk-c"><b data-dk="a">${esc(f.a)}</b><strong data-dk="b">${esc(f.b)}</strong></div><div class="dk-s${warn || OH.pipe('deskCut', false, pid) ? ' w' : ''}" data-dk="c">${esc(f.c)}</div>${md_ === 'semi' ? confirmRow(t, q) : ''}</div>
       ${q && q.hold ? btn('go', '대회 시작', 'main dk-big') : md_ === 'hand' && q && q.before == null && !ended(t) ? handRow(t, q) : ''}<div class="box dk-box">${step(t, '바', '바인', c.바, early)}${k.쓰기.리 === false ? '' : step(t, '리', '리엔트리', c.리, k.제한.on && NUM(k.제한.회) ? NUM(k.제한.회) + '번까지' : '')}
         ${k.애드온.on ? step(t, '애', '애드온', c.애, '') : ''}${md_ !== 'auto' && k.첫방문.on ? step(t, '첫', '첫 방문', c.첫, '바인 가운데') : ''}${md_ !== 'auto' && k.이용권.on ? step(t, '권', '이용권', c.권, '바인 가운데') : ''}
-        <div class="dk-slot ${ask ? 'on stick' : warn ? 'on' : ''}">${slotOf(t, s)}</div><!--끊김-->
+        <div class="dk-slot ${ask ? 'on stick' : warn ? 'on' : ''}">${slotOf(t, s)}</div><i hidden data-bad></i>
         <div class="dk-sum"><span>엔트리 <b>${c.엔}</b></span>${c.남 != null && k.쓰기.남 !== false ? `<span>남은 사람 <b>${c.남}</b></span>` : ''}${tc && c.남 ? `<span>평균 스택 <b>${chip(tc / c.남)}</b></span>` : ''}</div>
         ${md_ === 'auto' || k.쓰기.남 === false ? '' : c.남 != null ? `<div class="dk-out">${btn('add', '탈락 1명', '', `data-k="탈" data-n="1"${c.남 > 1 ? '' : ' disabled'}`)}${btn('add', '탈락 5명', '', `data-k="탈" data-n="5"${c.남 > 5 ? '' : ' disabled'}`)}${btn('sheet', '남은 사람 고치기', 'dk-w2', 'data-v="left"')}</div>` : c.엔 ? (shut ? `<div class="dk-due dk-pad"><b class="dk-t">레지가 끝났습니다. 지금 몇 명 남았나요?</b><p>한 번만 넣으시면 평균 스택이 나옵니다.</p>${btn('sheet', '남은 사람 넣기', 'main', 'data-v="left"')}</div>` : btn('sheet', '남은 사람도 보여 주기', 'sm', 'data-v="left"')) : ''}</div>
       ${nx ? `<div class="box dk-due"><b class="dk-t">다음 대회 ${esc(nx.시작)} ${esc(nm[ts.indexOf(nx)])}</b><p>지금 화면은 저절로 안 넘어갑니다. 다음 대회 바인을 받으실 때 눌러 주세요.</p>${btn('sel', `${esc(nx.시작)} 대회 준비`, 'main', `data-id="${esc(nx.id)}"`)}</div>` : ''}
       ${P.상묻기 && can('post') ? `<div class="box dk-due"><b class="dk-t">시상을 다시 확인해 주세요</b><p>GTD가 바뀌어서 예전 시상표는 비워 두었습니다. 넣으시면 현황판에 다시 나옵니다.</p>${can('adv') ? btn('sheet', '등수별 시상 넣기', 'main', 'data-v="adv"') : ''}</div>` : ''}
-      ${can('post') ? `<div class="box ${D.length ? 'dk-due' : ''}"><b class="dk-t">${D.length ? `지금 올릴 때입니다 · ${D[0].name}` : auto ? '때가 되면 저절로 올라갑니다' : '우리 방에 올리기'}</b><p>${auto ? OH.pipe('deskLast', '', pid) : `그림과 글은 이미 만들어져 있습니다. 누르고 ${k.방 ? `‘${esc(k.방)}’ 방` : '우리 매장 방'}만 고르시면 됩니다.`}</p>
+      ${can('post') ? `<div class="box ${D.length ? 'dk-due' : ''}"><b class="dk-t">${D.length ? `지금 올릴 때입니다 · ${esc(D[0].name)}` : auto ? '때가 되면 저절로 올라갑니다' : '우리 방에 올리기'}</b><p>${auto ? OH.pipe('deskLast', '', pid) : `그림과 글은 이미 만들어져 있습니다. 누르고 ${k.방 ? `‘${esc(k.방)}’ 방` : '우리 매장 방'}만 고르시면 됩니다.`}</p>
         ${btn('share', auto ? '지금 한 번 더 올리기' : '우리 방에 올리기', auto ? 'dk-big' : 'main dk-big')}<div class="row dk-2">${btn('sheet', '그림 먼저 보기', '', 'data-v="pic"')}${btn('tv', '매장 TV에 띄우기')}</div>${said ? `<p class="dk-ok" role="status">${esc(said)}</p>` : ''}</div>` : `<div class="row dk-2">${btn('tv', '매장 TV에 띄우기')}</div>`}
-      ${can('money') && c.엔 ? `<div class="box ${ended(t) && !s.끝 ? 'dk-due' : ''}">${s.끝 ? btn('sheet', '오늘 장부 보기', 'main dk-big', 'data-v="book"') : btn('close', '대회 끝내기 · 오늘 장부', ended(t) ? 'main dk-big' : 'dk-big')}</div>` : ''}
+      ${can('end') && c.엔 ? `<div class="box ${ended(t) && !s.끝 ? 'dk-due' : ''}">${s.끝 ? btn('sheet', '오늘 장부 보기', 'main dk-big', 'data-v="book"') : btn('close', '대회 끝내기 · 오늘 장부', ended(t) ? 'main dk-big' : 'dk-big')}</div>` : ''}
       ${mo ? `<div class="box"><b class="dk-t">사장님만 보입니다</b><div class="dk-sum"><span>참가비 합계 <b>${won(mo.w)}원</b></span>${mo.모 != null ? `<span>${mo.모 ? `${esc(RW(t).보장)}까지 <b>${won(mo.모)}원</b> 모자람${shut ? '' : ` (${won(mo.한)}원씩 ${mo.더}명)`}` : `<b>${esc(RW(t).보장)} 채움</b>`}</span>` : ''}</div><p class="note">${mo.셈}. 금액이 다르면 고급에서 고쳐 주세요.</p></div>` : ''}
       <div class="row dk-3">${q && md_ !== 'auto' ? btn('sheet', '시계와 레지 시간', '', 'data-v="clock"') : ''}${btn('sheet', '저절로 되는 것', '', 'data-v="auto"')}${can('adv') ? btn('sheet', '고급', '', 'data-v="adv"') : ''}${btn('sheet', '같이 쓰는 사람', '', 'data-v="who"')}${old ? btn('sheet', '지난 기록', '', 'data-v="past"') : ''}</div><button class="dk-out2" data-b="quick.tab" data-id="today">손님 화면으로 나가기</button>`;
   }
-  const MODE = { auto: '자동', semi: '반자동', hand: '손으로' };
+  const MODE = { auto: '자동', semi: '저절로 + 확인', hand: '손으로' };
 
   const seenKey = q => !q || q.before != null || q.hold ? '' : (q.toReg != null && q.toReg <= 0 ? 'R' : '') + (q.none ? 'go' : q.over ? 'end' : 'i' + q.i);
   function confirmRow(t, q) {
@@ -351,7 +366,7 @@
     if (s.끝) in_ = '<span>대회가 끝났습니다</span>';
     else if (key) {
       const name = key[0] === 'R' && !String(s.본 || '').startsWith('R') ? '레지 마감' : q.none ? '대회 시작' : q.over ? '시간표 끝' : q.cur.brk ? '휴식 시작' : q.lv + '레벨';
-      in_ = s.본 === key ? `<span>${esc(name)} 확인했습니다</span>` : btn('ok', `${name} · 확인`, 'main dk-okb', `data-v="${key}"`);
+      in_ = s.본 === key ? `<span>${esc(name)} 확인했습니다</span>` : btn('ok', `${esc(name)} · 확인`, 'main dk-okb', `data-v="${esc(key)}"`);
     }
     return `<div class="dk-seen">${in_}</div>`;
   }
@@ -361,7 +376,7 @@
     return `<div class="dk-hand">${L.length ? btn('step', nx ? `다음으로 · ${nx.brk ? '휴식' : nx.lv + '레벨'}` : '마지막 칸입니다', 'main dk-big dk-w2', `data-n="1"${nx ? '' : ' disabled'}`) + btn('step', '앞 칸으로', '', `data-n="-1"${q.i > 0 ? '' : ' disabled'}`) + btn('pause', q.paused ? '다시 시작' : '잠깐 멈춤') : ''}${btn('shut', st(t.id).닫음 ? '레지 다시 열기' : '레지 마감', q.due ? 'main dk-w2' : 'dk-w2')}</div>`;
   }
   const back = () => btn('sheet', '‹ 돌아가기', 'sm', 'data-v=""');
-  const inp = (f, v, ph, w) => `<input type="text" inputmode="${w || 'numeric'}" data-f="${f}" value="${esc(/^\d{5,}$/.test(v) ? Number(v).toLocaleString('ko-KR') : v)}" placeholder="${ph}">`;
+  const inp = (f, v, ph, w) => `<input type="text" inputmode="${w || 'numeric'}" data-f="${esc(f)}" value="${esc(/^\d{5,}$/.test(v) ? Number(v).toLocaleString('ko-KR') : v)}" placeholder="${esc(ph)}">`;
   const tog = (f, on, name, body) => `<div class="dk-g"><label class="dk-tg"><input type="checkbox" data-f="${f}" ${on ? 'checked' : ''}><b>${name}</b></label>${on && body ? `<div class="dk-f">${body}</div>` : ''}</div>`;
   const SHEET = {
     left(t) { const c = count(st(t.id)); return `<div class="box" data-form="desk"><b class="dk-t">지금 남은 사람은 몇 명인가요?</b><p>한 번만 맞춰 주시면, 그 뒤로는 바인·리엔트리를 누를 때 늘고 ‘탈락’을 누를 때 줄어듭니다. 떨어지면 늘 ‘탈락’, 다시 앉으면 ‘리엔트리 +1’을 눌러 주세요.</p><div class="dk-f"><label>남은 사람<input type="number" inputmode="numeric" id="dk_left" min="1" max="${c.엔}" value="${c.남 != null ? c.남 : ''}" placeholder="${c.엔}명 이하"></label></div>${btn('left', '맞추기', 'main dk-big')}${said ? `<p class="dk-ok">${esc(said)}</p>` : ''}</div>`; },
@@ -373,7 +388,7 @@
     past(t) { const L = Object.keys(all).map(id => all[id]).filter(s => s && s.제 && s.제.p === pidNow0 && s.제.d !== OH.TODAY).sort((a, b) => (b.제.d + b.제.s).localeCompare(a.제.d + a.제.s)).slice(0, 14);
       return `<div class="box"><b class="dk-t">지난 기록</b>${L.length ? L.map(s => { const c = count(s); return `<div class="dk-g"><b>${esc(s.제.d.slice(5).replace('-', '/'))} ${esc(s.제.s)} ${esc(s.제.n)}</b><p>엔트리 ${c.엔} (바인 ${c.바} · 리엔트리 ${c.리})${can('money') && s.제.w ? ` · 참가비 합계 ${won(s.제.w)}원` : ''}</p></div>`; }).join('') : '<p>아직 지난 기록이 없습니다.</p>'}<p class="note">이 기기에서 누른 대회만 14일 동안 남습니다.</p></div>`; },
     pic(t) { return `<div class="box"><b class="dk-t">방에 올라갈 그림과 글</b><canvas id="dk_pic" class="dk-cv" role="img" aria-label="현황판 그림"></canvas><pre class="dk-pre">${esc(text(t))}</pre>${btn('share', '우리 방에 올리기', 'main dk-big')}<div class="row dk-2">${btn('down', '그림 저장')}${btn('copy', '글 복사')}</div>${said ? `<p class="dk-ok" role="status">${esc(said)}</p>` : ''}</div>`; },
-    book(t) { if (!can('money')) return '<div class="box"><p>장부는 사장님 폰에서만 봅니다.</p></div>'; const s = st(t.id), d = addDay(t.날짜, 1);
+    book(t) { if (!can('end')) return '<div class="box"><p>장부는 사장님 폰에서만 봅니다.</p></div>'; const s = st(t.id), d = addDay(t.날짜, 1);
       return `<div class="box"><b class="dk-t">오늘 장부 한 장</b><p>${esc(md(t.날짜))} ${esc(t.시작 || '')} ${esc(t.이름 || '대회')}</p><table class="dk-r dk-bk">${bookRows(t).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
         <div class="row dk-2">${btn('booksave', '그림 저장')}${btn('bookcopy', '글 복사')}</div>${said ? `<p class="dk-ok" role="status">${esc(said)}</p>` : ''}<p class="note">참가비 합계는 사장님 화면에만 나옵니다. 손님 화면과 현황판에는 나가지 않습니다.</p>${s.끝 ? btn('reopen', '아직 안 끝났어요 · 이어서 하기', 'sm') : ''}</div>
       <div class="box">${nextAsk ? `<p><b>${esc(md(d))} ${esc(t.시작 || '')} ‘${esc(t.이름 || '대회')}’</b> 대회를 오늘과 같은 참가비·구조·시상으로 만듭니다.</p><div class="row dk-2">${btn('next2', '네, 만들기', 'main')}${btn('next0', '그만두기')}</div>` : btn('next1', '내일도 이대로 열기', 'main dk-big')}${nextSaid ? `<p class="dk-ok" role="status">${esc(nextSaid)}</p>` : ''}</div>`; },
@@ -391,17 +406,17 @@
       ${tog('한줄.on', k.한줄.on, '현황판에 한 줄 더 쓰기', `<label class="dk-w2">쓸 말${inp('한줄.글', k.한줄.글, '예: 주차 2시간 무료', 'text')}${need(String(k.한줄.글).trim(), '쓸 말을 여기에 적어 주세요. 예: 주차 2시간 무료')}</label>`)}
       ${tog('손님.on', k.손님.on, '손님 화면에 엔트리를 보여 줍니다', `<label>몇 명부터 보일까요${inp('손님.부터', k.손님.부터, '예: 10')}</label>`)}
       </div><div class="box" data-form="desk"><b class="dk-t">포스터에서 못 읽은 값</b><p>비워 두면 그 칸은 현황판에 안 나옵니다.</p><div class="dk-f"><label>시작 칩${inp('칩', k.칩, P.칩 ? won(P.칩) + ' (포스터)' : '예: 50,000')}</label><label>리엔트리 칩${inp('리칩', k.리칩, P.리칩 ? won(P.리칩) + ' (포스터)' : '예: 70,000')}</label><label>첫 바인 값(원)${inp('바인', k.바인, P.바인 ? won(P.바인) + ' (포스터)' : '예: 100000')}</label><label>리엔트리 값(원)${inp('리값', k.리값, P.리값 ? won(P.리값) : '예: 100000')}</label><label class="dk-w2">등수별 시상(오늘 대회)${inp('상', st(t.id).상 || '', P.상.length ? P.상.map(x => x[1]).join(' / ').slice(0, 40) : '예: 300만 / 150만 / 100만', 'text')}</label><label class="dk-w2">이벤트로 더 드린 칩 합계(오늘 대회)${inp('더칩', st(t.id).더칩 || '', '예: 125000')}</label></div></div>`; },
-    who(t) { t = t || { 펍: pidNow0 }; const k = cf(t.펍); return `${OH.slot('deskWho', t)}<div class="box"><b class="dk-t">누가 무엇을 하나요</b><p>링크를 받은 사람만 들어옵니다. 바인을 받은 사람이 자기 폰에서 바로 누르시면 됩니다.</p><table class="dk-r"><tr><th></th><th>사장님</th><th>부방장</th><th>직원</th></tr>${[['바인 숫자 · 시계', 1, 1, 1], ['방에 올리기', 1, 1, 0], ['포스터 · 일정 바꾸기', 1, 1, 0], ['고급 설정', 1, 0, 0], ['참가비 합계 보기', 1, 0, 0]].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${v ? '됨' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
+    who(t) { t = t || { 펍: pidNow0 }; const k = cf(t.펍); return `${OH.slot('deskWho', t)}<div class="box"><b class="dk-t">누가 무엇을 하나요</b><p>${window.OHA && window.OHA.open ? '초대받은 구글 계정만 들어옵니다.' : '링크를 받은 사람만 들어옵니다.'} 바인을 받은 사람이 자기 폰에서 바로 누르시면 됩니다.</p><table class="dk-r"><tr><th></th><th>사장님</th><th>직원</th><th>숫자만</th></tr>${[['바인 숫자 · 시계', 1, 1, 1], ['방에 올리기', 1, 1, 0], ['포스터 · 일정 바꾸기', 1, 1, 0], ['시상 · 구조 넣기', 1, 1, 0], ['대회 끝내기', 1, 1, 0], ['참가비 합계 보기', 1, 0, 0], [window.OHA && window.OHA.open ? '직원 초대 · 내보내기' : '직원 넣기 · 끊기', 1, 0, 0]].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${v ? '됨' : '–'}</td>`).join('')}</tr>`).join('')}</table></div>
       ${can('adv') ? `<div class="box" data-form="desk"><b class="dk-t">우리 방</b><p>매장마다 방 하나만 정해 둡니다. 다른 방에는 올릴 수 없습니다.</p><div class="dk-f"><label class="dk-w2">방 이름${inp('방', k.방, '예: 우리 매장 오픈채팅방 이름', 'text')}</label></div></div>` : ''}
-      <div class="box" data-form="desk"><b class="dk-t">이 폰의 이름</b><p>누른 기록에 이 이름이 남습니다. 직원이 여러 명이면 넣어 주세요.</p><div class="dk-f"><label class="dk-w2">이름${inp('이름', nick, '예: 카운터', 'text')}</label></div></div>
-      ${fixed() ? `<div class="box"><b class="dk-t">이 폰은 ${ROLES[role()][0]} 폰입니다</b><p class="note">${ROLES[role()][1]}. 매장 링크마다 정해져 있어 이 폰에서는 못 바꿉니다.</p></div>` : `<div class="box"><b class="dk-t">맛보기: 누구 폰으로 볼까요?</b><div class="row">${Object.keys(ROLES).map(r => btn('role', ROLES[r][0], r === who ? 'main' : '', `data-v="${r}"`)).join('')}</div><p class="note">${ROLES[who][1]}</p></div>`}`; },
+      <div class="box" data-form="desk"><b class="dk-t">이 폰의 별명</b><p>누른 기록에 이 별명이 남습니다. 안 적으셔도 됩니다. 사람 이름 말고 ‘카운터’처럼 적어 주세요.</p><div class="dk-f"><label class="dk-w2">별명${inp('이름', nick, '예: 카운터', 'text')}</label></div></div>
+      ${fixed() ? `<div class="box"><b class="dk-t">이 폰은 ${ROLES[role()][0]} 폰입니다</b><p class="note">${ROLES[role()][1]}. 사장님이 정해 주신 것이라 여기서는 못 바꿉니다.</p></div>` : `<div class="box"><b class="dk-t">맛보기: 누구 폰으로 볼까요?</b><div class="row">${Object.keys(ROLES).map(r => btn('role', ROLES[r][0], r === who ? 'main' : '', `data-v="${r}"`)).join('')}</div><p class="note">${ROLES[who][1]}</p></div>`}`; },
   };
   let pidNow0 = null;
 
   function bookRows(t) {
     const s = st(t.id), c = count(s), P = plan(t), mo = money(t, c, P), k = cf(t.펍);
     return [['바인', c.바 + '번'], ['리엔트리', c.리 + '번'], (k.애드온.on || c.애) && ['애드온', c.애 + '번'], ['총 엔트리', c.엔 + '명'],
-      ['참가비 합계', mo ? won(mo.w) + '원' : '참가비를 몰라 비움'], ['끝난 시각', s.끝 ? hm(s.끝) : '아직 끝내기 전']].filter(Boolean);
+      can('money') && ['참가비 합계', mo ? won(mo.w) + '원' : '참가비를 몰라 비움'], ['끝난 시각', s.끝 ? hm(s.끝) : '아직 끝내기 전']].filter(Boolean);
   }
   const bookText = t => [`[${B.pubById[t.펍].이름}] 오늘 장부`, `${md(t.날짜)} ${t.시작 || ''} ${t.이름 || '대회'}`].concat(bookRows(t).map(r => r[0] + ' ' + r[1])).join('\n');
   function bookFile(t) {
@@ -414,11 +429,11 @@
     return new File([u], `장부_${B.pubById[t.펍].이름.replace(/[^가-힣A-Za-z0-9]/g, '')}_${t.날짜}.png`, { type: 'image/png' });
   }
 
-  const withBad = (pid, m) => { const b = OH.slot('deskBad', pid); return m.includes('<!--끊김-->') ? m.replace('<!--끊김-->', () => b) : m + b; };
+  const withBad = (pid, m) => { const b = OH.slot('deskBad', pid); return m.includes('<i hidden data-bad></i>') ? m.replace('<i hidden data-bad></i>', () => b) : m + b; };
 
   function full(off) { document.body.classList.toggle('dk-full', !off && !!document.querySelector('#dk .dk-top')); }
   const mark = () => { const q = OH.ON('quick') && OH.BLOCKS.quick; if (q && q.after) q.after(); };
-  function html(pid) { pidNow0 = pid; const t = pick(pid); return `<div class="dk" id="dk" data-pid="${pid}">${withBad(pid, SHEET[sheet] && (t || sheet === 'past' || sheet === 'who') ? back() + SHEET[sheet](t) : main(pid))}<p class="note">${OH.pipe('deskNote', '지금은 이 폰에서만 숫자가 바뀝니다. 매장 링크를 받으면 직원들 폰이 함께 맞춰집니다.', pid)}</p></div>`; }
+  function html(pid) { pidNow0 = pid; const t = pick(pid); return `<div class="dk" id="dk" data-pid="${esc(pid)}">${withBad(pid, SHEET[sheet] && (t || sheet === 'past' || sheet === 'who') ? back() + SHEET[sheet](t) : main(pid))}<p class="note">${OH.pipe('deskNote', window.OHA && window.OHA.open ? '지금은 이 폰에서만 숫자가 바뀝니다. 매장에 로그인하면 직원들 폰이 함께 맞춰집니다.' : '지금은 이 폰에서만 숫자가 바뀝니다. 매장 링크를 받으면 직원들 폰이 함께 맞춰집니다.', pid)}</p></div>`; }
   const pidNow = () => { const e = document.getElementById('dk'); return e ? e.dataset.pid : null; };
   function redraw() { const e = document.getElementById('dk'); if (e) { e.outerHTML = html(e.dataset.pid); paint(); full(); } }
   function paint() {
@@ -443,17 +458,17 @@
   function openTv(t) { closeTv(); const d = document.createElement('div'); d.id = 'dk_tv'; d.dataset.id = t.id; d.innerHTML = '<canvas role="img" aria-label="매장 TV 현황판"></canvas><button type="button">닫기</button>'; d.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') closeTv(); else show(); }); const show = () => { d.classList.add('on'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('on'), 4000); }; document.body.appendChild(d); show(); if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); paint(); }
 
 
-  function fileOf(t) { const c = draw(document.createElement('canvas'), t, true), b = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], `현황판_${B.pubById[t.펍].이름.replace(/[^가-힣A-Za-z0-9]/g, '')}_${hm(Date.now()).replace(':', '')}.png`, { type: 'image/png' }); }
+  function fileOf(t) { const c = draw(document.createElement('canvas'), t, true), b = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], `현황판_${B.pubById[t.펍].이름.replace(/[^가-힣A-Za-z0-9]/g, '')}_${hm(clk()).replace(':', '')}.png`, { type: 'image/png' }); }
   const clip = s => navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(s).then(() => true, () => false) : Promise.resolve(false);
   function down(f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   function share(t) {
     if (OH.pipe('deskShare', false, t)) return;
-    const f = fileOf(t), s = text(t), ids = dues(t).map(d => d.id), done = m => { const x = st(t.id), now = Date.now(); ids.forEach(i => { x.posted[i] = now; }); x.posted.last = now; save(t.id); said = m; redraw(); };
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { clip(s); navigator.share({ files: [f], text: s }).then(() => done(`${hm(Date.now())}에 넘겼습니다. 글은 복사해 두었으니 필요하면 붙여 넣으세요.`), e => { if (e && e.name === 'AbortError') { said = '올리지 않고 닫으셨습니다.'; redraw(); } else { down(f); done('그림을 저장하고 글을 복사했습니다. 우리 방에 붙여 넣어 주세요.'); } }); return; }
+    const f = fileOf(t), s = text(t), ids = dues(t).map(d => d.id), done = m => { const x = st(t.id), now = clk(); ids.forEach(i => { x.posted[i] = now; }); x.posted.last = now; save(t.id); said = m; redraw(); };
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { clip(s); navigator.share({ files: [f], text: s }).then(() => done(`${hm(clk())}에 넘겼습니다. 글은 복사해 두었으니 필요하면 붙여 넣으세요.`), e => { if (e && e.name === 'AbortError') { said = '올리지 않고 닫으셨습니다.'; redraw(); } else { down(f); done('그림을 저장하고 글을 복사했습니다. 우리 방에 붙여 넣어 주세요.'); } }); return; }
     down(f); clip(s).then(ok => done(ok ? '그림을 저장하고 글을 복사했습니다. 우리 방에 붙여 넣어 주세요.' : '그림을 저장했습니다. 우리 방에 올려 주세요.'));
   }
 
-  function put(t, k, n, x) { const s = st(t.id), e = Object.assign({ i: uid(), k, n, t: Date.now(), w: me(), d: dev }, x); s.ev.push(e); note(t, s); if (!sel[t.펍]) hold(t.펍, t.id); save(t.id); return e; }
+  function put(t, k, n, x) { const s = st(t.id), e = Object.assign({ i: uid(), k, n, t: clk(), w: me(), d: dev }, x); s.ev.push(e); note(t, s); if (!sel[t.펍]) hold(t.펍, t.id); save(t.id); return e; }
   function act(a, d) {
     if (a === 'tour') { OH.BLOCKS.login.act('sub', { id: 'tour' }); return; }
     if (a === 'role') { if (fixed()) return false; who = ROLES[d.v] ? d.v : 'boss'; OH.store.set('리모컨_나', who); return; }
@@ -464,9 +479,9 @@
     if (a === 'keep') { redraw(); return false; }
     if (!a.startsWith('next') && !a.startsWith('book')) { nextAsk = false; nextSaid = ''; }
     if (a === 'close' || a === 'reopen' || a.startsWith('book') || a.startsWith('next')) {
-      if (!can('money')) return false;
-      if (a === 'close') { const now = Date.now(); s.끝 = now; s.pause = s.pause || now; save(t.id); sheet = 'book'; redraw(); mark(); return false; }
-      if (a === 'reopen') { if (s.pause) { s.adj = (s.adj || 0) - (Date.now() - s.pause); s.pause = null; } s.끝 = 0; save(t.id); sheet = ''; }
+      if (!can('end')) return false;
+      if (a === 'close') { const now = clk(); s.끝 = now; s.pause = s.pause || now; save(t.id); sheet = 'book'; redraw(); mark(); return false; }
+      if (a === 'reopen') { if (s.pause) { s.adj = (s.adj || 0) - (clk() - s.pause); s.pause = null; } s.끝 = 0; save(t.id); sheet = ''; }
       else if (a === 'booksave') { down(bookFile(t)); said = '그림을 저장했습니다.'; }
       else if (a === 'bookcopy') { clip(bookText(t)).then(ok => { said = ok ? '글을 복사했습니다.' : '복사가 막혔습니다. 그림 저장을 눌러 주세요.'; redraw(); }); return false; }
       else if (a === 'next1') { nextAsk = true; nextSaid = ''; }
@@ -479,9 +494,9 @@
     if (a === 'sel') { hold(pid, d.id); sheet = ''; }
     else if (a === 'minus') { const h = was && was[+d.v]; if (h) put(t, '바', -1, h.x); }
     else if (a === 'sheet') { sheet = d.v; const e = document.getElementById('dk'); redraw(); const g = document.getElementById('dk'); if (g && e) g.scrollIntoView({ block: 'nearest' }); mark(); return false; }
-    else if (a === 'go') { s.손 = Date.now(); s.adj = t0Of(t) - s.손; s.pause = null; s.칸 = 0; s.닫음 = 0; save(t.id, true); }
+    else if (a === 'go') { s.손 = clk(); s.adj = t0Of(t) - s.손; s.pause = null; s.칸 = 0; s.닫음 = 0; save(t.id, true); }
     else if (a === 'step') { const q = pos(t); if (!q || q.cur == null) return false; toLevel(t, q.i + +d.n); save(t.id, true); }
-    else if (a === 'shut') { s.닫음 = s.닫음 ? 0 : Date.now(); s.posted.reg = 0; save(t.id, true); }
+    else if (a === 'shut') { s.닫음 = s.닫음 ? 0 : clk(); s.posted.reg = 0; save(t.id, true); }
     else if (a === 'ok') { s.본 = d.v; save(t.id, true); }
     else if (a === 'add') {
       const k = d.k, n = +d.n, c = count(s), K = cft(t); if (!NAME[k] || k === '남=' || (n < 0 && !c[k]) || (k === '탈' && !(c.남 > n)) || (k === '첫' && n > 0 && c.첫 >= c.바) || (k === '권' && n > 0 && c.권 >= c.바)) return false;
@@ -498,14 +513,14 @@
     }
     else if (a === 'undo') { const e = s.ev.find(x => x.i === d.i); warn = null; if (e && !s.ev.some(x => x.u === e.i)) { if (e.k === '남=') { s.del = (s.del || []).concat(e.i); s.ev = s.ev.filter(x => x !== e); save(t.id); } else put(t, e.k, -e.n, { u: e.i, 얼: e.얼, 할: e.할 }); } }
     else if (a === 'left') { const v = document.getElementById('dk_left').value, c = count(s); if (v === '' || +v < 1 || +v > c.엔) { said = `1명부터 엔트리 ${c.엔}명 사이로 넣어 주세요.`; } else { put(t, '남=', Math.floor(+v)); sheet = ''; } }
-    else if (a === 'clock') { const lv = +document.getElementById('dk_lv').value, m = +document.getElementById('dk_min').value, L = plan(t).L; let x = 0, hit = null; for (const q of L) { if (q.lv === lv) { hit = q; break; } x += q.ms; } if (!hit || !(m >= 0) || m * M > hit.ms) said = hit ? `${lv}레벨은 ${hit.ms / M}분짜리입니다. 남은 분을 다시 봐 주세요.` : '그 레벨이 시간표에 없습니다.'; else { s.adj = x + hit.ms - m * M - (Date.now() - t0Of(t)); s.pause = null; s.칸 = L.indexOf(hit); save(t.id); sheet = ''; } }
-    else if (a === 'now') { s.adj = t0Of(t) - Date.now(); s.pause = null; s.칸 = 0; if (cft(t).방식 === 'hand') s.손 = Date.now(); save(t.id); sheet = ''; }
+    else if (a === 'clock') { const lv = +document.getElementById('dk_lv').value, m = +document.getElementById('dk_min').value, L = plan(t).L; let x = 0, hit = null; for (const q of L) { if (q.lv === lv) { hit = q; break; } x += q.ms; } if (!hit || !(m >= 0) || m * M > hit.ms) said = hit ? `${lv}레벨은 ${hit.ms / M}분짜리입니다. 남은 분을 다시 봐 주세요.` : '그 레벨이 시간표에 없습니다.'; else { s.adj = x + hit.ms - m * M - (clk() - t0Of(t)); s.pause = null; s.칸 = L.indexOf(hit); save(t.id); sheet = ''; } }
+    else if (a === 'now') { s.adj = t0Of(t) - clk(); s.pause = null; s.칸 = 0; if (cft(t).방식 === 'hand') s.손 = clk(); save(t.id); sheet = ''; }
     else if (a === 'late') { s.adj = (s.adj || 0) - 10 * M; save(t.id); said = '10분 늦췄습니다.'; }
     else if (a === 'more') { s.연장 = (s.연장 || 0) + 1; ['reg', 'reg30'].forEach(x => { s.posted[x] = 0; }); save(t.id); }
     else if (a === 'nomore') { s.연장 = 0; s.마감 = ''; save(t.id); }
-    else if (a === 'regset') { const v = document.getElementById('dk_reg').value; if (!v) said = '마감 시각을 먼저 넣어 주세요.'; else { s.연장 = 0; s.마감 = (toMin(v, startMin(t)) || 1440) + (s.adj || 0) / M - (s.pause ? (Date.now() - s.pause) / M : 0); ['reg', 'reg30'].forEach(x => { s.posted[x] = 0; }); save(t.id); } }
-    else if (a === 'unadj') { s.adj = 0; s.pause = null; if (cft(t).방식 === 'hand') s.칸 = levelAt(plan(t).L, Math.max(0, Date.now() - t0Of(t))); save(t.id); sheet = ''; }
-    else if (a === 'pause') { if (s.pause) { s.adj -= Date.now() - s.pause; s.pause = null; } else s.pause = Date.now(); save(t.id); }
+    else if (a === 'regset') { const v = document.getElementById('dk_reg').value; if (!v) said = '마감 시각을 먼저 넣어 주세요.'; else { s.연장 = 0; s.마감 = (toMin(v, startMin(t)) || 1440) + (s.adj || 0) / M - (s.pause ? (clk() - s.pause) / M : 0); ['reg', 'reg30'].forEach(x => { s.posted[x] = 0; }); save(t.id); } }
+    else if (a === 'unadj') { s.adj = 0; s.pause = null; if (cft(t).방식 === 'hand') s.칸 = levelAt(plan(t).L, Math.max(0, clk() - t0Of(t))); save(t.id); sheet = ''; }
+    else if (a === 'pause') { if (s.pause) { s.adj -= clk() - s.pause; s.pause = null; } else s.pause = clk(); save(t.id); }
     else if (a === 'tv') { openTv(t); return false; }
     else if (a === 'down') { down(fileOf(t)); said = '그림을 저장했습니다.'; }
     else if (a === 'copy') { clip(text(t)).then(ok => { said = ok ? '글을 복사했습니다.' : '복사가 막혔습니다. 글을 길게 눌러 복사해 주세요.'; redraw(); }); return false; }
@@ -531,14 +546,14 @@
   const has = id => { const s = all[id], t = B.tourById(id); return !!(s && seen() && Array.isArray(s.ev) && s.ev.length && t && t.날짜 === OH.TODAY && count(s).엔 && cf(t.펍).손님.on && count(s).엔 >= NUM(cf(t.펍).손님.부터)); };
 
   function closeAt(v, t) { const s = all[t.id]; if (!s || !seen() || !(s.adj || s.pause || s.연장 || s.마감 || s.끝 || s.닫음) || t.날짜 !== OH.TODAY) return v; const p = plan(t), a = t0Of(t); if (a == null) return v; if (s.닫음 && !s.끝) return Math.round(startMin(t) + Math.max(0, s.닫음 - a) / M);
-    const reg = p.reg == null ? null : Math.round(startMin(t) + p.reg - (s.adj || 0) / M + (s.pause ? ((s.끝 || Date.now()) - s.pause) / M : 0)); if (s.끝) { const e = Math.round(startMin(t) + Math.max(0, s.끝 - a) / M); return reg == null ? e : Math.min(reg, e); }
+    const reg = p.reg == null ? null : Math.round(startMin(t) + p.reg - (s.adj || 0) / M + (s.pause ? ((s.끝 || clk()) - s.pause) / M : 0)); if (s.끝) { const e = Math.round(startMin(t) + Math.max(0, s.끝 - a) / M); return reg == null ? e : Math.min(reg, e); }
     return reg == null ? v : reg; }
   function short(t) { const q = pos(t), c = count(st(t.id)); if (ended(t)) return '대회 끝'; return [q && q.cur ? (q.cur.brk ? '휴식' : q.lv + '레벨') : '', '엔트리 ' + c.엔, c.남 != null ? '남은 ' + c.남 + '명' : ''].filter(Boolean).map(v => v.replace(/ /g, '\u00a0')).join('\u00a0· '); }
   const tourBadge = t => has(t.id) ? `<span class="tag live" data-dkm="${esc(t.id)}">${esc(short(t))}</span> ` : '';
   const chipLine = t => has(t.id) ? `<em class="dk-chip" data-dkm="${esc(t.id)}">${esc(short(t))}</em>` : '';
   const boardPics = () => { const ts = B.toursOf(null, OH.TODAY).filter(t => has(t.id)).sort((a, b) => OH.h.boardRank ? OH.h.boardRank(a) - OH.h.boardRank(b) : 0); return ts.length ? `<h2>매장이 직접 올리는 현황판 <small>${ts.length}개</small></h2>${ts.map(t => `<div class="trow"><div class="n"><span><b>${OH.h.pubLink(t.펍)}</b></span><span class="sub">${esc(t.시작 || '')} ${esc(t.이름 || '대회')}</span><span class="dk-live" data-dkm="${esc(t.id)}">${esc(short(t))}</span>${(q => q && q.cur && q.cur.bb ? `<span class="sub">블라인드 ${blind(q.cur)}</span>` : '')(pos(t))}</div></div>`).join('')}` : ''; };
 
-  { const cut = Date.now() - 14 * 864e5, o = read(); let n = 0; Object.keys(o).forEach(id => { const e = o[id] && Array.isArray(o[id].ev) ? o[id].ev : [], l = e.length ? e[e.length - 1].t : 0; if (l ? l < cut : !(o[id] && (o[id].원 || o[id].adj || o[id].마감 || o[id].연장 || o[id].상))) { delete o[id]; n++; } }); if (n) { all = o; OH.store.set('리모컨', o); } }
+  { const cut = clk() - 14 * 864e5, o = read(); let n = 0; Object.keys(o).forEach(id => { const e = o[id] && Array.isArray(o[id].ev) ? o[id].ev : [], l = e.length ? e[e.length - 1].t : 0; if (l ? l < cut : !(o[id] && (o[id].원 || o[id].adj || o[id].마감 || o[id].연장 || o[id].상))) { delete o[id]; n++; } }); if (n) { all = o; OH.store.set('리모컨', o); } }
 
   const css = document.createElement('style');
   css.textContent = `.dk p{margin:6px 0 12px;font-size:16px;line-height:1.5;word-break:keep-all}.dk .note{font-size:14px}.dk-t{display:block;font-size:20px;line-height:1.35;word-break:keep-all}
@@ -552,14 +567,14 @@
     .dk-a ul{margin:0;padding-left:20px;font-size:16px;line-height:1.7;word-break:keep-all}.dk-cv{width:100%;height:auto;display:block;border-radius:8px}.dk-pre{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5;margin:12px 0}.dk-r{width:100%;border-collapse:collapse;font-size:15px}.dk-r td,.dk-r th{border-bottom:1px solid var(--line);padding:9px 4px;text-align:center}.dk-r td:first-child{text-align:left;word-break:keep-all}.dk-bk td{font-size:17px}.dk-bk td+td{text-align:right;font-weight:800;word-break:keep-all}.dk-live{display:block;font-size:17px;font-weight:800}.dk-chip{display:block;font-style:normal;font-size:12px;font-weight:800;line-height:1.25;color:#1B7A45;word-break:keep-all}
     #dk_tv{position:fixed;inset:0;z-index:999;background:#101217;display:flex;align-items:center;justify-content:center}#dk_tv canvas{max-width:100vw;max-height:100vh;width:auto;height:auto}#dk_tv button{position:absolute;right:12px;bottom:12px;opacity:0;pointer-events:none;transition:opacity .3s}#dk_tv.on button{opacity:.9;pointer-events:auto}`;
   document.head.appendChild(css);
-  OH.reg('desk', { modeOf: pid => cf(pid).방식, prizeOf: t => plan(t).상, choose: (pid, id) => hold(pid, id), roleName: () => ROLES[role()][0], snap: () => OH.S.tab === 'owner' ? sheet : '', restore: v => { sheet = typeof v === 'string' ? v : ''; ask = null; }, ownerTabs: { id: 'desk', label: '대회 중', view: html }, slots: { tourBadge, chipLine, popLine: t => has(t.id) ? `<p class="es-pop"><b data-dkm="${esc(t.id)}">${esc(short(t))}</b><small>매장이 직접 누른 숫자</small></p>` : '', boardPics }, act, input, after, stop, pipes: { closeMin: closeAt },
+  OH.reg('desk', { toursOf, modeOf: pid => cf(pid).방식, prizeOf: t => plan(t).상, choose: (pid, id) => hold(pid, id), roleName: () => ROLES[role()][0], snap: () => OH.S.tab === 'owner' ? sheet : '', restore: v => { sheet = typeof v === 'string' ? v : ''; ask = null; }, ownerTabs: { id: 'desk', label: '대회 중', view: html }, slots: { tourBadge, chipLine, popLine: t => has(t.id) ? `<p class="es-pop"><b data-dkm="${esc(t.id)}">${esc(short(t))}</b><small>매장이 직접 누른 숫자</small></p>` : '', boardPics }, act, input, after, stop, pipes: { closeMin: closeAt },
     onTourEdit(from, to) {
       if (from && to) copyUse(from, to);
       if (!from || !to || from.id === to.id) return; const s = all[from.id], n = all[to.id]; if (n && n.ev && n.ev.length) return;
       all[to.id] = Object.assign({ ev: [], adj: 0, pause: null, posted: {} }, s, { 원: JSON.parse(JSON.stringify(RW(from))) }); if (sel[from.펍] === from.id) hold(from.펍, to.id); save(to.id);
     },
     onTourDel() {},
-    can, say: v => { said = v; redraw(); }, redraw, pack, take, pickNow: () => { const p = pidNow(); return p ? pick(p) : null; }, png: t => draw(document.createElement('canvas'), t, true).toDataURL('image/png'),
+    can, say: v => { said = v; redraw(); }, redraw, pack, take, pull, clk, pickNow: () => { const p = pidNow(); return p ? pick(p) : null; }, png: t => draw(document.createElement('canvas'), t, true).toDataURL('image/png'),
     test: { has, plan, pos, count, st, text, draw, dues, chips, money, cf, cft, setCf, timer: () => !!timer } });
 })();
-/*<개발*/
+

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>매장 · 대회사 로그인 | 오버레이 사냥꾼</title>
+<script>
+
+(function () { var h = location.hash.slice(1); if (/(^|&)(state|id_token|error)=/.test(h)) { window.BACK = new URLSearchParams(h); history.replaceState(null, '', location.pathname); } })();
+</script>
+<style>
+:root{--bg:#071527;--card:#0E2748;--card2:#12305A;--line:#2A4A78;--ink:#F2F7FD;--dim:#A9BDD6;--point:#1E88E5;--point-ink:#fff;--warn:#FF8A80}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","OT본문","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:520px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 18px 40px}
+h1{font-size:25px;line-height:1.35;margin:0 0 8px}p{margin:8px 0 14px}.dim{color:var(--dim);font-size:16px}
+button,a.btn{font:inherit;width:100%;min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:10px 16px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;cursor:pointer;margin-top:12px;font-weight:700}
+.main,.btn.main{background:var(--point);color:var(--point-ink);border-color:var(--point);font-size:20px;font-weight:800;min-height:64px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--point);outline-offset:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}.bad{border-color:var(--warn)}button:disabled{opacity:.6;cursor:default}
+.keep{display:flex;align-items:center;min-height:56px;cursor:pointer;margin-top:18px}.keep input{width:28px;height:28px;margin:0 12px 0 0;flex:none;accent-color:var(--point)}.keep b{display:block}.keep small{display:block;color:var(--dim);font-size:15px;line-height:1.4}
+
+.goog{width:auto;min-width:240px;min-height:48px;margin:14px auto 0;padding:0 12px;background:#FFFFFF;border:1px solid #747775;color:#1F1F1F;font:500 14px/20px Roboto,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;letter-spacing:0;border-radius:4px}.goog svg{width:20px;height:20px;margin-right:10px;flex:none;display:block}
+.foot{margin-top:28px;font-size:16px;color:var(--dim)}.foot a{color:var(--ink);display:inline-flex;align-items:center;min-height:48px;margin-right:18px}
+</style></head><body><main id="v" aria-live="polite"></main>
+<script src="/acct.js"></script>
+<script>
+(function () {
+  'use strict';
+  const A = window.OHA, v = document.getElementById('v'), $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const UA = navigator.userAgent, KAKAO = /KAKAOTALK/i.test(UA), INAPP = KAKAO || /Instagram|FBAN|FBAV|NAVER\(|\bLine\/|; wv\)/i.test(UA);
+  const IK = 'oh_초대', LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  const FOOT = '<div class="foot"><a href="/privacy/">개인정보 처리방침</a><a href="/ad/">잘 안 되면 물어보기</a></div>';
+  let key = '', got = null, busy = false;
+  const put = h => { v.innerHTML = h + FOOT; }, okKey = s => /^[\w-]{43}$/.test(s);
+
+  const hold = k => { key = k; try { if (k) sessionStorage.setItem(IK, k); else sessionStorage.removeItem(IK); } catch (e) { } }, held = () => { try { const k = sessionStorage.getItem(IK) || ''; return okKey(k) ? k : ''; } catch (e) { return ''; } };
+
+  const CK = 'oh_칸', tick = on => { try { if (on) sessionStorage.setItem(CK, String(Date.now())); else sessionStorage.removeItem(CK); } catch (e) { } }, ticked = () => { try { const t = +sessionStorage.getItem(CK), d = Date.now() - t; return t > 0 && d >= 0 && d < 600e3; } catch (e) { return false; } };
+  const wait = t => put(`<h1>${esc(t)}</h1><p class="dim">잠시만 기다려 주세요</p>`);
+  const shut = t => put(`<h1>지금은 쓸 수 없습니다</h1><p>${esc(t)}</p><a class="btn" href="/">손님 화면 보기</a>`);
+  const net = f => { put('<h1>인터넷을 확인하고 다시 눌러 주세요</h1><button class="main" id="re">다시 하기</button>'); $('re').onclick = f; };
+  const url = () => (/^(([\w-]+\.)*localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : 'https://overlayhunter.kr') + '/in/' + (key ? '#' + key : '');
+  function draw(say) {
+    const head = got ? `<h1>${esc(got.place.name)}</h1><p>초대 링크입니다. 구글로 로그인하시면 이 ${got.place.kind === 'host' ? '대회사가' : '매장이'} 이어집니다.</p>` : '<h1>매장 · 대회사 로그인</h1><p>사장님과 대회사 담당자, 직원이 들어오는 곳입니다. 처음이시면 받으신 초대 링크를 먼저 눌러 주세요.</p>';
+    const bad = say ? `<div class="box bad" role="alert">${esc(say)}</div>` : '';
+    if (INAPP) {
+      put(`${head}${bad}<div class="box"><b>크롬이나 사파리에서 열어 주세요</b><p>${KAKAO ? '카카오톡' : '이 앱'} 안에서는 구글 로그인이 되지 않습니다. 화면 구석의 메뉴에서 <b>다른 브라우저로 열기</b>를 누르시거나, 링크를 복사해 크롬이나 사파리 주소 칸에 붙여 주세요.</p>
+        <button class="main" id="copy">링크 복사</button>${KAKAO ? `<a class="btn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(url())}">다른 브라우저로 열기</a>` : ''}<p class="dim" id="said" role="status"></p></div>`);
+      $('copy').onclick = copy; return;
+    }
+    put(`${head}${bad}<label class="keep"><input type="checkbox" id="keep"><span><b>자동 로그인</b><small>내 폰이면 누르세요. 여럿이 쓰는 기기면 비워 두세요.</small></span></label>
+      <button class="goog" id="go" type="button">${LOGO}<span>Google 계정으로 로그인</span></button>
+      <p class="dim" style="margin-top:18px">비밀번호는 구글 화면에만 적습니다. 저희에게는 오지 않습니다.</p>`);
+    $('keep').checked = ticked(); $('keep').onchange = () => { if (!$('keep').checked) tick(false); }; $('go').onclick = leave;
+  }
+  async function copy() {
+    let ok = false; try { await navigator.clipboard.writeText(url()); ok = true; } catch (e) { const t = document.createElement('textarea'); t.value = url(); document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch (x) { } t.remove(); }
+    $('said').textContent = ok ? '복사했습니다. 크롬이나 사파리 주소 칸에 붙여 주세요.' : '복사하지 못했습니다. 메뉴에서 다른 브라우저로 열기를 눌러 주세요.';
+  }
+  async function leave() {
+    if (busy) return; busy = true; const b = $('go'), keep = $('keep').checked; b.disabled = true; $('keep').disabled = true; tick(keep);
+    const j = await A.start(key, keep); if (j.ok) return; busy = false;
+    if (j.code === 'closed') return shut(j.msg); if (/^(late|none|used)$/.test(j.code)) { hold(''); got = null; }
+    draw(j.code === 'net' ? '인터넷을 확인하고 다시 눌러 주세요.' : j.msg); const k = $('keep'); if (k) k.checked = keep;
+  }
+
+  async function peek(say) {
+    wait('초대를 확인하고 있습니다'); const j = await A.call('acct/peek', { t: key });
+    if (j.ok) { got = j; if (j.same) return done(j.place.id); return draw(say); }
+    if (j.code === 'net') return net(() => peek(say)); if (j.code === 'closed') return shut(j.msg);
+    hold(''); got = null; draw(j.code === 'used' ? '이미 쓴 초대 링크입니다. 이 링크로 이으신 분은 같은 구글 계정으로 로그인하시면 됩니다. 처음이시면 새 초대 링크를 받아 주세요.' : j.msg);
+  }
+  async function back(q) {
+    key = held(); const err = q.get('error'), t = q.get('id_token'), s = q.get('state');
+    if (err || !t || !s) return again(err === 'access_denied' ? '구글 로그인을 그만두셨습니다. 다시 하시려면 아래 단추를 눌러 주세요.' : '구글 로그인이 끝나지 않았습니다. 다시 눌러 주세요.');
+    wait('로그인하고 있습니다'); const j = await A.login(s, t);
+    if (j.ok) { hold(''); tick(false); return done(j.place, j.seats); }
+    if (j.need === 'invite') { put('<h1>이 구글 계정에 이어진 매장이나 대회사가 없습니다</h1><p>사장님과 대회사 담당자는 오버레이 사냥꾼에게, 직원은 사장님이나 담당자께 초대 링크를 받아 눌러 주세요. 구글 계정이 여러 개면 처음에 이으신 계정으로 해 주세요.</p><button class="main" id="re">다른 구글 계정으로 하기</button>'); $('re').onclick = () => draw(); return; }
+    if (j.code === 'closed') return shut(j.msg);
+    if (/^(late|used|none)$/.test(j.code)) { hold(''); got = null; return draw(j.msg); }
+    again(j.code === 'net' ? '인터넷이 끊겨 로그인하지 못했습니다. 다시 눌러 주세요.' : j.msg);
+  }
+  const again = say => key ? peek(say) : draw(say);
+  async function done(id) {
+    const j = await A.me(); if (!j.ok) return j.code === 'closed' ? shut(j.msg) : net(() => done(id));
+    const l = A.seats, s = l.find(x => x.place === id) || (l.length === 1 ? l[0] : null); hold('');
+    if (!l.length) return draw('로그인이 이어지지 않았습니다. 브라우저에서 쿠키를 막아 두셨는지 봐 주세요.');
+    if (!s) return location.replace('/my/'); A.pick(s.place);
+    location.replace(s.kind === 'host' ? '/my/' + (l.length > 1 ? '?p=host' : '') : s.role !== 'boss' && !s.post ? '/count/#in' : '/?my=1&tab=store&do=hi');
+  }
+  async function start() {
+    let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { } got = null;
+    if (h) { if (okKey(h)) { hold(h); return peek(); } hold(''); return draw('링크가 잘려서 온 것 같습니다. 받으신 링크를 다시 눌러 주세요.'); }
+    wait('확인하고 있습니다'); const j = await A.me(); if (j.code === 'closed') return shut(j.msg); if (!j.ok) return net(start);
+    if (A.seats.length) return done(''); if (A.stops.length) return location.replace('/my/'); key = held(); again('');
+  }
+  addEventListener('hashchange', () => { if (location.hash.length > 1) start(); });
+  addEventListener('pageshow', e => { if (e.persisted) { busy = false; key = held(); again(''); } });
+  if (window.BACK) { const q = window.BACK; window.BACK = null; back(q); } else start();
+})();
+</script></body></html>
